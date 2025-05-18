@@ -11,10 +11,9 @@
 
   body {
     font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif; /* Fallback font stack */
-    @apply bg-darker text-light flex flex-col min-h-screen; /* Default dark theme for body */
+    @apply bg-darker text-light flex flex-col min-h-screen relative; /* Default dark theme for body */
   }
 
-  /* Specific body style for the profile page (light theme) */
   body.profile-page {
     background: linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%);
     color: hsl(var(--dark)); /* Dark text for light profile page bg */
@@ -53,6 +52,11 @@
     --glass-panel-bg: 220 30% 15% / 0.15; /* Dark blue base, 15% opacity */
     --glass-panel-border: 220 25% 25% / 0.2; /* Dark blue base, 20% opacity for border */
     
+    /* Login Page Specific Glass */
+    --glass-login-bg: 0 0% 100% / 0.1; /* Match landing page glass */
+    --glass-login-border: 0 0% 100% / 0.2;
+
+
     --muted: 220 14% 20%; /* For muted backgrounds, borders */
     --muted-foreground: 210 30% 70%; /* For muted text */
 
@@ -137,12 +141,12 @@
 
   /* Landing Page Glass Card (lighter, white-based) */
   .glass-card-landing {
-    background: hsla(var(--glass-landing-bg)); /* Uses --glass-landing-bg */
-    border: 1px solid hsla(var(--glass-landing-border)); /* Uses --glass-landing-border */
-    @apply rounded-[var(--radius-glass-card)] p-10 shadow-lg transition-all duration-300 ease-out backdrop-blur-lg; /* Increased blur */
+    background: hsla(var(--glass-landing-bg)); 
+    border: 1px solid hsla(var(--glass-landing-border)); 
+    @apply rounded-[var(--radius-glass-card)] p-10 shadow-lg transition-all duration-300 ease-out backdrop-blur-lg; 
   }
   .glass-card-landing:hover {
-    @apply transform -translate-y-2 shadow-2xl border-[hsla(0,0%,100%,0.3)]; /* Slightly more prominent border on hover */
+    @apply transform -translate-y-2 shadow-2xl border-[hsla(0,0%,100%,0.3)]; 
   }
   
   .text-gradient-landing {
@@ -159,7 +163,6 @@
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing-landing-nexus;
   }
 
-  /* Landing Page Header */
   .header-landing {
     @apply fixed top-0 left-0 w-full py-8 z-[1000] transition-all;
     transition-duration: 400ms;
@@ -186,7 +189,6 @@
     @apply bg-white/10 text-white backdrop-blur-md border border-white/20 hover:bg-white/20 hover:-translate-y-0.5;
   }
 
-  /* Landing Page Feature Card Icon */
   .feature-icon-landing {
     @apply w-[70px] h-[70px] rounded-2xl flex items-center justify-center mb-6 bg-white/10 text-primary text-3xl transition-all ease-in-out;
     transition-duration: 400ms; 
@@ -195,17 +197,13 @@
     background-image: theme('backgroundImage.primary-accent-gradient-landing');
     @apply text-white rotate-[10deg] scale-110;
   }
-
-  /* MENTOR DASHBOARD - Specific Idea Card style */
+  
   .idea-card-mentor-dashboard {
     background-color: hsl(var(--mentor-idea-card-bg)); 
     border: 1px solid hsl(var(--mentor-idea-card-border)); 
     @apply rounded-2xl p-5 shadow-lg transition-all duration-300 ease-out relative overflow-hidden;
   }
-  .idea-card-mentor-dashboard:hover {
-    @apply transform -translate-y-1.5 shadow-2xl;
-  }
-   .student-card { /* General hover effect for idea cards on Mentor Dashboard (3D tilt) */
+  .student-card { 
       transition-property: all;
       transition-duration: 400ms;
       transition-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
@@ -213,19 +211,14 @@
   .student-card:hover { 
       @apply transform -translate-y-2 shadow-2xl rotate-[-1deg];
   }
-
-
-  .student-card-new-badge::before { /* "NEW" Badge for Mentor idea cards */
+  .student-card-new-badge::before { 
     content: 'NEW';
     background-color: hsl(var(--accent-pink)); 
     @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge z-10;
   }
-
-  .issues-badge-mentor-card { /* Issues badge for mentor cards */
+  .issues-badge-mentor-card { 
     @apply absolute top-3 left-3 inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-destructive/80 text-destructive-foreground z-10;
   }
-
-  /* Status badges for Mentor Idea Cards (pill shaped, icon + text) */
   .status-badge-mentor-card { @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium; }
   .status-badge-mentor-card-pending {
     @apply status-badge-mentor-card;
@@ -242,17 +235,13 @@
     background-color: hsla(var(--status-mentor-card-feedback-bg) / 0.2);
     color: hsl(var(--status-mentor-card-feedback-fg));
   }
-
-  /* Status text for Mentor Dashboard idea cards (message-like) */
   .status-mentor-text { @apply text-xs font-semibold; }
   .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse-subtle; }
   .status-mentor-text-reviewed { color: limegreen; @apply status-mentor-text; }
-  
-  .typing-text-effect { /* For student names on mentor cards */
+  .typing-text-effect { 
     border-right-color: hsl(var(--accent)); 
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing;
   }
-
   .message-bubble-mentor {
     background: rgba(255, 255, 255, 0.1);
     @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[90%] animate-slideInRight text-sm text-slate-200;
@@ -261,33 +250,26 @@
     border-left-color: hsl(var(--accent)); 
     @apply border-l-4 animate-wobble;
   }
-
   .mentor-feedback-preview { @apply mt-6 pt-6 border-t animate-fade-in-subtle; border-top-color: hsla(var(--glass-panel-border)); }
   .mentor-avatar-preview { @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-gradient-to-br from-accent to-primary text-white; }
 
-  /* Admin Dashboard Role Badges */
   .role-badge { @apply inline-block py-1.5 px-3 rounded-full text-xs font-semibold; }
-  .role-student { @apply role-badge; background-color: hsla(var(--primary) / 0.2); color: hsl(var(--primary)); }
-  .role-mentor { @apply role-badge; background-color: hsla(var(--secondary) / 0.2); color: hsl(var(--secondary)); }
-  .role-admin { @apply role-badge; background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
+  .role-student { background-color: hsla(var(--primary) / 0.2); color: hsl(var(--primary)); @apply role-badge; }
+  .role-mentor { background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); @apply role-badge; }
+  .role-admin { background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); @apply role-badge; }
 
-  /* Admin Dashboard Table Styles */
   .admin-data-table thead th { @apply text-left font-semibold py-3 px-5 text-accent; }
   .admin-data-table tbody tr td { background-color: rgba(255, 255, 255, 0.05); border-top: 1px solid rgba(255, 255, 255, 0.1); @apply py-5 px-5; }
   .admin-data-table tbody tr:hover td { background-color: rgba(255, 255, 255, 0.1); }
   .admin-data-table tbody tr:hover { @apply transform transition-transform duration-300 ease-out translate-x-[5px]; }
-  .admin-data-table tr { @apply border-b-0; } /* Remove default bottom border */
-  .admin-data-table thead tr { @apply border-b-0; } /* Remove default bottom border for header */
-
-
-  /* Admin Action Buttons */
+  .admin-data-table tr { @apply border-b-0; } 
+  .admin-data-table thead tr { @apply border-b-0; } 
   .action-btn-admin { @apply py-2 px-4 rounded-lg text-sm font-medium cursor-pointer transition-all duration-300 border-none mr-2; }
   .action-btn-admin-primary { @apply action-btn-admin bg-primary text-white; }
   .action-btn-admin-primary:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
   .action-btn-admin-danger { @apply action-btn-admin bg-destructive text-white; }
   .action-btn-admin-danger:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
 
-  /* Profile page specific styles */
   .main-content-profile { @apply p-8 relative; } 
   .header-profile { @apply flex justify-between items-center mb-8; }
   .page-title-profile { @apply text-3xl font-bold bg-gradient-to-r from-slate-800 to-primary bg-clip-text text-transparent; }
@@ -295,7 +277,6 @@
   .btn-profile { @apply py-2 px-5 rounded-lg font-medium transition-all duration-300 border-none flex items-center; }
   .btn-primary-profile { @apply btn-profile bg-primary text-white hover:bg-primary/90 shadow-md; }
   .btn-outline-profile { @apply btn-profile border border-primary text-primary hover:bg-primary/10; }
-
   .profile-card-shared { @apply bg-white text-slate-800 rounded-2xl shadow-lg p-8 mb-8 animate-fade-in-up; }
   .profile-header-shared { @apply flex items-center mb-6; }
   .profile-avatar-shared { @apply w-24 h-24 rounded-full mr-6 relative; }
@@ -310,7 +291,6 @@
   .profile-info-shared p { @apply text-slate-500 mb-1 text-sm; }
   .social-links-profile { @apply flex gap-3 mt-3; }
   .social-link-profile { @apply w-9 h-9 rounded-full bg-slate-100 hover:bg-primary hover:text-white flex items-center justify-center transition-all duration-300; }
-
   .profile-details-shared { @apply grid md:grid-cols-2 gap-6; }
   .detail-card-shared { @apply bg-white text-slate-800 rounded-xl p-6 shadow-md; }
   .detail-card-shared h3 { @apply text-lg font-semibold mb-4 flex items-center text-slate-700; }
@@ -318,7 +298,6 @@
   .detail-item-shared { @apply mb-3; }
   .detail-label-shared { @apply text-xs text-slate-500 mb-0.5 block; }
   .detail-value-shared { @apply font-medium text-slate-700; }
-
   .ideas-grid-profile { @apply grid md:grid-cols-2 gap-6; }
   .idea-card-profile { @apply bg-white text-slate-800 rounded-xl p-5 shadow-md hover:shadow-lg transition-shadow; }
   .idea-title-profile { @apply font-semibold mb-1 flex items-center text-slate-700; }
@@ -328,20 +307,16 @@
   .status-approved-profile { @apply bg-green-100 text-green-700; }
   .status-reviewed-profile { @apply bg-blue-100 text-blue-700; }
   .status-rejected-profile { @apply bg-red-100 text-red-700; }
-
   .stats-grid-profile { @apply grid sm:grid-cols-2 md:grid-cols-3 gap-6; }
   .stat-card-profile { @apply bg-white text-slate-800 rounded-xl p-6 shadow-md text-center; }
   .stat-value-profile { @apply text-3xl font-bold mb-1 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent; }
   .stat-label-profile { @apply text-sm text-slate-500; }
 
-  /* Student Dashboard Idea Card Border Pulse Animations & Statuses */
   .student-dashboard-idea-card-pending { @apply border-l-4 border-yellow-500 animate-border-pulse-yellow; }
   .student-dashboard-idea-card-under-review { @apply border-l-4 border-accent animate-border-pulse-blue; } 
   .student-dashboard-idea-card-feedback-provided { @apply border-l-4 border-primary; }
   .student-dashboard-idea-card-approved { @apply border-l-4 border-green-500; }
   .student-dashboard-idea-card-rejected { @apply border-l-4 border-red-500; }
-
-  /* Student Dashboard Idea Card specific Status Badge styles */
   .status-badge-student-page {
     @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold;
   }
@@ -380,7 +355,72 @@
     overflow: hidden;
     animation: countUp 1.5s forwards;
   }
+
+  /* New Login Page Styles */
+  .login-card-nexus {
+    background: hsla(var(--glass-login-bg));
+    backdrop-filter: blur(16px);
+    border: 1px solid hsla(var(--glass-login-border));
+    @apply rounded-[24px] p-12 text-center shadow-2xl transition-all duration-300 ease-out;
+  }
+  .login-card-nexus:hover {
+    @apply transform -translate-y-1 shadow-2xl;
+  }
+  .logo-container-login { @apply mb-10 relative; }
+  .logo-icon-login {
+    @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
+    background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); /* --gradient */
+    transition: all 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+  }
+  .logo-icon-login::before {
+    content: '';
+    @apply absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-[linear-gradient(to_bottom_right,rgba(255,255,255,0)_0%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0)_100%)] animate-logo-shine;
+    transform: rotate(30deg);
+  }
+  .logo-container-login:hover .logo-icon-login {
+    transform: rotateY(180deg) scale(1.1);
+  }
+  .logo-text-login {
+    @apply text-4xl font-extrabold tracking-wider bg-gradient-to-r from-white via-accent-light to-light bg-clip-text text-transparent;
+  }
+  .logo-subtext-login {
+    @apply text-base font-normal text-gray mt-2;
+  }
+  .form-group-login { @apply mb-6 text-left; }
+  .form-label-login { @apply block mb-2 text-sm font-medium text-gray; }
+  .form-input-login {
+    @apply w-full p-4 text-base text-white placeholder-gray rounded-xl border transition-all duration-300;
+    background-color: rgba(15, 23, 42, 0.3); /* --dark with alpha */
+    border-color: hsla(var(--glass-login-border));
+    backdrop-filter: blur(5px);
+  }
+  .form-input-login:focus {
+    @apply outline-none ring-2 ring-primary border-primary shadow-[0_0_0_3px_hsla(var(--primary)/0.2)];
+  }
+  .btn-login-primary {
+    @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out shadow-lg hover:-translate-y-0.5 hover:shadow-xl;
+    background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); /* --gradient */
+  }
+  .btn-login-google {
+    @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out border;
+    background-color: hsla(var(--glass-login-bg));
+    border-color: hsla(var(--glass-login-border));
+    backdrop-filter: blur(10px);
+  }
+  .btn-login-google:hover {
+    @apply bg-white/20 -translate-y-0.5;
+  }
+  .divider-login { @apply flex items-center my-6 text-xs text-gray; }
+  .divider-login::before, .divider-login::after {
+    content: '';
+    @apply flex-1 border-b border-[hsla(var(--glass-login-border))];
+  }
+  .divider-login::before { @apply mr-4; }
+  .divider-login::after { @apply ml-4; }
+  .signup-link-login { @apply text-center mt-6 text-sm text-gray; }
+  .signup-link-login a { @apply font-semibold text-primary-light hover:text-white hover:underline; }
 }
+
 
 /* This is for the AnimatedBackground component */
 @layer utilities {
