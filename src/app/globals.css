@@ -14,10 +14,10 @@
     /* Default background is now handled by AnimatedBackground, body text color is light */
     @apply text-foreground flex flex-col min-h-screen; 
   }
-  /* Specific class for profile page body for light theme - text color needs to be light now */
+  /* Specific class for profile page body */
   body.profile-page {
-    /* Background is overridden by global AnimatedBackground, but text color is important */
-    color: hsl(var(--foreground)); /* Changed from --profile-page-text to ensure readability on dark bg */
+    background-image: linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%);
+    color: hsl(var(--profile-page-text));
   }
 }
 
@@ -66,8 +66,8 @@
     --sidebar-ring: var(--ring);
 
     /* Glassmorphism colors for Dashboards (Dark theme default) */
-    --glass: 0 0% 100% / 0.10; /* Reduced opacity for more subtlety on the global dark bg */
-    --glass-border: 0 0% 100% / 0.15; /* Reduced opacity */
+    --glass: 0 0% 100% / 0.15; /* White base, 15% opacity */
+    --glass-border: 0 0% 100% / 0.2; /* White base, 20% opacity for border */
     
     /* Specific Mentor Dashboard Idea Card Background (darker, more opaque) */
     --mentor-idea-card-bg: 222 25% 9%; /* Very dark blue-gray, less translucent */
@@ -90,10 +90,10 @@
     --warning: 36 90% 51%;    /* Orange/Yellow for Pending, similar to #F59E0B */
 
 
-    /* Profile page specific background colors (light theme) - Now overridden by global dark */
+    /* Profile page specific background colors (light theme) */
     --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 */
     --profile-page-bg-end: 220 25% 91%; /* #e2e8f0 */
-    /* --profile-page-text: 222 39% 23%; -- This was dark text, now overridden by body.profile-page */
+    --profile-page-text: 222 39% 23%; /* Dark text for profile page */
   }
 }
 
@@ -165,8 +165,8 @@
   
   /* Status text for Mentor Dashboard message-like cards (from user's design) */
   .status-mentor-text { @apply text-xs font-semibold; }
-  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse; } /* Orange for pending */
-  .status-mentor-text-reviewed { color: limegreen; @apply status-mentor-text; } /* Lime for reviewed */
+  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse; }
+  .status-mentor-text-reviewed { color: limegreen; @apply status-mentor-text; }
 
 
   /* Admin Dashboard Stat Card Value Animation */
@@ -223,18 +223,9 @@
   .action-btn-admin-danger:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
 
   /* Profile Page Specific Styles */
-  .dashboard-profile-grid { @apply grid md:grid-cols-[280px_1fr] min-h-screen; }
-  .sidebar-profile { @apply bg-slate-800 text-white p-8 sticky top-0 h-screen hidden md:flex flex-col; }
-  .logo-profile { @apply flex items-center px-0 mb-12; }
-  .logo-icon-profile { @apply w-10 h-10 bg-gradient-to-r from-primary to-accent rounded-lg flex items-center justify-center mr-3; }
-  .logo-text-profile { @apply text-xl font-bold bg-gradient-to-r from-white to-accent bg-clip-text text-transparent; }
-  .nav-menu-profile { @apply list-none p-0 flex-grow; }
-  .nav-item-profile { @apply mb-2; }
-  .nav-link-profile { @apply flex items-center py-3 px-4 rounded-md text-slate-300 hover:bg-white/10 hover:text-white font-medium transition-colors duration-200; }
-  .nav-link-profile.active-profile { @apply bg-white/10 text-white; }
-  .nav-link-profile svg { @apply mr-3 w-5 h-5; }
-
-  .main-content-profile { @apply p-8 relative; } /* Added relative for particles to be contained if desired */
+  /* Classes like .dashboard-profile-grid, .sidebar-profile etc. are removed */
+  
+  .main-content-profile { @apply p-8 relative; }
   .header-profile { @apply flex justify-between items-center mb-8; }
   .page-title-profile { @apply text-3xl font-bold bg-gradient-to-r from-slate-800 to-primary bg-clip-text text-transparent; }
   .user-actions-profile { @apply flex gap-4; }
@@ -245,7 +236,9 @@
   .profile-card-shared { @apply bg-white text-slate-800 rounded-2xl shadow-lg p-8 mb-8 animate-fade-in-up; }
   .profile-header-shared { @apply flex items-center mb-6; }
   .profile-avatar-shared { @apply w-24 h-24 rounded-full mr-6 relative; }
-  .avatar-img-placeholder { @apply w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink text-white flex items-center justify-center text-3xl font-semibold border-2 border-white shadow-md; }
+  .avatar-img-placeholder { /* Updated to be more generic for placeholder */
+    @apply w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink text-white flex items-center justify-center text-3xl font-semibold border-2 border-white shadow-md;
+  }
   .role-badge-profile { @apply absolute bottom-0 right-0 py-1 px-3 rounded-full text-xs font-semibold; }
   .badge-student-profile { @apply bg-primary/20 text-primary; }
   .badge-mentor-profile { @apply bg-success/20 text-success; }
@@ -277,4 +270,59 @@
   .stat-card-profile { @apply bg-white text-slate-800 rounded-xl p-6 shadow-md text-center; }
   .stat-value-profile { @apply text-3xl font-bold mb-1 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent; }
   .stat-label-profile { @apply text-sm text-slate-500; }
+}
+
+/* Specific Student Dashboard Idea Card Border Pulse Animations */
+@keyframes border-pulse-yellow {
+  0%, 100% { border-left-color: hsl(var(--warning)); }
+  50% { border-left-color: hsla(var(--warning) / 0.3); }
+}
+.animate-border-pulse-yellow { animation: border-pulse-yellow 2s infinite; }
+
+@keyframes border-pulse-blue {
+  0%, 100% { border-left-color: hsl(var(--accent)); }
+  50% { border-left-color: hsla(var(--accent) / 0.3); }
+}
+.animate-border-pulse-blue { animation: border-pulse-blue 2s infinite; }
+
+@keyframes border-pulse-green {
+  0%, 100% { border-left-color: hsl(var(--success)); }
+  50% { border-left-color: hsla(var(--success) / 0.3); }
+}
+.animate-border-pulse-green { animation: border-pulse-green 2s infinite; }
+
+@keyframes border-pulse-red {
+  0%, 100% { border-left-color: hsl(var(--destructive)); }
+  50% { border-left-color: hsla(var(--destructive) / 0.3); }
+}
+.animate-border-pulse-red { animation: border-pulse-red 2s infinite; }
+
+/* Student Dashboard Idea Card specific Status Badge styles */
+.status-badge-student-page {
+  @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold;
+}
+.status-badge-student-page-pending {
+  @apply status-badge-student-page;
+  background-color: hsla(var(--warning) / 0.2);
+  color: hsl(var(--warning));
+}
+.status-badge-student-page-under-review {
+  @apply status-badge-student-page;
+  background-color: hsla(var(--accent) / 0.2); /* Using main accent (teal) */
+  color: hsl(var(--accent));
+}
+.status-badge-student-page-feedback {
+  @apply status-badge-student-page;
+  background-color: hsla(var(--primary) / 0.2); /* Using primary (blue) for feedback */
+  color: hsl(var(--primary));
+}
+.status-badge-student-page-approved {
+  @apply status-badge-student-page;
+  background-color: hsla(var(--success) / 0.2);
+  color: hsl(var(--success));
+}
+.status-badge-student-page-rejected {
+  @apply status-badge-student-page;
+  background-color: hsla(var(--destructive) / 0.2);
+  color: hsl(var(--destructive));
 }
