@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// Lucide icon for the logo
 const LogoIcon = () => <Rocket className="w-6 h-6" />; 
 
 const LandingPage = () => {
@@ -31,14 +30,12 @@ const LandingPage = () => {
   });
   const [hasMounted, setHasMounted] = useState(false);
 
-  // Client-side check for mounting
   useEffect(() => {
     setHasMounted(true);
   }, []);
 
-  // Header scroll effect
   useEffect(() => {
-    if (!hasMounted) return; // Only run on client
+    if (!hasMounted) return;
     const handleScroll = () => {
       setHeaderScrolled(window.scrollY > 50);
     };
@@ -46,22 +43,19 @@ const LandingPage = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hasMounted]);
 
-  // Animations for stats and feature cards
   useEffect(() => {
     if (!hasMounted) return;
 
-    // Animate stats
     const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
     const duration = 1500; 
-    const frameDuration = 1000 / 60;
-    const totalFrames = Math.round(duration / frameDuration);
+    const frameDuration = 1000 / 60; // Aim for 60 FPS
     let animationFrameId: number;
 
     const counters = Object.keys(finalStats).map(keyStr => {
       const key = keyStr as keyof typeof finalStats;
       const targetValue = finalStats[key];
       let currentValue = 0;
-      const increment = targetValue / totalFrames;
+      const increment = targetValue / (duration / frameDuration);
       
       const animate = () => {
         currentValue += increment;
@@ -73,13 +67,11 @@ const LandingPage = () => {
           animationFrameId = requestAnimationFrame(animate);
         }
       };
-      animate(); // Start animation
+      animate();
       return () => cancelAnimationFrame(animationFrameId); // Cleanup
     });
 
-
-    // Feature cards intersection observer
-    const featureElements = document.querySelectorAll('.feature-card-landing-item, .program-card-landing-item');
+    const featureElements = document.querySelectorAll('.feature-card-landing, .program-card-landing-item');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -95,7 +87,6 @@ const LandingPage = () => {
     );
     featureElements.forEach((card) => observer.observe(card));
 
-    // Typing animation finalization (remove caret)
     const typingElement = document.querySelector('.typing-text-landing-nexus');
     if (typingElement) {
       const typingAnimationDuration = 3500; 
@@ -105,7 +96,6 @@ const LandingPage = () => {
       }, typingAnimationDuration + caretBlinkDuration * 2); 
     }
     
-    // Smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (this: HTMLAnchorElement, e: MouseEvent) {
         e.preventDefault();
@@ -114,7 +104,7 @@ const LandingPage = () => {
           const targetElement = document.querySelector(targetId);
           if (targetElement) {
             window.scrollTo({
-              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, 
+              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, // Adjusted for fixed header
               behavior: 'smooth'
             });
           }
@@ -236,7 +226,7 @@ const LandingPage = () => {
           </div>
           <div className="features-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
             {features.map((feature, index) => (
-              <div key={index} className="glass-card-landing feature-card-landing-item p-10 opacity-0 transform translate-y-5" style={{ '--i': index } as React.CSSProperties}>
+              <div key={index} className="glass-card-landing feature-card p-10 opacity-0 transform translate-y-5" style={{ '--i': index } as React.CSSProperties}>
                 <div className="feature-icon-landing">
                   <feature.icon className="w-8 h-8" />
                 </div>
