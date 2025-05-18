@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
-import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2 } from 'lucide-react'; // Renamed Users to UsersIconLucide
+import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2, ShoppingBag, ClipboardList, CheckCircle2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -19,10 +19,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
+import Image from 'next/image'; // For potential placeholder avatars if initials are not enough
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
-// Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -51,7 +51,7 @@ const MentorDashboardPage = () => {
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true); 
+    setHasMounted(true);
     const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
@@ -63,9 +63,8 @@ const MentorDashboardPage = () => {
     }));
     setParticlesData(data);
   }, []);
-  
+
   useEffect(() => {
-    // Simulate fetching data
     const relevantIdeas = mockIdeas.sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
     setIdeas(relevantIdeas);
     setFilteredIdeas(relevantIdeas);
@@ -74,7 +73,7 @@ const MentorDashboardPage = () => {
 
   const stats = useMemo(() => ({
     pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
-    unreadIdeas: ideas.filter(idea => idea.status === 'Pending Review').length, // Simplified, ideally real unread count
+    unreadIdeas: ideas.filter(idea => idea.status === 'Pending Review').length,
     activeStudents: new Set(ideas.map(idea => idea.studentId)).size,
     responseRate: 87, // Placeholder
   }), [ideas]);
@@ -91,7 +90,8 @@ const MentorDashboardPage = () => {
 
   const IdeaIcon = ({ title }: { title: string }) => {
     const lowerTitle = title.toLowerCase();
-    if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-5 w-5 mr-2 text-accent" />;
+    if (lowerTitle.includes("artisan") || lowerTitle.includes("marketplace")) return <ShoppingBag className="h-5 w-5 mr-2 text-purple-400" />;
+    if (lowerTitle.includes("ai") && (lowerTitle.includes("study") || lowerTitle.includes("learning"))) return <Brain className="h-5 w-5 mr-2 text-accent" />;
     if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-5 w-5 mr-2 text-green-400" />;
     if (lowerTitle.includes("connect")) return <UsersIconLucide className="h-5 w-5 mr-2 text-blue-400" />;
     return <Lightbulb className="h-5 w-5 mr-2 text-yellow-400" />;
@@ -99,17 +99,17 @@ const MentorDashboardPage = () => {
 
   const StatusBadge = ({ status }: { status: Idea['status'] }) => {
     let badgeClass = "status-badge-mentor-card-pending";
-    let icon = <Inbox className="mr-1.5 h-3 w-3" />;
+    let icon = <Clock className="mr-1.5 h-3.5 w-3.5" />;
 
     if (status === 'Pending Review') {
       badgeClass = "status-badge-mentor-card-pending";
-      icon = <Inbox className="mr-1.5 h-3 w-3" />;
+      icon = <Clock className="mr-1.5 h-3.5 w-3.5" />;
     } else if (status === 'Under Review') {
       badgeClass = "status-badge-mentor-card-under-review";
-      icon = <MessageSquare className="mr-1.5 h-3 w-3" />;
+      icon = <ClipboardList className="mr-1.5 h-3.5 w-3.5" />;
     } else if (status === 'FeedbackProvided') {
       badgeClass = "status-badge-mentor-card-feedback";
-      icon = <GraduationCap className="mr-1.5 h-3 w-3" />;
+      icon = <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />;
     }
 
     return (
@@ -119,8 +119,7 @@ const MentorDashboardPage = () => {
     );
   };
 
-
-  if (!currentUser && !isLoading) {
+  if (!currentUser && !isLoading && !hasMounted) {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
             <p className="text-xl text-white">Please log in to view your dashboard.</p>
@@ -136,13 +135,13 @@ const MentorDashboardPage = () => {
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="relative z-0 flex-1 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-[1400px] mx-auto w-full">
+      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-[1400px] mx-auto w-full">
         <header className="glass-panel-mentor mb-6 grid-cols-12 flex justify-between items-center">
-          <div className="logo flex items-center gap-4">
-            <div className="logo-icon w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
-              <Lightbulb className="w-7 h-7 text-white" />
+          <div className="logo flex items-center gap-3">
+            <div className="logo-icon w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
+              <Lightbulb className="w-6 h-6 md:w-7 md:h-7 text-white" />
             </div>
-            <h1 className="logo-text text-3xl font-bold bg-gradient-to-r from-white via-accent to-primary bg-clip-text text-transparent">
+            <h1 className="logo-text text-2xl md:text-3xl font-bold bg-gradient-to-r from-white via-accent to-primary bg-clip-text text-transparent">
               Nexus
             </h1>
           </div>
@@ -150,8 +149,8 @@ const MentorDashboardPage = () => {
             {currentUser && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                   <Button variant="ghost" className="relative h-12 w-12 rounded-full p-0">
-                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-xl font-semibold shadow-md cursor-pointer">
+                   <Button variant="ghost" className="relative h-10 w-10 md:h-12 md:w-12 rounded-full p-0">
+                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-base md:text-xl font-semibold shadow-md cursor-pointer">
                       {getInitials(currentUser.name)}
                     </div>
                   </Button>
@@ -177,19 +176,18 @@ const MentorDashboardPage = () => {
             )}
           </div>
         </header>
-        
-        {/* Metrics Grid */}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
-            { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: `${stats.pendingReviews > 0 ? '↑' : ''}2 today`, color: "text-accent" },
+            { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: `${stats.pendingReviews > 0 ? '↑' : ''}${mockIdeas.filter(idea => idea.status === "Pending Review" && differenceInHours(new Date(), parseISO(idea.submissionDate)) <= 24).length} today`, color: "text-accent" },
             { icon: MessageSquare, title: "Unread Ideas", value: stats.unreadIdeas, change: "New", color: "text-accent-pink" },
             { icon: UsersIconLucide, title: "Active Students", value: stats.activeStudents, change: "↔ steady", color: "text-white" },
             { icon: Activity, title: "Response Rate", value: `${stats.responseRate}%`, change: "avg", color: "text-accent" },
           ].map((metric, idx) => (
-            <div key={idx} className="glass-panel-mentor flex flex-col items-center text-center p-6">
+            <div key={idx} className="glass-panel-mentor flex flex-col items-center text-center p-6 rounded-2xl"> {/* Applied rounded-2xl for consistency */}
               <metric.icon className={cn("w-8 h-8 mb-2", metric.color)} strokeWidth={1.5}/>
               <h3 className="text-sm font-medium text-slate-300 mb-1">{metric.title}</h3>
-              <div className="text-4xl font-bold relative metric-value-animated my-1" data-value={metric.value}>
+              <div className="text-3xl md:text-4xl font-bold relative metric-value-animated my-1" data-value={metric.value}>
                 {metric.value}
               </div>
               <p className="text-xs text-slate-400 mt-1">{metric.change}</p>
@@ -197,7 +195,7 @@ const MentorDashboardPage = () => {
           ))}
         </div>
 
-        <div className="glass-panel-mentor mb-6 p-4 flex items-center">
+        <div className="glass-panel-mentor mb-6 p-4 flex items-center rounded-xl"> {/* Ensure search bar is rounded */}
             <Search className="h-5 w-5 text-slate-400 mr-3"/>
             <input
                 type="search"
@@ -208,9 +206,9 @@ const MentorDashboardPage = () => {
             />
         </div>
 
-        <div className="glass-panel-mentor p-6">
-          <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-100">
-            <GraduationCap className="mr-3 w-7 h-7 text-primary" /> Student Submissions
+        <div className="glass-panel-mentor p-6 rounded-2xl"> {/* Main submissions panel */}
+          <h2 className="text-xl md:text-2xl font-semibold mb-6 flex items-center text-slate-100">
+            <GraduationCap className="mr-3 w-6 h-6 md:w-7 md:h-7 text-primary" /> Student Submissions
           </h2>
           {isLoading ? (
             <p className="text-center py-8 text-lg">Loading ideas...</p>
@@ -223,17 +221,23 @@ const MentorDashboardPage = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredIdeas.map((idea) => {
-                const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24;
-                
+                const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24 * 3; // Extended new period to 3 days for demo
+                const hasIssues = idea.title.includes("ConnectU"); // Placeholder for issues badge
+
                 return (
                   <Link key={idea.id} href={`/mentor/review/${idea.id}`} legacyBehavior>
                     <a
                        className={cn(
-                        "idea-card-mentor-dashboard group", // Use the new specific class
-                        isNew && "student-card-new-badge" 
+                        "idea-card-mentor-dashboard group",
+                        isNew && "student-card-new-badge"
                        )}
                        style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}}
                     >
+                      {hasIssues && (
+                        <div className="issues-badge-mentor-card">
+                          <AlertCircle className="h-3 w-3 mr-1" /> {mockIdeas.filter(i => i.studentId === idea.studentId).length} Issues
+                        </div>
+                      )}
                       <div>
                         <div className="flex items-center mb-3">
                            <div className={cn(
