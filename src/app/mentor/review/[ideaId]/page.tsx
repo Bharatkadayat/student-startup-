@@ -15,7 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from "@/hooks/use-toast";
 import { analyzeStartupIdea } from '@/ai/flows/analyze-startup-idea';
-import { Lightbulb, MessageSquare, User, CalendarDays, Wand2, Send, Loader2, ArrowLeft, Brain, CheckSquare, XSquare,ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Lightbulb, MessageSquare, User, CalendarDays, Wand2, Send, Loader2, ArrowLeft, Brain, CheckSquare, XSquare,ThumbsUp, ThumbsDown, MessageCircle, Sparkles, AlertTriangle, ListChecks } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { format, parseISO } from 'date-fns';
 import {
@@ -46,14 +46,17 @@ const ReviewIdeaPage = () => {
       setIdea(foundIdea);
       // Mark as under review if pending
       if (foundIdea.status === 'Pending Review') {
-        foundIdea.status = 'Under Review'; // Mutating mock data for demo
+        // This mutation is for demo purposes. In a real app, this would be a backend update.
+        const ideaIndex = mockIdeas.findIndex(i => i.id === ideaId);
+        if (ideaIndex !== -1) {
+          mockIdeas[ideaIndex].status = 'Under Review';
+        }
       }
       const feedbackForIdea = mockFeedback.filter(f => f.ideaId === ideaId)
         .map(f => ({...f, mentorName: mockUsers.find(u => u.id === f.mentorId)?.name || 'Unknown Mentor' }))
         .sort((a,b) => parseISO(b.feedbackDate).getTime() - parseISO(a.feedbackDate).getTime());
       setExistingFeedback(feedbackForIdea);
       
-      // Check if AI analysis was cached with existing feedback
       const cachedAI = feedbackForIdea.find(f => f.aiAnalysisCache)?.aiAnalysisCache;
       if(cachedAI) setAiAnalysis(cachedAI);
 
@@ -79,12 +82,19 @@ const ReviewIdeaPage = () => {
       mentorName: currentUser.name,
       comments: feedbackText,
       feedbackDate: new Date().toISOString(),
-      aiAnalysisCache: aiAnalysis || undefined, // Cache AI analysis with feedback
+      aiAnalysisCache: aiAnalysis || undefined, 
     };
     mockFeedback.push(newFeedback);
-    if (!idea.feedbackIds) idea.feedbackIds = [];
-    idea.feedbackIds.push(newFeedback.id);
-    idea.status = 'FeedbackProvided'; // Mutating mock data
+    
+    const ideaIndex = mockIdeas.findIndex(i => i.id === idea.id);
+    if (ideaIndex !== -1) {
+      if (!mockIdeas[ideaIndex].feedbackIds) mockIdeas[ideaIndex].feedbackIds = [];
+      mockIdeas[ideaIndex].feedbackIds!.push(newFeedback.id);
+      mockIdeas[ideaIndex].status = 'FeedbackProvided';
+    }
+    
+    setIdea(prevIdea => prevIdea ? {...prevIdea, status: 'FeedbackProvided', feedbackIds: [...(prevIdea.feedbackIds || []), newFeedback.id]} : null);
+
 
     setIsSubmittingFeedback(false);
     setFeedbackText('');
@@ -118,32 +128,36 @@ const ReviewIdeaPage = () => {
   }
 
   return (
-    // DashboardLayout and AuthGuard are handled by src/app/mentor/layout.tsx
     <>
       <Button variant="outline" onClick={() => router.back()} className="mb-6">
         <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
       </Button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Idea Details Section */}
         <Card className="lg:col-span-2 shadow-lg">
           <CardHeader>
-            <div className="flex justify-between items-start">
-              <div>
-                <CardTitle className="text-2xl mb-1">{idea.title}</CardTitle>
-                <CardDescription className="text-base">
-                  Submitted by: {student?.name || 'Unknown Student'} ({student?.email})
-                </CardDescription>
-                <CardDescription className="text-sm">
-                  Date: {format(parseISO(idea.submissionDate), "MMM dd, yyyy, HH:mm")}
-                </CardDescription>
+            <div className="flex justify-between items-start mb-2">
+              <CardTitle className="text-3xl font-bold text-primary flex items-center">
+                <Lightbulb className="mr-3 h-8 w-8 text-primary" />
+                {idea.title}
+              </CardTitle>
+              <Badge variant="secondary" className="capitalize text-sm px-3 py-1.5">{idea.status}</Badge>
+            </div>
+            <div className="space-y-1 text-sm text-muted-foreground">
+              <div className="flex items-center">
+                <User className="mr-2 h-4 w-4" /> Submitted by: {student?.name || 'Unknown Student'} ({student?.email || 'N/A'})
               </div>
-              <Badge variant="secondary" className="capitalize text-sm px-3 py-1">{idea.status}</Badge>
+              <div className="flex items-center">
+                <CalendarDays className="mr-2 h-4 w-4" /> Date: {format(parseISO(idea.submissionDate), "MMMM dd, yyyy, HH:mm")}
+              </div>
             </div>
           </CardHeader>
           <CardContent>
-            <h3 className="font-semibold text-lg mb-2 text-primary">Idea Description:</h3>
-            <p className="text-foreground whitespace-pre-wrap leading-relaxed">{idea.description}</p>
+            <h3 className="font-semibold text-lg mb-2 mt-4 text-primary">Idea Description:</h3>
+            <p className="text-foreground/90 whitespace-pre-wrap leading-relaxed bg-muted/30 p-4 rounded-md shadow-inner">
+              {idea.description}
+            </p>
           </CardContent>
         </Card>
 
@@ -151,35 +165,35 @@ const ReviewIdeaPage = () => {
         <div className="space-y-6">
           <Card className="shadow-lg">
             <CardHeader>
-              <CardTitle className="flex items-center"><Wand2 className="mr-2 h-6 w-6 text-primary" /> AI Idea Analyzer</CardTitle>
+              <CardTitle className="flex items-center text-xl"><Wand2 className="mr-2 h-6 w-6 text-accent-pink" /> AI Idea Analyzer</CardTitle>
               <CardDescription>Get AI-powered insights to help shape your feedback.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={handleRunAIAnalysis} disabled={isAnalyzingAI || !!aiAnalysis} className="w-full bg-primary/80 hover:bg-primary">
+              <Button onClick={handleRunAIAnalysis} disabled={isAnalyzingAI || !!aiAnalysis} className="w-full bg-primary/90 hover:bg-primary text-primary-foreground">
                 {isAnalyzingAI && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {aiAnalysis ? "Analysis Complete" : isAnalyzingAI ? "Analyzing..." : "Run AI Analysis"}
               </Button>
               {aiAnalysis && (
-                 <Accordion type="single" collapsible className="w-full mt-4">
+                 <Accordion type="single" collapsible className="w-full mt-4 border-t pt-2">
                   <AccordionItem value="summary">
-                    <AccordionTrigger><Brain className="mr-2 h-4 w-4 text-purple-500"/>AI Summary</AccordionTrigger>
-                    <AccordionContent className="text-sm whitespace-pre-wrap">{aiAnalysis.summary}</AccordionContent>
+                    <AccordionTrigger className="text-base hover:no-underline"><Sparkles className="mr-2 h-5 w-5 text-purple-500"/>AI Summary</AccordionTrigger>
+                    <AccordionContent className="text-sm whitespace-pre-wrap p-2 bg-muted/20 rounded-md">{aiAnalysis.summary}</AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="strengths">
-                    <AccordionTrigger><ThumbsUp className="mr-2 h-4 w-4 text-green-500"/>Strengths</AccordionTrigger>
-                    <AccordionContent className="text-sm whitespace-pre-wrap">{aiAnalysis.strengths}</AccordionContent>
+                    <AccordionTrigger className="text-base hover:no-underline"><ThumbsUp className="mr-2 h-5 w-5 text-green-500"/>Strengths</AccordionTrigger>
+                    <AccordionContent className="text-sm whitespace-pre-wrap p-2 bg-muted/20 rounded-md">{aiAnalysis.strengths}</AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="weaknesses">
-                    <AccordionTrigger><ThumbsDown className="mr-2 h-4 w-4 text-red-500"/>Weaknesses</AccordionTrigger>
-                    <AccordionContent className="text-sm whitespace-pre-wrap">{aiAnalysis.weaknesses}</AccordionContent>
+                    <AccordionTrigger className="text-base hover:no-underline"><ThumbsDown className="mr-2 h-5 w-5 text-red-500"/>Weaknesses</AccordionTrigger>
+                    <AccordionContent className="text-sm whitespace-pre-wrap p-2 bg-muted/20 rounded-md">{aiAnalysis.weaknesses}</AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="suggestions">
-                    <AccordionTrigger><Lightbulb className="mr-2 h-4 w-4 text-yellow-500"/>Suggestions</AccordionTrigger>
-                    <AccordionContent className="text-sm whitespace-pre-wrap">{aiAnalysis.suggestions}</AccordionContent>
+                    <AccordionTrigger className="text-base hover:no-underline"><ListChecks className="mr-2 h-5 w-5 text-yellow-500"/>Suggestions</AccordionTrigger>
+                    <AccordionContent className="text-sm whitespace-pre-wrap p-2 bg-muted/20 rounded-md">{aiAnalysis.suggestions}</AccordionContent>
                   </AccordionItem>
                    <AccordionItem value="formattedFeedback">
-                    <AccordionTrigger><MessageSquare className="mr-2 h-4 w-4 text-blue-500"/>Formatted Feedback for Student</AccordionTrigger>
-                    <AccordionContent className="text-sm whitespace-pre-wrap bg-muted p-3 rounded-md">{aiAnalysis.formattedFeedback}</AccordionContent>
+                    <AccordionTrigger className="text-base hover:no-underline"><MessageCircle className="mr-2 h-5 w-5 text-blue-500"/>Formatted Feedback for Student</AccordionTrigger>
+                    <AccordionContent className="text-sm whitespace-pre-wrap bg-muted/40 p-3 rounded-md shadow-inner">{aiAnalysis.formattedFeedback}</AccordionContent>
                   </AccordionItem>
                 </Accordion>
               )}
@@ -188,23 +202,24 @@ const ReviewIdeaPage = () => {
 
           <Card className="shadow-lg">
             <CardHeader>
-              <CardTitle className="flex items-center"><MessageSquare className="mr-2 h-6 w-6 text-accent" /> Provide Feedback</CardTitle>
+              <CardTitle className="flex items-center text-xl"><MessageSquare className="mr-2 h-6 w-6 text-accent" /> Provide Feedback</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                <Label htmlFor="feedbackText">Your Comments</Label>
+                <Label htmlFor="feedbackText" className="text-base">Your Comments</Label>
                 <Textarea
                   id="feedbackText"
                   value={feedbackText}
                   onChange={(e) => setFeedbackText(e.target.value)}
                   placeholder="Provide constructive feedback, suggestions, and next steps..."
-                  rows={6}
+                  rows={8}
+                  className="text-sm p-3 min-h-[120px]"
                 />
               </div>
             </CardContent>
             <CardFooter>
-              <Button onClick={handleFeedbackSubmit} disabled={isSubmittingFeedback || feedbackText.trim().length < 10} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                {isSubmittingFeedback ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+              <Button onClick={handleFeedbackSubmit} disabled={isSubmittingFeedback || feedbackText.trim().length < 10} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 py-3 text-base">
+                {isSubmittingFeedback ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Send className="mr-2 h-5 w-5" />}
                 Submit Feedback
               </Button>
             </CardFooter>
@@ -214,30 +229,38 @@ const ReviewIdeaPage = () => {
 
       <Separator className="my-8" />
 
-      {/* Existing Feedback Section */}
       <div className="mt-8">
-        <h2 className="text-xl font-semibold mb-4">Feedback History ({existingFeedback.length})</h2>
+        <h2 className="text-2xl font-semibold mb-6 flex items-center"><History className="mr-3 h-7 w-7 text-primary" /> Feedback History ({existingFeedback.length})</h2>
         {existingFeedback.length > 0 ? (
           <div className="space-y-6">
             {existingFeedback.map(fb => (
-              <Card key={fb.id} className="shadow-md bg-card/80">
+              <Card key={fb.id} className="shadow-md bg-card/90 border border-border/70">
                 <CardHeader>
                   <div className="flex justify-between items-center">
-                    <CardTitle className="text-lg">{fb.mentorName}</CardTitle>
-                    <CardDescription>{format(parseISO(fb.feedbackDate), "MMM dd, yyyy, HH:mm")}</CardDescription>
+                    <div className="flex items-center">
+                       <User className="mr-2 h-5 w-5 text-primary/80" />
+                       <CardTitle className="text-lg font-medium">{fb.mentorName}</CardTitle>
+                    </div>
+                    <CardDescription className="text-xs flex items-center">
+                        <CalendarDays className="inline mr-1.5 h-4 w-4" />
+                        {format(parseISO(fb.feedbackDate), "MMM dd, yyyy, HH:mm")}
+                    </CardDescription>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-foreground whitespace-pre-wrap">{fb.comments}</p>
+                  <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed">{fb.comments}</p>
                   {fb.aiAnalysisCache && (
-                     <Accordion type="single" collapsible className="w-full mt-4 border-t pt-2">
-                       <AccordionItem value="ai-summary-cache">
-                         <AccordionTrigger className="text-sm text-muted-foreground hover:text-primary">Show AI Insights from this Feedback</AccordionTrigger>
-                         <AccordionContent className="text-xs p-2 bg-muted rounded">
+                     <Accordion type="single" collapsible className="w-full mt-4 border-t pt-3 border-border/50">
+                       <AccordionItem value={`ai-cache-${fb.id}`}>
+                         <AccordionTrigger className="text-sm text-muted-foreground hover:text-primary hover:no-underline">
+                           <Brain className="mr-2 h-4 w-4 text-purple-400" /> View AI Insights from this Feedback
+                         </AccordionTrigger>
+                         <AccordionContent className="text-xs p-3 bg-muted/30 rounded-md space-y-1 shadow-inner">
                           <p><strong>Summary:</strong> {fb.aiAnalysisCache.summary}</p>
                           <p className="mt-1"><strong>Strengths:</strong> {fb.aiAnalysisCache.strengths}</p>
                           <p className="mt-1"><strong>Weaknesses:</strong> {fb.aiAnalysisCache.weaknesses}</p>
                           <p className="mt-1"><strong>Suggestions:</strong> {fb.aiAnalysisCache.suggestions}</p>
+                          <p className="mt-2 pt-2 border-t border-border/30"><strong>Formatted Feedback for Student:</strong> {fb.aiAnalysisCache.formattedFeedback}</p>
                          </AccordionContent>
                        </AccordionItem>
                      </Accordion>
@@ -247,11 +270,11 @@ const ReviewIdeaPage = () => {
             ))}
           </div>
         ) : (
-          <Alert>
-            <Lightbulb className="h-4 w-4" />
-            <AlertTitle>No Feedback Yet</AlertTitle>
-            <AlertDescription>
-              Be the first to provide feedback on this idea.
+          <Alert className="bg-card/70 border-border/50">
+            <Lightbulb className="h-5 w-5" />
+            <AlertTitle className="font-semibold text-base">No Feedback Yet</AlertTitle>
+            <AlertDescription className="text-muted-foreground">
+              Be the first to provide feedback on this idea. Your insights are valuable!
             </AlertDescription>
           </Alert>
         )}
@@ -261,3 +284,4 @@ const ReviewIdeaPage = () => {
 };
 
 export default ReviewIdeaPage;
+
