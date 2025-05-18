@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// Lucide icon for the logo, replacing FontAwesome fas fa-rocket
+// Lucide icon for the logo
 const LogoIcon = () => <Rocket className="w-6 h-6" />; 
 
 const LandingPage = () => {
@@ -48,40 +48,42 @@ const LandingPage = () => {
 
   // Animations for stats and feature cards
   useEffect(() => {
-    if (!hasMounted) return; // Only run on client
+    if (!hasMounted) return;
 
     // Animate stats
     const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
-    const duration = 1500; // ms
-    const frameDuration = 1000 / 60; // 60fps
+    const duration = 1500; 
+    const frameDuration = 1000 / 60;
     const totalFrames = Math.round(duration / frameDuration);
+    let animationFrameId: number;
 
-    const counters: NodeJS.Timeout[] = [];
-
-    Object.keys(finalStats).forEach(keyStr => {
+    const counters = Object.keys(finalStats).map(keyStr => {
       const key = keyStr as keyof typeof finalStats;
       const targetValue = finalStats[key];
       let currentValue = 0;
       const increment = targetValue / totalFrames;
       
-      const counter = setInterval(() => {
+      const animate = () => {
         currentValue += increment;
         if (currentValue >= targetValue) {
           currentValue = targetValue;
-          clearInterval(counter);
+          setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(currentValue.toFixed(key === 'raised' ? 1 : 0)) }));
+        } else {
+          setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(currentValue.toFixed(key === 'raised' ? 1 : 0)) }));
+          animationFrameId = requestAnimationFrame(animate);
         }
-        setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(currentValue.toFixed(key === 'raised' ? 1 : 0)) }));
-      }, frameDuration);
-      counters.push(counter);
+      };
+      animate(); // Start animation
+      return () => cancelAnimationFrame(animationFrameId); // Cleanup
     });
 
+
     // Feature cards intersection observer
-    const featureCards = document.querySelectorAll('.feature-card-landing-item');
+    const featureElements = document.querySelectorAll('.feature-card-landing-item, .program-card-landing-item');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // Get the delay from the --i custom property
             const delay = parseFloat(entry.target.getAttribute('style')?.match(/--i:\s*(\d+(\.\d+)?)/)?.[1] || '0') * 0.1;
             entry.target.classList.add('animate-fadeInScroll');
             (entry.target as HTMLElement).style.animationDelay = `${delay}s`;
@@ -91,28 +93,28 @@ const LandingPage = () => {
       },
       { threshold: 0.1 }
     );
-    featureCards.forEach((card) => observer.observe(card));
+    featureElements.forEach((card) => observer.observe(card));
 
     // Typing animation finalization (remove caret)
     const typingElement = document.querySelector('.typing-text-landing-nexus');
     if (typingElement) {
-      const typingAnimationDuration = 3500; // Corresponds to 3.5s in CSS
-      const caretBlinkDuration = 750; // Corresponds to 0.75s in CSS
+      const typingAnimationDuration = 3500; 
+      const caretBlinkDuration = 750; 
       setTimeout(() => {
-        (typingElement as HTMLElement).style.borderRightColor = 'transparent'; // Make caret transparent
-      }, typingAnimationDuration + caretBlinkDuration * 2); // Allow a couple of blinks after typing finishes
+        (typingElement as HTMLElement).style.borderRightColor = 'transparent'; 
+      }, typingAnimationDuration + caretBlinkDuration * 2); 
     }
     
     // Smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
+      anchor.addEventListener('click', function (this: HTMLAnchorElement, e: MouseEvent) {
         e.preventDefault();
         const targetId = this.getAttribute('href');
         if (targetId && targetId !== '#') {
           const targetElement = document.querySelector(targetId);
           if (targetElement) {
             window.scrollTo({
-              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, // Adjust for fixed header
+              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, 
               behavior: 'smooth'
             });
           }
@@ -120,17 +122,14 @@ const LandingPage = () => {
       });
     });
 
-
     return () => {
-      featureCards.forEach((card) => observer.unobserve(card));
-      counters.forEach(clearInterval);
-      // Remove scroll listeners if added
+      featureElements.forEach((card) => observer.unobserve(card));
+      counters.forEach(cleanup => cleanup && cleanup());
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [hasMounted]);
 
 
-  // Conditional rendering to prevent SSR/hydration mismatch for effects
-  // Render a static placeholder or null during SSR and initial client render
   if (!hasMounted) {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-light">
@@ -258,7 +257,7 @@ const LandingPage = () => {
           </div>
           <div className="programs-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {programs.map((program, index) => (
-              <div key={index} className="glass-card-landing program-card p-10 flex flex-col opacity-0 transform translate-y-5" style={{ '--i': index + features.length } as React.CSSProperties}>
+              <div key={index} className="glass-card-landing program-card-landing-item p-10 flex flex-col opacity-0 transform translate-y-5" style={{ '--i': index + features.length } as React.CSSProperties}>
                 <div className="program-duration self-start inline-block bg-white/10 text-accent-light px-4 py-1.5 rounded-full text-xs font-semibold mb-6">{program.duration}</div>
                 <h3 className="feature-title text-2xl font-bold mb-4 text-white">{program.title}</h3>
                 <p className="feature-description text-gray text-base leading-relaxed mb-8">{program.description}</p>
@@ -366,3 +365,5 @@ const LandingPage = () => {
 };
 
 export default LandingPage;
+
+    
