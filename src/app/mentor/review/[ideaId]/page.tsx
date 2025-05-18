@@ -15,7 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from "@/hooks/use-toast";
 import { analyzeStartupIdea } from '@/ai/flows/analyze-startup-idea';
-import { Lightbulb, MessageSquare, User, CalendarDays, Wand2, Send, Loader2, ArrowLeft, Brain, CheckSquare, XSquare,ThumbsUp, ThumbsDown, MessageCircle, Sparkles, AlertTriangle, ListChecks } from 'lucide-react';
+import { Lightbulb, MessageSquare, User, CalendarDays, Wand2, Send, Loader2, ArrowLeft, Brain, CheckSquare, XSquare,ThumbsUp, ThumbsDown, MessageCircle, Sparkles, AlertTriangle, ListChecks, History } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { format, parseISO } from 'date-fns';
 import {
