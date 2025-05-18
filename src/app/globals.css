@@ -23,31 +23,31 @@ body {
     --border: 210 15% 85%;
     --input: 210 15% 85%;
 
-    --primary: 210 44% 60%; /* Muted Blue #6699CC */
-    --primary-foreground: 0 0% 98%; /* White for contrast with Muted Blue */
+    --primary: 210 65% 55%; /* Vibrant Blue */
+    --primary-foreground: 0 0% 98%; /* White for contrast with Vibrant Blue */
 
     --secondary: 210 20% 85%; /* A slightly darker gray for secondary elements */
     --secondary-foreground: 210 10% 23%;
 
-    --accent: 120 25% 65%; /* Soft Green #8FBC8F */
-    --accent-foreground: 0 0% 10%; /* Dark color for contrast with Soft Green */
+    --accent: 170 60% 45%; /* Vibrant Teal */
+    --accent-foreground: 0 0% 98%; /* White for contrast with Vibrant Teal */
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 210 44% 60%; /* Muted Blue for ring */
+    --ring: 210 65% 55%; /* Vibrant Blue for ring */
 
     --radius: 0.5rem;
 
     /* Sidebar specific colors - can be adjusted for dark theme if needed */
     --sidebar-background: 210 40% 98%; /* Very light gray, almost white */
     --sidebar-foreground: 210 10% 23%;
-    --sidebar-primary: 210 44% 60%; /* Muted Blue for active/primary sidebar items */
-    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-primary: var(--primary); /* Use main primary color */
+    --sidebar-primary-foreground: var(--primary-foreground); /* Use main primary foreground */
     --sidebar-accent: 210 20% 90%; /* Light gray for hover */
     --sidebar-accent-foreground: 210 10% 23%;
     --sidebar-border: 210 15% 85%;
-    --sidebar-ring: 210 44% 60%;
+    --sidebar-ring: var(--ring); /* Use main ring color */
   }
 
   .dark {
@@ -66,29 +66,29 @@ body {
     --border: 210 10% 30%;
     --input: 210 10% 30%;
 
-    --primary: 210 44% 60%; /* Muted Blue */
+    --primary: 210 65% 55%; /* Vibrant Blue */
     --primary-foreground: 0 0% 98%;
 
     --secondary: 210 10% 25%;
     --secondary-foreground: 210 20% 94%;
 
-    --accent: 120 25% 65%; /* Soft Green */
-    --accent-foreground: 0 0% 10%;
+    --accent: 170 60% 50%; /* Vibrant Teal (slightly lighter for dark mode) */
+    --accent-foreground: 0 0% 98%; /* White */
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 210 44% 60%;
+    --ring: 210 65% 55%; /* Vibrant Blue for ring */
 
     /* Sidebar specific colors for dark theme */
     --sidebar-background: 210 10% 18%; /* Slightly lighter than main dark bg */
     --sidebar-foreground: 210 20% 94%;
-    --sidebar-primary: 210 44% 60%; /* Muted Blue */
-    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-primary: var(--primary); /* Use main primary color */
+    --sidebar-primary-foreground: var(--primary-foreground); /* Use main primary foreground */
     --sidebar-accent: 210 10% 28%; /* Darker hover */
     --sidebar-accent-foreground: 210 20% 94%;
     --sidebar-border: 210 10% 30%;
-    --sidebar-ring: 210 44% 60%;
+    --sidebar-ring: var(--ring); /* Use main ring color */
   }
 }
 
