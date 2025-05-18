@@ -11,13 +11,14 @@ interface ShapeProps {
   size: number;
   top: string;
   left: string;
-  colorClass: string; // This will now be a direct background style string
+  colorClass: string; // Direct background style string (e.g., 'hsla(var(--primary) / 0.15)')
 }
 
+// Memoized Shape component to prevent unnecessary re-renders
 const Shape = React.memo(({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
   <div
     className={cn(
-      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]" // Uses new animation
+      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]"
     )}
     style={{
       width: `${size}px`,
@@ -39,18 +40,18 @@ const AnimatedBackground = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    const shapeColors = [ // Direct rgba values from user's CSS
-        'rgba(99, 102, 241, 0.15)', // primary-ish
-        'rgba(236, 72, 153, 0.15)', // accent-ish
-        'rgba(248, 113, 113, 0.15)', // reddish
-        'rgba(52, 211, 153, 0.15)'  // tealish
+    const shapeColors = [ 
+        'hsla(var(--primary) / 0.15)', 
+        'hsla(var(--accent) / 0.15)', 
+        'hsla(var(--accent-pink) / 0.15)',
+        'hsla(0, 0%, 100%, 0.05)' // Faint white for some shapes
     ];
-    const data = Array.from({ length: 12 }).map((_, i) => { // 12 shapes as per user HTML
+    const data = Array.from({ length: 12 }).map((_, i) => {
       return {
         id: i,
         delay: Math.random() * 5,
-        duration: Math.random() * 25 + 15, // Random duration between 15s and 40s
-        size: Math.random() * 300 + 100, // Random size between 100px and 400px
+        duration: Math.random() * 25 + 15, 
+        size: Math.random() * 300 + 100, 
         top: `${Math.random() * 100}%`,
         left: `${Math.random() * 100}%`,
         colorClass: shapeColors[Math.floor(Math.random() * shapeColors.length)]
