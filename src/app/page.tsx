@@ -3,12 +3,22 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image'; // Import next/image
 import { Button } from '@/components/ui/button';
-import { Rocket, Play, Users, Brain, Network, DollarSign, Laptop, LineChart, CheckCircle2 } from 'lucide-react';
+import { 
+  Rocket, 
+  Play, 
+  Users, 
+  Brain, 
+  Network, 
+  DollarSign, 
+  Laptop, 
+  LineChart, 
+  CheckCircle2, 
+  GraduationCap 
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// Lucide icon for the logo, replacing FontAwesome
+// Lucide icon for the logo, replacing FontAwesome fas fa-rocket
 const LogoIcon = () => <Rocket className="w-6 h-6" />; 
 
 const LandingPage = () => {
@@ -21,27 +31,58 @@ const LandingPage = () => {
   });
   const [hasMounted, setHasMounted] = useState(false);
 
+  // Client-side check for mounting
   useEffect(() => {
-    setHasMounted(true); // Indicate client has mounted
+    setHasMounted(true);
+  }, []);
 
+  // Header scroll effect
+  useEffect(() => {
+    if (!hasMounted) return; // Only run on client
     const handleScroll = () => {
       setHeaderScrolled(window.scrollY > 50);
     };
-
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [hasMounted]);
 
+  // Animations for stats and feature cards
   useEffect(() => {
-    if (!hasMounted) return;
+    if (!hasMounted) return; // Only run on client
 
+    // Animate stats
+    const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
+    const duration = 1500; // ms
+    const frameDuration = 1000 / 60; // 60fps
+    const totalFrames = Math.round(duration / frameDuration);
+
+    const counters: NodeJS.Timeout[] = [];
+
+    Object.keys(finalStats).forEach(keyStr => {
+      const key = keyStr as keyof typeof finalStats;
+      const targetValue = finalStats[key];
+      let currentValue = 0;
+      const increment = targetValue / totalFrames;
+      
+      const counter = setInterval(() => {
+        currentValue += increment;
+        if (currentValue >= targetValue) {
+          currentValue = targetValue;
+          clearInterval(counter);
+        }
+        setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(currentValue.toFixed(key === 'raised' ? 1 : 0)) }));
+      }, frameDuration);
+      counters.push(counter);
+    });
+
+    // Feature cards intersection observer
     const featureCards = document.querySelectorAll('.feature-card-landing-item');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             // Get the delay from the --i custom property
-            const delay = parseFloat(entry.target.getAttribute('style')?.match(/--i:\s*(\d+)/)?.[1] || '0') * 0.1;
+            const delay = parseFloat(entry.target.getAttribute('style')?.match(/--i:\s*(\d+(\.\d+)?)/)?.[1] || '0') * 0.1;
             entry.target.classList.add('animate-fadeInScroll');
             (entry.target as HTMLElement).style.animationDelay = `${delay}s`;
             observer.unobserve(entry.target);
@@ -52,43 +93,33 @@ const LandingPage = () => {
     );
     featureCards.forEach((card) => observer.observe(card));
 
-    // Animate stats
-    const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
-    const duration = 1500; // ms
-    const frameDuration = 1000 / 60; // 60fps
-    const totalFrames = Math.round(duration / frameDuration);
-
-    Object.keys(finalStats).forEach(keyStr => {
-      const key = keyStr as keyof typeof finalStats;
-      const target = finalStats[key];
-      const increment = target / totalFrames;
-      let current = 0;
-      
-      const counter = setInterval(() => {
-        current += increment;
-        if (current >= target) {
-          current = target;
-          clearInterval(counter);
-        }
-        setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(current.toFixed(key === 'raised' ? 1 : 0)) }));
-      }, frameDuration);
-    });
-    
-
-    // Finalize typing animation for hero subtitle
+    // Typing animation finalization (remove caret)
     const typingElement = document.querySelector('.typing-text-landing-nexus');
     if (typingElement) {
-      // The animation duration is set in CSS (3.5s for typing)
-      // After this, we might want to remove the blinking caret or change its style.
-      // For simplicity, we'll let CSS handle the caret blink indefinitely.
+      const typingAnimationDuration = 3500; // Corresponds to 3.5s in CSS
+      const caretBlinkDuration = 750; // Corresponds to 0.75s in CSS
+      setTimeout(() => {
+        (typingElement as HTMLElement).style.borderRightColor = 'transparent'; // Make caret transparent
+      }, typingAnimationDuration + caretBlinkDuration * 2); // Allow a couple of blinks after typing finishes
     }
 
     return () => {
       featureCards.forEach((card) => observer.unobserve(card));
-      // Clear any intervals if component unmounts, though for stats it completes quickly
+      counters.forEach(clearInterval);
     };
   }, [hasMounted]);
 
+
+  // Conditional rendering to prevent SSR/hydration mismatch for effects
+  // Render a static placeholder or null during SSR and initial client render
+  if (!hasMounted) {
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen text-light">
+          <Rocket className="h-12 w-12 animate-ping text-primary mb-4" />
+          <p>Loading Nexus Launchpad...</p>
+        </div>
+    );
+  }
 
   const features = [
     { icon: Users, title: "Expert Mentorship", description: "Get 1:1 guidance from successful founders and industry experts who help you navigate challenges and make key decisions." },
@@ -105,16 +136,6 @@ const LandingPage = () => {
     { duration: "16 WEEKS", title: "Growth Track", description: "For startups with traction looking to scale their operations.", features: ["Investor pitch training", "Growth hacking strategies", "Fundraising support"] },
   ];
 
-
-  if (!hasMounted) { 
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen text-light">
-        <Rocket className="h-12 w-12 animate-ping text-primary mb-4" />
-        <p>Loading Nexus Launchpad...</p>
-      </div>
-    );
-  }
-
   return (
     <>
       {/* Header */}
@@ -127,7 +148,7 @@ const LandingPage = () => {
             <span className="logo-text text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus Launchpad</span>
           </Link>
           <nav>
-            <ul className="nav-links-landing flex gap-8 list-none">
+            <ul className="nav-links-landing flex items-center gap-6 md:gap-8 list-none">
               <li><a href="#features" className="nav-link-landing">Features</a></li>
               <li><a href="#programs" className="nav-link-landing">Programs</a></li>
               <li><a href="#testimonials" className="nav-link-landing">Success Stories</a></li>
@@ -163,30 +184,30 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
-
+    
       {/* Stats Section */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
-        <div className="glass-card-landing stats p-8 md:p-12">
-          <div className="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="stat-item text-center">
-              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.founders}+</div>
-              <div className="stat-label text-sm text-gray uppercase tracking-wider">Student Founders</div>
-            </div>
-            <div className="stat-item text-center">
-              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.mentors}+</div>
-              <div className="stat-label text-sm text-gray uppercase tracking-wider">Expert Mentors</div>
-            </div>
-            <div className="stat-item text-center">
-              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">${animatedStats.raised}M+</div>
-              <div className="stat-label text-sm text-gray uppercase tracking-wider">Raised</div>
-            </div>
-            <div className="stat-item text-center">
-              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.successRate}%</div>
-              <div className="stat-label text-sm text-gray uppercase tracking-wider">Success Rate</div>
+       <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
+          <div className="glass-card-landing stats p-8 md:p-12">
+            <div className="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div className="stat-item text-center">
+                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.founders}+</div>
+                <div className="stat-label text-sm text-gray uppercase tracking-wider">Student Founders</div>
+              </div>
+              <div className="stat-item text-center">
+                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.mentors}+</div>
+                <div className="stat-label text-sm text-gray uppercase tracking-wider">Expert Mentors</div>
+              </div>
+              <div className="stat-item text-center">
+                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">${animatedStats.raised}M+</div>
+                <div className="stat-label text-sm text-gray uppercase tracking-wider">Raised</div>
+              </div>
+              <div className="stat-item text-center">
+                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.successRate}%</div>
+                <div className="stat-label text-sm text-gray uppercase tracking-wider">Success Rate</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
       {/* Features Section */}
       <section className="features py-20 md:py-32 relative" id="features">
@@ -291,9 +312,9 @@ const LandingPage = () => {
                 Empowering the next generation of student entrepreneurs with the resources, mentorship, and community to build impactful ventures.
               </p>
               <div className="social-links flex gap-4">
-                {[1,2,3,4].map(i => (
+                {[1,2,3,4].map(i => ( 
                   <a key={i} href="#" className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all">
-                    <Users className="w-5 h-5" /> {/* Placeholder social icon */}
+                    <Users className="w-5 h-5" /> 
                   </a>
                 ))}
               </div>
@@ -308,7 +329,7 @@ const LandingPage = () => {
                 <h3 className="footer-links-title text-xl font-semibold text-white mb-6">{col.title}</h3>
                 <ul className="footer-links-list list-none space-y-4">
                   {col.links.map(link => (
-                    <li key={link} className="footer-link">
+                    <li key={link} className="footer-link-landing"> {/* Changed class for consistency */}
                       <a href="#" className="text-gray hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">{link}</a>
                     </li>
                   ))}
