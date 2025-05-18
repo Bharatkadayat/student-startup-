@@ -18,7 +18,7 @@ interface ShapeProps {
 const Shape = React.memo(({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
   <div
     className={cn(
-      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]"
+      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]" // Using animate-float-shapes from Tailwind config
     )}
     style={{
       width: `${size}px`,
@@ -43,15 +43,15 @@ const AnimatedBackground = () => {
     const shapeColors = [ 
         'hsla(var(--primary) / 0.15)', 
         'hsla(var(--accent) / 0.15)', 
-        'hsla(var(--accent-pink) / 0.15)',
+        'hsla(var(--accent-pink) / 0.15)', // Ensure --accent-pink is defined in globals.css
         'hsla(0, 0%, 100%, 0.05)' // Faint white for some shapes
     ];
-    const data = Array.from({ length: 12 }).map((_, i) => {
+    const data = Array.from({ length: 12 }).map((_, i) => { // Number of shapes from new design
       return {
         id: i,
         delay: Math.random() * 5,
         duration: Math.random() * 25 + 15, 
-        size: Math.random() * 300 + 100, 
+        size: Math.random() * 300 + 100, // Size range from new design
         top: `${Math.random() * 100}%`,
         left: `${Math.random() * 100}%`,
         colorClass: shapeColors[Math.floor(Math.random() * shapeColors.length)]
