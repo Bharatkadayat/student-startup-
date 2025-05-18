@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
-import Image from 'next/image';
+import Image from 'next/image'; // Import next/image
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import type { User, Idea } from '@/lib/types';
@@ -35,7 +35,7 @@ import {
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
-      "absolute rounded-full animate-profile-float", // Using a new animation name
+      "absolute rounded-full animate-profile-float",
       colorClass
     )}
     style={{
@@ -45,7 +45,7 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
       left,
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
-      opacity: 0.1, // Match CSS opacity
+      opacity: 0.1,
     }}
   />
 );
@@ -57,22 +57,28 @@ const ProfilePage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    const data = Array.from({ length: 10 }).map((_, i) => ({ // Fewer particles for light theme
+    const data = Array.from({ length: 10 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
       duration: Math.random() * 20 + 10,
       size: Math.random() * 200 + 100,
       top: `${Math.random() * 100}%`,
       left: `${Math.random() * 100}%`,
-      // Light particle colors
       colorClass: ['bg-primary/10', 'bg-accent/10', 'bg-accent-pink/10'][Math.floor(Math.random() * 3)]
     }));
     setParticlesData(data);
+
+    // Add profile-page class to body for light theme
+    document.body.classList.add('profile-page');
+    // Cleanup function to remove the class when component unmounts
+    return () => {
+      document.body.classList.remove('profile-page');
+    };
   }, []);
 
   const userIdeas = useMemo(() => {
     if (currentUser?.role === 'student') {
-      return mockIdeas.filter(idea => idea.studentId === currentUser.id).slice(0, 2); // Display up to 2 ideas
+      return mockIdeas.filter(idea => idea.studentId === currentUser.id).slice(0, 2);
     }
     return [];
   }, [currentUser]);
@@ -89,8 +95,8 @@ const ProfilePage = () => {
   const getIdeaStatusClass = (status: Idea['status']) => {
     switch (status) {
         case 'Pending Review': return 'status-pending-profile';
-        case 'Under Review': return 'status-pending-profile'; // Similar to pending
-        case 'FeedbackProvided': return 'status-reviewed-profile'; // Or a distinct feedback color
+        case 'Under Review': return 'status-pending-profile';
+        case 'FeedbackProvided': return 'status-reviewed-profile';
         case 'Approved': return 'status-approved-profile';
         case 'Rejected': return 'status-rejected-profile';
         default: return 'text-gray-500 bg-gray-100';
@@ -102,7 +108,7 @@ const ProfilePage = () => {
         case 'Under Review': return <Info className="w-4 h-4 mr-1.5 text-yellow-500" />;
         case 'FeedbackProvided': return <MessageSquare className="w-4 h-4 mr-1.5 text-blue-500" />;
         case 'Approved': return <ShieldCheck className="w-4 h-4 mr-1.5 text-green-500" />;
-        case 'Rejected': return <ShieldCheck className="w-4 h-4 mr-1.5 text-red-500" />; // Assuming ShieldX or XCircle would be appropriate
+        case 'Rejected': return <ShieldCheck className="w-4 h-4 mr-1.5 text-red-500" />;
         default: return <Info className="w-4 h-4 mr-1.5" />;
     }
   };
@@ -131,7 +137,7 @@ const ProfilePage = () => {
   return (
     <div className="bg-profile-page text-slate-800 min-h-screen">
       {hasMounted && (
-        <div className="fixed top-0 left-0 w-full h-full z-[-1] overflow-hidden">
+        <div className="fixed top-0 left-0 w-full h-full z-[-1] overflow-hidden pointer-events-none">
           {particlesData.map(p => <Particle key={p.id} {...p} />)}
         </div>
       )}
@@ -146,7 +152,7 @@ const ProfilePage = () => {
           </div>
           <ul className="nav-menu-profile">
             {navItems.map(item => (
-              <li key={item.href} className="nav-item-profile">
+              <li key={`${item.href}-${item.label}`} className="nav-item-profile">
                 <Link href={item.href} className={cn(
                   "nav-link-profile",
                   item.href === '/profile' && "active-profile"
@@ -176,10 +182,14 @@ const ProfilePage = () => {
           <div className="profile-card-shared">
             <div className="profile-header-shared">
               <div className="profile-avatar-shared">
-                {/* Placeholder for avatar image, using initials for now */}
-                 <div className="avatar-img-placeholder">
-                   {currentUser?.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U'}
-                 </div>
+                 <Image
+                    src="https://placehold.co/96x96.png" 
+                    alt={currentUser?.name || "User Avatar"}
+                    width={96}
+                    height={96}
+                    className="avatar-img"
+                    data-ai-hint="profile avatar"
+                  />
                 <span className={cn("role-badge-profile", getRoleBadgeClass(currentUser!.role))}>
                   {currentUser!.role}
                 </span>
@@ -292,3 +302,4 @@ const ProfilePage = () => {
 };
 
 export default ProfilePage;
+

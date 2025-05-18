@@ -14,8 +14,9 @@
     @apply bg-background text-foreground flex flex-col min-h-screen; /* Default dark theme for most pages */
   }
   /* Specific class for profile page body for light theme */
-  .profile-page body {
-    @apply bg-profile-page text-profile-page-text;
+  body.profile-page {
+    @apply bg-profile-page; /* Uses backgroundImage utility from tailwind.config.ts */
+    color: hsl(var(--profile-page-text)); /* Direct CSS for text color */
   }
 }
 
@@ -305,4 +306,3 @@
   .stat-value-profile { @apply text-3xl font-bold mb-1 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent; }
   .stat-label-profile { @apply text-sm text-slate-500; }
 }
-
