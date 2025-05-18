@@ -134,7 +134,7 @@ const SidebarProvider = React.forwardRef<
               } as React.CSSProperties
             }
             className={cn(
-              "group/sidebar-wrapper flex flex-col flex-1 w-full",
+              "group/sidebar-wrapper flex flex-col flex-1 w-full", // Ensured 'flex flex-col flex-1' are present
               className
             )}
             ref={ref}
@@ -313,7 +313,7 @@ const SidebarInset = React.forwardRef<
     <main
       ref={ref}
       className={cn(
-        "relative flex min-h-svh flex-1 flex-col bg-background", 
+        "relative flex min-h-0 flex-1 flex-col", // Ensure it's a flex column and can grow
         className
       )}
       {...props}
