@@ -16,140 +16,81 @@
 
 @layer base {
   :root {
-    --background: 220 20% 96%; /* Light Grayish Blue #f1f5f9 */
-    --foreground: 225 25% 18%; /* Dark Slate Blue #1E293B */
+    --background: 222 47% 11%; /* Dark Blue-Gray - Updated from previous light theme */
+    --foreground: 210 40% 96%; /* Light Gray - Updated */
 
-    --muted: 220 15% 90%;
-    --muted-foreground: 220 10% 45%;
+    --muted: 220 14% 20%; /* Darker Muted Blue */
+    --muted-foreground: 210 30% 70%; /* Lighter Muted Gray */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 225 25% 18%;
+    --popover: 222 40% 9%; /* Dark Popover */
+    --popover-foreground: 210 40% 96%;
 
-    --card: 0 0% 99%;
-    --card-foreground: 225 25% 18%;
+    --card: 222 35% 15%; /* Dark Card Background */
+    --card-foreground: 210 40% 96%;
 
-    --border: 220 10% 88%;
-    --input: 220 10% 88%;
+    --border: 220 15% 25%; /* Darker Border */
+    --input: 220 15% 25%; /* Darker Input Border */
 
-    --primary: 244 80% 62%; 
-    --primary-foreground: 0 0% 98%;
+    --primary: 244 80% 68%; /* Brighter Primary Blue for Dark Mode */
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 158 82% 42%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 158 70% 50%; /* Brighter Secondary Green */
+    --secondary-foreground: 210 40% 98%;
 
-    --accent: 182 100% 50%; 
-    --accent-foreground: 225 25% 10%; 
-    --accent-pink: 327 100% 50%; 
+    --accent: 182 100% 50%; /* Teal - Kept vibrant */
+    --accent-foreground: 225 25% 10%; /* Dark text for contrast on teal */
+    --accent-pink: 327 100% 60%; /* Brighter Accent Pink */
 
-
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 75% 60%; /* Brighter Destructive Red */
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 244 80% 62%;
+    --ring: 244 80% 68%;
 
     --radius: 0.75rem;
 
-    /* Sidebar specific colors */
-    --sidebar-background: 225 25% 18%;
-    --sidebar-foreground: 220 20% 90%;
+    /* Sidebar specific colors for dark theme */
+    --sidebar-background: 225 25% 18%; /* Dark Slate Blue */
+    --sidebar-foreground: 220 20% 90%; /* Light Gray for sidebar text */
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: 240 5% 25%;
-    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-accent: 240 5% 25%; /* Darker accent for sidebar items */
+    --sidebar-accent-foreground: 0 0% 100%; /* White for text on sidebar accent */
     --sidebar-border: 225 20% 25%;
     --sidebar-ring: var(--ring);
 
-    /* Status colors from new design */
-    --status-review-bg: 158 82% 42% / 0.1;
-    --status-review-fg: 158 82% 38%;
-    --status-pending-bg: 39 92% 51% / 0.1;
-    --status-pending-fg: 39 92% 45%;
-    --status-approved-bg: 145 63% 49% / 0.1;
-    --status-approved-fg: 145 63% 40%;
-    --status-rejected-bg: 0 84% 60% / 0.1;
-    --status-rejected-fg: var(--destructive);
-    --status-feedback-bg: 244 80% 62% / 0.1; /* Primary with alpha */
+    /* Status colors based on user's HTML for Admin Dashboard */
+    --status-review-bg: 158 82% 42% / 0.15; /* Greenish */
+    --status-review-fg: 158 75% 55%;
+    --status-pending-bg: 39 92% 51% / 0.15; /* Orangish */
+    --status-pending-fg: 39 85% 60%;
+    --status-approved-bg: 145 63% 49% / 0.15; /* Another Green */
+    --status-approved-fg: 145 55% 55%;
+    --status-rejected-bg: 0 84% 60% / 0.15; /* Reddish */
+    --status-rejected-fg: 0 75% 65%;
+    --status-feedback-bg: 244 75% 68% / 0.15; /* Primary */
     --status-feedback-fg: var(--primary);
 
-    /* Glassmorphism colors for Mentor/Student Dashboard */
-    --glass: 0 0% 100% / 0.1; /* white with 10% opacity for light mode glass */
-    --glass-border: 0 0% 100% / 0.15; /* white with 15% opacity for light mode glass border */
+    /* Glassmorphism colors for Dashboards (Dark theme default) */
+    --glass: rgba(255, 255, 255, 0.07); /* From previous .glass-panel-mentor */
+    --glass-border: rgba(255, 255, 255, 0.12); /* From previous .glass-panel-mentor */
 
-     /* New status colors for mentor dashboard */
-    --status-mentor-pending-bg: 39 100% 50% / 0.2; /* orange with 20% alpha */
-    --status-mentor-pending-fg: 39 100% 60%; /* orange */
-    --status-mentor-reviewed-bg: 120 100% 50% / 0.2; /* lime with 20% alpha */
-    --status-mentor-reviewed-fg: 120 100% 50%; /* lime */
-
-    /* Colors for Student Dashboard Design from user HTML */
-    --success: var(--status-approved-fg); /* Map to existing approved color */
-    --warning: var(--status-pending-fg); /* Map to existing pending color */
-  }
-
-  .dark {
-    --background: 225 25% 10%;
-    --foreground: 220 20% 90%;
-
-    --muted: 225 20% 20%;
-    --muted-foreground: 220 15% 70%;
-
-    --popover: 225 25% 8%;
-    --popover-foreground: 220 20% 90%;
-
-    --card: 225 25% 12%;
-    --card-foreground: 220 20% 90%;
-
-    --border: 225 20% 25%;
-    --input: 225 20% 25%;
-
-    --primary: 244 75% 68%; 
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 158 75% 50%;
-    --secondary-foreground: 0 0% 98%;
-
-    --accent: 182 90% 55%; 
-    --accent-foreground: 0 0% 98%; 
-    --accent-pink: 327 90% 55%;
-
-
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 0 0% 98%;
-
-    --ring: 244 75% 68%;
-
-    /* Sidebar specific colors for dark theme - already dark by default from light theme */
-    --sidebar-background: 225 25% 18%;
-    --sidebar-foreground: 220 20% 90%;
-    --sidebar-accent: 240 5% 25%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 225 20% 25%;
-
-    /* Status colors for dark mode */
-    --status-review-bg: 158 82% 42% / 0.15;
-    --status-review-fg: 158 75% 55%;
-    --status-pending-bg: 39 92% 51% / 0.15;
-    --status-pending-fg: 39 85% 60%;
-    --status-approved-bg: 145 63% 49% / 0.15;
-    --status-approved-fg: 145 55% 55%;
-    --status-rejected-bg: 0 84% 60% / 0.15;
-    --status-rejected-fg: 0 75% 65%;
-    --status-feedback-bg: 244 75% 68% / 0.15; 
-    --status-feedback-fg: var(--primary); 
-
-    /* Glassmorphism colors for Mentor/Student Dashboard - Dark theme */
-    --glass: 225 15% 10% / 0.1; /* darker glass base for dark themes */
-    --glass-border: 0 0% 100% / 0.1; /* lighter border for contrast */
 
     /* New status colors for mentor dashboard - dark theme */
     --status-mentor-pending-bg: 39 100% 50% / 0.25;
-    --status-mentor-pending-fg: 39 100% 65%;
+    --status-mentor-pending-fg: 39 100% 65%; /* orange */
     --status-mentor-reviewed-bg: 120 100% 50% / 0.25;
-    --status-mentor-reviewed-fg: 120 100% 65%;
+    --status-mentor-reviewed-fg: 120 100% 65%; /* lime */
 
     /* Colors for Student Dashboard Design from user HTML - Dark theme */
-    --success: var(--status-approved-fg); /* Reuse dark mode approved color */
-    --warning: var(--status-pending-fg); /* Reuse dark mode pending color */
+    --success: 120 100% 50%; /* lime */
+    --warning: 39 100% 60%; /* orange */
+
+    /* Admin dashboard danger color */
+    --danger-admin: hsl(var(--destructive));
+  }
+
+  .dark {
+    /* Dark theme overrides - these are already the default for the current global setup */
   }
 }
 
@@ -196,49 +137,64 @@
   .status-badge-rejected {
     @apply status-badge;
     background-color: hsla(var(--status-rejected-bg));
-    color: hsl(var(--status-rejected-fg)); 
+    color: hsl(var(--status-rejected-fg));
   }
   .status-badge-feedback {
     @apply status-badge;
     background-color: hsla(var(--status-feedback-bg));
-    color: hsl(var(--status-feedback-fg)); 
+    color: hsl(var(--status-feedback-fg));
   }
 
   /* Mentor & Student Dashboard Glass Panel Styles */
-  .glass-panel-mentor { /* Reused by Student Dashboard for similar panel effect */
-    background-color: hsla(var(--glass));
-    border: 1px solid hsla(var(--glass-border));
-    @apply rounded-3xl p-6 shadow-2xl transition-all duration-300 ease-out;
+  .glass-panel-mentor {
+    background-color: var(--glass); /* Use CSS var directly */
+    border: 1px solid var(--glass-border); /* Use CSS var directly */
+    @apply rounded-3xl p-6 shadow-2xl transition-all duration-300 ease-out backdrop-blur-md;
   }
   .glass-panel-mentor:hover {
-    @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.3)];
+    @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.4)];
   }
 
+  /* Admin Dashboard Stat Card Value Animation - from user CSS */
+  .stat-value { /* For Admin Dashboard - matches user's .stat-value */
+    @apply text-[2.5rem] font-bold my-2 relative;
+    background: linear-gradient(to bottom, white, hsl(var(--accent)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .stat-value.metric-value-animated::after {
+    content: attr(data-value);
+    @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
+  }
+  /* Fallback for metric-value-animated if not inside a .stat-value context */
   .metric-value-animated::after {
     content: attr(data-value);
     @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
   }
 
-  .student-card-new-badge::before { /* Used by both student and mentor dashboard potentially */
+
+  .student-card-new-badge::before {
     content: 'NEW';
     background-color: hsl(var(--accent-pink));
     @apply absolute top-2.5 right-2.5 text-white px-3 py-1.5 rounded-full text-xs font-semibold animate-blink-badge;
   }
 
   .typing-text-effect {
-    border-right-color: hsl(var(--accent)); /* For blink-caret animation */
+    border-right-color: hsl(var(--accent));
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing group-hover:animate-blink-caret;
   }
 
   /* Mentor Dashboard Specific Message Bubble */
   .message-bubble-mentor {
-    @apply bg-white/10 rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
+    background: rgba(255, 255, 255, 0.1);
+    @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
   }
   .message-bubble-mentor.unread {
     border-left-color: hsl(var(--accent));
     @apply border-l-4 animate-wobble;
   }
-  
+
   /* Mentor Dashboard Status Indicators */
   .status-mentor {
     @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
@@ -255,23 +211,27 @@
   }
 
   /* Student Dashboard - Idea Card Status Borders */
-  .idea-card-base { /* Base for common idea card styles */
+  .idea-card-base {
     @apply glass-panel-mentor relative overflow-hidden transition-all duration-300 ease-out border-l-4;
   }
   .idea-card-base:hover {
     @apply -translate-y-2 rotate-[2deg] shadow-[0_15px_35px_rgba(0,0,0,0.4)];
   }
   .idea-card-pending {
-    @apply idea-card-base border-warning animate-border-pulse-yellow;
+    @apply idea-card-base animate-border-pulse-yellow;
+    border-left-color: hsl(var(--warning));
   }
-  .idea-card-under-review { 
-    @apply idea-card-base border-l-blue-500 animate-border-pulse-blue; /* Assuming blue for review */
+  .idea-card-under-review {
+    @apply idea-card-base animate-border-pulse-blue;
+    border-left-color: hsl(var(--status-review-fg)); /* Using a blueish review color for pulse */
   }
   .idea-card-reviewed, .idea-card-feedback-provided, .idea-card-approved {
-    @apply idea-card-base border-success;
+    @apply idea-card-base;
+    border-left-color: hsl(var(--success));
   }
   .idea-card-rejected {
-    @apply idea-card-base border-destructive;
+    @apply idea-card-base;
+    border-left-color: hsl(var(--destructive));
   }
 
   /* Student Dashboard - Status Badges (specific to student dashboard card design) */
@@ -285,7 +245,7 @@
   }
   .status-badge-student-under-review {
     @apply status-badge-student;
-    background-color: hsla(var(--status-review-fg) / 0.2); /* Using review color */
+    background-color: hsla(var(--status-review-fg) / 0.2);
     color: hsl(var(--status-review-fg));
   }
   .status-badge-student-reviewed, .status-badge-student-feedback-provided, .status-badge-student-approved {
@@ -298,7 +258,7 @@
     background-color: hsla(var(--destructive) / 0.2);
     color: hsl(var(--destructive));
   }
-  
+
   /* Student Dashboard - Mentor Feedback Preview */
   .mentor-feedback-preview {
     @apply mt-6 pt-6 border-t animate-fade-in-subtle;
@@ -311,9 +271,9 @@
     @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-gradient-to-br from-accent-pink to-primary text-white;
   }
 
-  /* Admin Dashboard Role Badges */
+  /* Admin Dashboard Role Badges (from user's HTML) */
   .role-badge {
-    @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
+    @apply inline-block py-1.5 px-3 rounded-full text-xs font-semibold;
   }
   .role-student {
     @apply role-badge;
@@ -322,13 +282,63 @@
   }
   .role-mentor {
     @apply role-badge;
-    background-color: hsla(var(--success) / 0.2); /* Using success var for mentor as in example */
+    background-color: hsla(var(--success) / 0.2);
     color: hsl(var(--success));
   }
   .role-admin {
     @apply role-badge;
-    background-color: hsla(var(--destructive) / 0.2);
-    color: hsl(var(--destructive));
+    background-color: hsla(var(--danger-admin) / 0.2); /* Using danger-admin */
+    color: hsl(var(--danger-admin));
+  }
+
+  /* Admin Dashboard Table Styles - from user's HTML */
+  .admin-data-table thead th {
+    @apply text-left font-semibold;
+    padding: 0.8rem 1.2rem; /* Direct CSS */
+    color: hsl(var(--accent));
+  }
+  .admin-data-table tbody tr td {
+    padding: 1.2rem; /* Direct CSS */
+    background-color: rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    /* animation: fadeInRow 0.5s ease-out forwards; - applied inline */
+  }
+  .admin-data-table tbody tr:hover td {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  .admin-data-table tbody tr:hover {
+    transform: translateX(5px);
+    transition: transform 0.3s ease;
+  }
+  /* Remove default ShadCN table borders for this specific table */
+  .admin-data-table tr {
+    @apply border-b-0;
+  }
+  .admin-data-table thead tr {
+    @apply border-b-0;
+  }
+
+
+  /* Admin Action Buttons - from user's HTML */
+  .action-btn-admin {
+    @apply py-2 px-4 rounded-lg text-sm font-medium cursor-pointer transition-all duration-300 border-none mr-2;
+  }
+  .action-btn-admin-primary {
+    @apply action-btn-admin;
+    background-color: hsl(var(--primary));
+    color: white;
+  }
+  .action-btn-admin-primary:hover {
+    @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)];
+    filter: brightness(0.9);
+  }
+  .action-btn-admin-danger {
+    @apply action-btn-admin;
+    background-color: hsl(var(--danger-admin));
+    color: white;
+  }
+  .action-btn-admin-danger:hover {
+    @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)];
+    filter: brightness(0.9);
   }
 }
-

@@ -35,7 +35,6 @@ import { format } from 'date-fns';
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
 
-// Particle component (copied from Mentor/Student Dashboard)
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -71,7 +70,7 @@ const UserManagementPage = () => {
       size: Math.random() * 100 + 50,
       top: `${Math.random() * 100}%`,
       left: `${Math.random() * 100}%`,
-      colorClass: ['bg-primary/30', 'bg-accent-pink/30', 'bg-destructive/30'][Math.floor(Math.random() * 3)]
+      colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-destructive/30'][Math.floor(Math.random() * 3)] // Using theme colors for particles
     }));
     setParticlesData(data);
   }, []);
@@ -105,9 +104,9 @@ const UserManagementPage = () => {
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: 87, // Placeholder
-    messages: 256,   // Placeholder
-    pendingActions: 19 // Placeholder
+    activeIdeas: 87,
+    messages: 256,
+    pendingActions: 19
   }), [users]);
 
   const chartData = [
@@ -124,14 +123,14 @@ const UserManagementPage = () => {
   } satisfies React.ComponentProps<typeof ChartContainer>["config"];
 
   const recentActivity = [
-    { id: 1, icon: Lightbulb, action: "New idea submitted", details: '"EcoSort AI" by Alex Chen', time: "2 min ago", color: "text-accent" },
-    { id: 2, icon: UserCog, action: "User role changed", details: "Dr. Lee promoted to Mentor", time: "15 min ago", color: "text-destructive" },
-    { id: 3, icon: MessageSquare, action: "Feedback provided", details: "For 'ConnectU' by Bob", time: "1 hour ago", color: "text-primary" },
+    { id: 1, icon: Lightbulb, action: "New idea submitted", details: '"EcoSort AI" by Alex Chen', time: "2 min ago", dotColor: "bg-accent" },
+    { id: 2, icon: UserCog, action: "User role changed", details: "Dr. Lee promoted to Mentor", time: "15 min ago", dotColor: "bg-destructive" },
+    { id: 3, icon: MessageSquare, action: "Feedback provided", details: "For 'ConnectU' by Bob", time: "1 hour ago", dotColor: "bg-primary" },
   ];
 
-  if (!hasMounted) { // Prevents flash of unstyled content or hydration errors related to random particles
+  if (!hasMounted) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
         <Shield className="h-16 w-16 animate-pulse text-primary mb-4" />
         <p className="text-xl text-white">Loading Admin Dashboard...</p>
       </div>
@@ -144,8 +143,7 @@ const UserManagementPage = () => {
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="max-w-screen-2xl mx-auto p-4 md:p-8 dashboard-grid"> {/* Custom grid class to mimic .dashboard */}
-        {/* Header */}
+      <div className="max-w-[1800px] mx-auto p-8 grid grid-cols-12 gap-6">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -172,24 +170,22 @@ const UserManagementPage = () => {
           </div>
         </header>
 
-        {/* Quick Stats */}
         {[
           { icon: UsersIcon, title: "Total Users", value: stats.totalUsers, change: "↑12 this week", color: "text-accent" },
           { icon: Lightbulb, title: "Active Ideas", value: stats.activeIdeas, change: "↑23% growth", color: "text-accent-pink" },
           { icon: MessageSquare, title: "Messages", value: stats.messages, change: "64 unread", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "↓3 resolved", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6">
-            <stat.icon className={cn("w-10 h-10 mb-3", stat.color)} strokeWidth={1.5} />
+          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6"> {/* p-6 from glass-panel-mentor */}
+            <stat.icon className={cn("w-8 h-8 mb-3", stat.color)} strokeWidth={1.5} />
             <h3 className="text-sm font-medium text-slate-300 mb-1">{stat.title}</h3>
-            <div className="text-4xl font-bold relative metric-value-animated my-1" data-value={stat.value}>
+            <div className="stat-value metric-value-animated" data-value={stat.value}>
               {stat.value}
             </div>
             <p className="text-xs text-slate-400 mt-1">{stat.change}</p>
           </div>
         ))}
         
-        {/* User Management Table */}
         <div className="glass-panel-mentor col-span-12 lg:col-span-8">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><UserCog className="mr-3 w-6 h-6 text-primary" />User Management</h2>
           <div className="mb-4 flex flex-col sm:flex-row justify-between items-center gap-2">
@@ -203,27 +199,27 @@ const UserManagementPage = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Button onClick={handleAddUser} className="bg-primary hover:bg-primary/80 text-primary-foreground">
+            <Button onClick={handleAddUser} className="action-btn-admin-primary">
               <UsersIcon className="mr-2 h-4 w-4" /> Add User
             </Button>
           </div>
           <div className="overflow-x-auto">
-            <Table className="min-w-full admin-data-table"> {/* Custom class for styling */}
+            <Table className="min-w-full admin-data-table">
               <TableHeader>
-                <TableRow className="border-b-0">
-                  <TableHead className="text-accent">Name</TableHead>
-                  <TableHead className="text-accent">Email</TableHead>
-                  <TableHead className="text-accent">Role</TableHead>
-                  <TableHead className="text-accent">Joined</TableHead>
-                  <TableHead className="text-accent text-right">Actions</TableHead>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Joined</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredUsers.length > 0 ? filteredUsers.map((user, index) => (
-                  <TableRow key={user.id} className="border-b-0 animate-fadeInRow" style={{animationDelay: `${index * 0.05}s`}}>
-                    <TableCell className="font-medium py-4 px-3">{user.name}</TableCell>
-                    <TableCell className="py-4 px-3">{user.email}</TableCell>
-                    <TableCell className="py-4 px-3">
+                  <TableRow key={user.id} style={{animationDelay: `${index * 0.05}s`}}>
+                    <TableCell className="font-medium">{user.name}</TableCell>
+                    <TableCell>{user.email}</TableCell>
+                    <TableCell>
                       <span className={cn(
                         "role-badge",
                         user.role === 'admin' && 'role-admin',
@@ -233,14 +229,14 @@ const UserManagementPage = () => {
                         {user.role}
                       </span>
                     </TableCell>
-                    <TableCell className="py-4 px-3">{format(new Date(), "MMM dd, yyyy")}</TableCell> {/* Placeholder date */}
-                    <TableCell className="text-right space-x-2 py-4 px-3">
-                      <Button variant="outline" size="sm" onClick={() => handleEditUser(user.id)} className="bg-primary/80 hover:bg-primary text-white border-primary/50">
+                    <TableCell>{format(new Date(), "MMM dd, yyyy")}</TableCell>
+                    <TableCell className="text-right">
+                      <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                         <Edit3 className="mr-1 h-3 w-3" /> Edit
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="destructive" size="sm" disabled={user.role === 'admin'} className="bg-destructive/80 hover:bg-destructive">
+                          <Button className="action-btn-admin-danger" disabled={user.role === 'admin'}>
                             <Trash2 className="mr-1 h-3 w-3" /> Revoke
                           </Button>
                         </AlertDialogTrigger>
@@ -273,10 +269,9 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-        {/* System Analytics */}
         <div className="glass-panel-mentor col-span-12 lg:col-span-4">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
-          <div className="h-[300px] w-full relative">
+          <div className="h-[300px] w-full relative mt-4"> {/* Added mt-4 for spacing from title */}
              <ChartContainer config={chartConfig} className="h-full w-full">
                 <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
@@ -290,24 +285,20 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-         {/* Recent Activity */}
         <div className="glass-panel-mentor col-span-12">
             <h2 className="text-xl font-semibold mb-4 flex items-center"><History className="mr-3 w-6 h-6 text-accent-pink" />Recent Activity</h2>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"> {/* Used grid for layout */}
                 {recentActivity.map((activity, index) => (
-                    <div key={activity.id} className="bg-white/5 p-3 rounded-lg animate-fadeInRow" style={{animationDelay: `${index * 0.1}s`}}>
-                        <div className="flex items-center justify-between text-sm">
+                    <div key={activity.id} className="bg-white/5 p-4 rounded-xl animate-fadeInRow" style={{animationDelay: `${index * 0.1}s`}}>
+                        <div className="flex items-center justify-between text-sm mb-1.5">
                             <div className="flex items-center">
-                                <span className={cn("w-2 h-2 rounded-full mr-2", 
-                                    activity.icon === Lightbulb ? "bg-accent" :
-                                    activity.icon === UserCog ? "bg-destructive" : "bg-primary"
-                                )}></span>
-                                <activity.icon className={cn("w-4 h-4 mr-2", activity.color)} />
+                                <span className={cn("w-2.5 h-2.5 rounded-full mr-3", activity.dotColor)}></span>
+                                <activity.icon className={cn("w-4 h-4 mr-2", activity.icon === Lightbulb ? "text-accent" : activity.icon === UserCog ? "text-destructive" : "text-primary")} />
                                 <span className="font-medium text-slate-200">{activity.action}</span>
                             </div>
                             <span className="text-xs text-slate-400">{activity.time}</span>
                         </div>
-                        <p className="text-xs text-slate-300 ml-10">{activity.details}</p>
+                        <p className="text-sm text-slate-300 pl-7">{activity.details}</p> {/* Adjusted pl for alignment */}
                     </div>
                 ))}
             </div>
@@ -319,5 +310,3 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
-    
