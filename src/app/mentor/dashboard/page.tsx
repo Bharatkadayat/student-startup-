@@ -2,7 +2,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
-// AuthGuard is handled by layout
 import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
@@ -11,12 +10,9 @@ import { Lightbulb, User, Inbox, MessageSquare, Users, Activity, GraduationCap, 
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
-// Image component is not used from next/image in this version
 
-// Helper to get initials from name
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
-// Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -45,7 +41,6 @@ const MentorDashboardPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    // Generate particle data only on client-side after mount
     const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
@@ -58,8 +53,6 @@ const MentorDashboardPage = () => {
     setParticlesData(data);
   }, []);
 
-
-  // Placeholder stats
   const stats = useMemo(() => ({
     pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
     unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length, 
@@ -85,7 +78,6 @@ const MentorDashboardPage = () => {
     setFilteredIdeas(filtered);
   }, [searchTerm, ideas]);
 
-
   const IdeaIcon = ({ title }: { title: string }) => {
     const lowerTitle = title.toLowerCase();
     if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-5 w-5 mr-2 text-accent" />;
@@ -94,15 +86,14 @@ const MentorDashboardPage = () => {
     return <Lightbulb className="h-5 w-5 mr-2 text-yellow-400" />;
   };
 
-
   return (
-    <div className="relative min-h-screen text-white overflow-hidden"> 
+    <div className="relative flex-1 flex flex-col text-white overflow-hidden"> 
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto"> 
+      <div className="relative z-0 flex-1 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full"> 
         <header className="glass-panel-mentor mb-6 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -157,7 +148,6 @@ const MentorDashboardPage = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
             />
         </div>
-
 
         <div className="glass-panel-mentor p-6">
           <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-100">
