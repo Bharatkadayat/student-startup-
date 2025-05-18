@@ -11,20 +11,20 @@ interface ShapeProps {
   size: number;
   top: string;
   left: string;
-  colorClass: string; 
+  colorClass: string;
 }
 
 const Shape = React.memo(({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
   <div
     className={cn(
-      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]"
+      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]" // Using animate-float-shapes
     )}
     style={{
       width: `${size}px`,
       height: `${size}px`,
       top,
       left,
-      background: colorClass,
+      background: colorClass, // Direct background color for each shape
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
     }}
@@ -39,18 +39,18 @@ const AnimatedBackground = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    const shapeColors = [ 
-        'hsla(var(--primary) / 0.15)', 
-        'hsla(var(--accent) / 0.15)', 
-        'hsla(var(--accent-pink) / 0.15)', 
-        'hsla(0, 0%, 100%, 0.05)' 
+    const shapeColors = [
+        'hsla(var(--primary) / 0.15)',
+        'hsla(var(--accent) / 0.15)', // Pinkish accent
+        'hsla(var(--accent-pink) / 0.15)', // Original stronger pink, kept for variety if needed
+        'hsla(0, 0%, 100%, 0.05)' // Faint white
     ];
-    const data = Array.from({ length: 12 }).map((_, i) => {
+    const data = Array.from({ length: 12 }).map((_, i) => { // Number of shapes from latest HTML
       return {
         id: i,
         delay: Math.random() * 5,
-        duration: Math.random() * 25 + 15, 
-        size: Math.random() * 300 + 100, 
+        duration: Math.random() * 25 + 15,
+        size: Math.random() * 300 + 100, // Larger shapes from latest HTML
         top: `${Math.random() * 100}%`,
         left: `${Math.random() * 100}%`,
         colorClass: shapeColors[Math.floor(Math.random() * shapeColors.length)]
