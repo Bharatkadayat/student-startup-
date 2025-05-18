@@ -59,9 +59,9 @@
     --glass-login-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
 
     /* Profile Page (Dark Glassy Theme - for the custom profile page design) */
-    --glass-profile-page-bg: 0 0% 5% / 0.5;      /* hsla(226, 90%, 5%, 0.5) - Semi-transparent darker */
-    --glass-profile-page-border: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Faint white border */
-    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    --glass-profile-page-bg: 226 90% 5% / 0.5;      /* hsla(226, 90%, 5%, 0.5) - Semi-transparent darker for cards */
+    --glass-profile-page-border: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Faint white border for cards */
+    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); /* Gradient for buttons/accents */
 
 
     --muted: 220 14% 20%;
@@ -336,11 +336,7 @@
     background-clip: text;
     color: transparent;
   }
-  .btn-profile-page-secondary { /* For "Back to Dashboard" button */
-    @apply btn-base-profile-page text-light hover:bg-white/20 backdrop-blur-sm;
-    background: hsla(var(--glass-profile-page-bg));
-    border: 1px solid hsla(var(--glass-profile-page-border));
-  }
+
   .profile-container-page { @apply max-w-3xl mx-auto p-8 w-full flex-grow; }
   .profile-card-page { /* Main glass card on profile page */
     background: hsla(var(--glass-profile-page-bg));
@@ -384,14 +380,20 @@
   }
   .form-textarea-profile-page { @apply min-h-[120px] resize-y; }
 
-  .form-actions-profile-page { @apply flex gap-4 justify-end mt-8; }
-  .btn-base-profile-page { /* Base button for profile page actions */
+  /* Base button for profile page actions */
+  .btn-base-profile-page { 
     @apply py-3 px-6 rounded-full font-semibold no-underline transition-all duration-300 ease-linear inline-flex items-center gap-2 border-none cursor-pointer;
   }
+  .form-actions-profile-page { @apply flex gap-4 justify-end mt-8; }
   .btn-profile-page-primary { /* Save Changes button */
     @apply btn-base-profile-page;
     background: var(--profile-page-gradient);
     @apply text-white shadow-md hover:shadow-lg hover:-translate-y-0.5;
+  }
+  .btn-profile-page-secondary { /* For "Back to Dashboard" button */
+    @apply btn-base-profile-page text-light hover:bg-white/20 backdrop-blur-sm;
+    background: hsla(var(--glass-profile-page-bg));
+    border: 1px solid hsla(var(--glass-profile-page-border));
   }
   .btn-profile-page-secondary.cancel { /* Cancel button */
      background: hsla(var(--glass-profile-page-bg));
@@ -443,7 +445,7 @@
   }
   .submit-btn-student-dashboard { /* For "Create New Idea" on student dash header panel */
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink)));
-    @apply inline-flex items-center justify-center py-2 px-5 rounded-lg text-base font-semibold text-white shadow-lg transition-all duration-300 animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl;
+    @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl;
   }
   .submit-for-review-btn { /* For "FoodPrint" draft card on student dash */
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent)));
@@ -464,6 +466,21 @@
   .logo-icon-login {
     @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
     background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+  }
+  .logo-icon-login::before { /* Shine effect for login logo */
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        to bottom right,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0.1) 50%,
+        rgba(255,255,255,0) 100%
+    );
+    transform: rotate(30deg);
     animation: shine 3s infinite;
   }
   .logo-container-login:hover .logo-icon-login {
