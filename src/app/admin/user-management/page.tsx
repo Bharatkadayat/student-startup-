@@ -114,9 +114,9 @@ const UserManagementPage = () => {
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: 87, // Placeholder
-    messages: 256, // Placeholder
-    pendingActions: 19 // Placeholder
+    activeIdeas: 87, 
+    messages: 256, 
+    pendingActions: 19 
   }), [users]);
 
   const chartData = [
@@ -164,7 +164,7 @@ const UserManagementPage = () => {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            {currentUser && (
+             {currentUser && (
                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                    <Button variant="ghost" className="relative h-12 w-12 rounded-full p-0">
@@ -242,45 +242,40 @@ const UserManagementPage = () => {
               <TableBody>
                 {filteredUsers.length > 0 ? filteredUsers.map((user, index) => (
                   <TableRow key={user.id} style={{animationDelay: `${index * 0.05}s`}} className="border-b-0">
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
-                      <span className={cn(
-                        "role-badge",
-                        user.role === 'admin' && 'role-admin',
-                        user.role === 'mentor' && 'role-mentor',
-                        user.role === 'student' && 'role-student'
-                      )}>
-                        {user.role}
-                      </span>
-                    </TableCell>
-                    <TableCell>Jan 01, 2024</TableCell> {/* Static placeholder date */}
-                    <TableCell className="text-right">
-                      <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
-                        <Edit3 className="mr-1 h-3 w-3" /> Edit
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button className="action-btn-admin-danger" disabled={user.role === 'admin'}>
-                            <Trash2 className="mr-1 h-3 w-3" /> Revoke
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent className="bg-slate-800 text-white border-slate-700">
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription className="text-slate-300">
-                              This action will revoke access for {user.name}. This can be undone by an admin.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel className="text-slate-300 border-slate-600 hover:bg-slate-700">Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteUser(user.id)} className="bg-destructive hover:bg-destructive/90">
-                              Revoke Access
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </TableCell>
+                    <TableCell className="font-medium">{user.name}</TableCell><TableCell>{user.email}</TableCell><TableCell>
+                        <span className={cn(
+                          "role-badge",
+                          user.role === 'admin' && 'role-admin',
+                          user.role === 'mentor' && 'role-mentor',
+                          user.role === 'student' && 'role-student'
+                        )}>
+                          {user.role}
+                        </span>
+                      </TableCell><TableCell>Jan 01, 2024</TableCell><TableCell className="text-right">
+                        <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
+                          <Edit3 className="mr-1 h-3 w-3" /> Edit
+                        </Button><AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button className="action-btn-admin-danger" disabled={user.role === 'admin'}>
+                              <Trash2 className="mr-1 h-3 w-3" /> Revoke
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent className="bg-slate-800 text-white border-slate-700">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription className="text-slate-300">
+                                This action will revoke access for {user.name}. This can be undone by an admin.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="text-slate-300 border-slate-600 hover:bg-slate-700">Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDeleteUser(user.id)} className="bg-destructive hover:bg-destructive/90">
+                                Revoke Access
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
                   </TableRow>
                 )) : (
                   <TableRow>
@@ -334,3 +329,5 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+    
