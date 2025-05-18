@@ -8,87 +8,108 @@ body {
 
 @layer base {
   :root {
-    --background: 210 20% 94%; /* Light Gray #F0F0F0, adjusted for HSL */
-    --foreground: 210 10% 23%; /* Darker gray for better contrast on light gray */
+    --background: 220 20% 96%; /* Light Grayish Blue #f1f5f9 */
+    --foreground: 225 25% 18%; /* Dark Slate Blue #1E293B */
 
-    --muted: 210 20% 90%;
-    --muted-foreground: 210 10% 45%;
+    --muted: 220 15% 90%;
+    --muted-foreground: 220 10% 45%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 210 10% 23%;
+    --popover-foreground: 225 25% 18%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 210 10% 23%;
+    --card: 0 0% 99%; /* Almost white, rgba(255, 255, 255, 0.98) -> #FDFDFD */
+    --card-foreground: 225 25% 18%;
 
-    --border: 210 15% 85%;
-    --input: 210 15% 85%;
+    --border: 220 10% 88%; /* Softer border */
+    --input: 220 10% 88%;
 
-    --primary: 210 70% 58%; /* Updated Primary Blue #6366F1 -> HSL(239, 85%, 66%) - adjusted for theme continuity */
-    --primary-foreground: 0 0% 98%; /* White for contrast */
+    --primary: 239 85% 66%; /* #6366F1 */
+    --primary-foreground: 0 0% 98%; 
 
-    --secondary: 210 20% 85%; /* A slightly darker gray for secondary elements */
-    --secondary-foreground: 210 10% 23%;
+    --secondary: 158 82% 42%; /* #10B981 */
+    --secondary-foreground: 0 0% 98%;
 
-    --accent: 160 70% 45%; /* Updated Accent Teal #10B981 -> HSL(158, 82%, 42%) - adjusted for theme */
-    --accent-foreground: 0 0% 98%; /* White for contrast */
+    --accent: 158 82% 42%; /* Use secondary as accent for now */
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 210 70% 58%; /* Updated Ring to match new primary */
+    --ring: 239 85% 66%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem; /* 12px, increased from 0.5rem for new design */
 
-    /* Sidebar specific colors - can be adjusted for dark theme if needed */
-    --sidebar-background: 210 40% 98%; /* Very light gray, almost white */
-    --sidebar-foreground: 210 10% 23%;
-    --sidebar-primary: var(--primary); /* Use main primary color */
-    --sidebar-primary-foreground: var(--primary-foreground); /* Use main primary foreground */
-    --sidebar-accent: 210 20% 90%; /* Light gray for hover */
-    --sidebar-accent-foreground: 210 10% 23%;
-    --sidebar-border: 210 15% 85%;
-    --sidebar-ring: var(--ring); /* Use main ring color */
+    /* Sidebar specific colors */
+    --sidebar-background: 225 25% 18%; /* Dark Slate Blue #1E293B */
+    --sidebar-foreground: 220 20% 90%; /* Light Gray for text #E2E8F0 */
+    --sidebar-primary: var(--primary); 
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 240 5% 25%; /* Darker accent for sidebar hover rgba(255,255,255,0.1) on dark bg */
+    --sidebar-accent-foreground: 0 0% 100%; /* White */
+    --sidebar-border: 225 20% 25%; /* Slightly lighter border for dark sidebar */
+    --sidebar-ring: var(--ring);
+
+    /* Status colors from new design */
+    --status-review-bg: 158 82% 42% / 0.1; /* secondary with alpha */
+    --status-review-fg: 158 82% 38%; /* darker secondary */
+    --status-pending-bg: 39 92% 51% / 0.1; /* #F59E0B with alpha */
+    --status-pending-fg: 39 92% 45%; /* darker warning yellow */
+    --status-approved-bg: 145 63% 49% / 0.1; /* Generic Green with alpha */
+    --status-approved-fg: 145 63% 40%; /* Darker Generic Green */
+    --status-rejected-bg: 0 84% 60% / 0.1; /* Destructive with alpha */
+    --status-rejected-fg: var(--destructive);
+    --status-feedback-bg: 239 85% 66% / 0.1; /* Primary with alpha */
+    --status-feedback-fg: var(--primary);
   }
 
   .dark {
-    --background: 210 10% 15%; /* Dark blue-gray */
-    --foreground: 210 20% 94%;
+    --background: 225 25% 10%; /* Darker background for dark mode */
+    --foreground: 220 20% 90%;
 
-    --muted: 210 10% 25%;
-    --muted-foreground: 210 20% 75%;
+    --muted: 225 20% 20%;
+    --muted-foreground: 220 15% 70%;
 
-    --popover: 210 10% 10%;
-    --popover-foreground: 210 20% 94%;
+    --popover: 225 25% 8%;
+    --popover-foreground: 220 20% 90%;
 
-    --card: 210 10% 12%;
-    --card-foreground: 210 20% 94%;
+    --card: 225 25% 12%; /* Dark card */
+    --card-foreground: 220 20% 90%;
 
-    --border: 210 10% 30%;
-    --input: 210 10% 30%;
+    --border: 225 20% 25%;
+    --input: 225 20% 25%;
 
-    --primary: 210 70% 62%; /* Updated Primary Blue for dark mode */
+    --primary: 239 80% 70%; 
     --primary-foreground: 0 0% 98%;
 
-    --secondary: 210 10% 25%;
-    --secondary-foreground: 210 20% 94%;
+    --secondary: 158 75% 50%;
+    --secondary-foreground: 0 0% 98%;
 
-    --accent: 160 70% 50%; /* Updated Accent Teal for dark mode */
-    --accent-foreground: 0 0% 98%; /* White */
+    --accent: 158 75% 50%;
+    --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 210 70% 62%; /* Updated ring for dark mode */
+    --ring: 239 80% 70%;
 
-    /* Sidebar specific colors for dark theme */
-    --sidebar-background: 210 10% 18%; /* Slightly lighter than main dark bg */
-    --sidebar-foreground: 210 20% 94%;
-    --sidebar-primary: var(--primary); /* Use main primary color */
-    --sidebar-primary-foreground: var(--primary-foreground); /* Use main primary foreground */
-    --sidebar-accent: 210 10% 28%; /* Darker hover */
-    --sidebar-accent-foreground: 210 20% 94%;
-    --sidebar-border: 210 10% 30%;
-    --sidebar-ring: var(--ring); /* Use main ring color */
+    /* Sidebar specific colors for dark theme - already dark by default from light theme */
+    --sidebar-background: 225 25% 18%; 
+    --sidebar-foreground: 220 20% 90%;
+    --sidebar-accent: 240 5% 25%; 
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 225 20% 25%;
+
+    /* Status colors for dark mode */
+    --status-review-bg: 158 82% 42% / 0.15;
+    --status-review-fg: 158 75% 55%; 
+    --status-pending-bg: 39 92% 51% / 0.15; 
+    --status-pending-fg: 39 85% 60%; 
+    --status-approved-bg: 145 63% 49% / 0.15;
+    --status-approved-fg: 145 55% 55%;
+    --status-rejected-bg: 0 84% 60% / 0.15;
+    --status-rejected-fg: 0 75% 65%;
+    --status-feedback-bg: 239 85% 66% / 0.15;
+    --status-feedback-fg: 239 80% 70%;
   }
 }
 
@@ -99,10 +120,9 @@ body {
   body {
     @apply bg-background text-foreground;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+    /* display: flex; flex-direction: column; - Removed for grid layout in dashboard */
   }
-  main {
+  main.flex-grow { /* Keep for non-dashboard pages like landing page */
     flex-grow: 1;
   }
 }
@@ -124,7 +144,7 @@ body {
   background: hsl(var(--primary));
 }
 
-/* New keyframes for login page design */
+/* Keyframes for login page and new dashboard design */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-20px); }
@@ -133,7 +153,7 @@ body {
 @keyframes fade-in-up {
   0% {
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(20px); /* Adjusted from 40px as per new CSS */
   }
   100% {
     opacity: 1;
@@ -148,5 +168,33 @@ body {
   animation: float 8s ease-in-out infinite;
 }
 .animate-fade-in-up {
-  animation: fade-in-up 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fade-in-up 0.5s ease-out; /* Adjusted duration as per new CSS */
 }
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Specific status badge styles */
+.status-badge {
+  @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
+}
+.status-badge-review {
+  @apply bg-[hsl(var(--status-review-bg))] text-[hsl(var(--status-review-fg))];
+}
+.status-badge-pending {
+  @apply bg-[hsl(var(--status-pending-bg))] text-[hsl(var(--status-pending-fg))];
+}
+.status-badge-approved {
+  @apply bg-[hsl(var(--status-approved-bg))] text-[hsl(var(--status-approved-fg))];
+}
+.status-badge-rejected {
+  @apply bg-[hsl(var(--status-rejected-bg))] text-[hsl(var(--status-rejected-fg))];
+}
+.status-badge-feedback {
+  @apply bg-[hsl(var(--status-feedback-bg))] text-[hsl(var(--status-feedback-fg))];
+}
+

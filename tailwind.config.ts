@@ -51,8 +51,8 @@ export default {
   				'5': 'hsl(var(--chart-5))'
   			},
   			sidebar: {
-  				DEFAULT: 'hsl(var(--sidebar-background))',
-  				foreground: 'hsl(var(--sidebar-foreground))',
+  				DEFAULT: 'hsl(var(--sidebar-background))', // Updated: Use variable
+  				foreground: 'hsl(var(--sidebar-foreground))', // Updated: Use variable
   				primary: 'hsl(var(--sidebar-primary))',
   				'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
   				accent: 'hsl(var(--sidebar-accent))',
@@ -65,8 +65,8 @@ export default {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)',
-        'xl': 'calc(var(--radius) + 4px)', // For new login card
-        '2xl': 'calc(var(--radius) + 8px)' // For new login card
+        'xl': 'calc(var(--radius) + 4px)',
+        '2xl': 'calc(var(--radius) + 8px)'
   		},
   		keyframes: {
   			'accordion-down': {
@@ -86,7 +86,7 @@ export default {
   				}
   			},
         'fade-in-up': {
-          '0%': { opacity: '0', transform: 'translateY(40px)' },
+          '0%': { opacity: '0', transform: 'translateY(20px)' }, // Updated as per new CSS
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         'float': {
@@ -97,7 +97,7 @@ export default {
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
-        'fade-in-up': 'fade-in-up 0.8s cubic-bezier(0.22, 1, 0.36, 1)',
+        'fade-in-up': 'fade-in-up 0.5s ease-out', // Updated as per new CSS
         'float-slow': 'float 10s ease-in-out infinite',
         'float-fast': 'float 8s ease-in-out infinite',
   		}

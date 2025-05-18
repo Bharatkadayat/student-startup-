@@ -6,29 +6,20 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarInset,
-  SidebarTrigger,
-} from '@/components/ui/sidebar'; // Assuming this custom sidebar component exists
-import { Home, Lightbulb, Users, FileText, MessageSquare, ShieldCheck, Briefcase } from 'lucide-react';
+// AppHeader is no longer rendered by DashboardLayout directly.
+// import { useSidebar } from '@/components/ui/sidebar'; // Only needed if DashboardLayout had its own toggle button.
+import { Lightbulb, Users, FileText, MessageSquare, Briefcase } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
-import Image from 'next/image';
 
 interface NavItem {
   href: string;
   label: string;
   icon: React.ElementType;
   roles: UserRole[];
+  badgeCount?: number;
 }
 
-const navItems: NavItem[] = [
+const primaryNavItems: NavItem[] = [
   { href: '/student/dashboard', label: 'My Ideas', icon: Lightbulb, roles: ['student'] },
   { href: '/student/submit-idea', label: 'Submit Idea', icon: FileText, roles: ['student'] },
   { href: '/mentor/dashboard', label: 'Review Ideas', icon: MessageSquare, roles: ['mentor'] },
@@ -37,65 +28,85 @@ const navItems: NavItem[] = [
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  title?: string;
+  title?: string; // Title prop is for the page, typically rendered by the page component itself.
 }
 
-const DashboardLayout = ({ children, title }: DashboardLayoutProps) => {
+const FloatingShapes = () => (
+  <div className="absolute inset-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+    <div 
+      className="absolute w-[300px] h-[300px] top-[-100px] right-[-100px] rounded-full bg-primary/5 animate-float-fast opacity-50"
+    />
+    <div 
+      className="absolute w-[200px] h-[200px] bottom-[-50px] left-[-50px] rounded-full bg-primary/5 animate-float-slow opacity-50"
+    />
+  </div>
+);
+
+
+const DashboardLayout = ({ children, title = "Dashboard" }: DashboardLayoutProps) => {
   const { currentUser, loading } = useAuth();
   const pathname = usePathname();
 
   if (loading) {
-    return <div className="flex justify-center items-center h-screen"><Briefcase className="h-12 w-12 animate-spin text-primary" /> <span className="ml-4 text-xl">Loading Dashboard...</span></div>;
+    return (
+      <div className="flex flex-col justify-center items-center h-screen bg-background">
+        <Briefcase className="h-12 w-12 animate-spin text-primary mb-4" />
+        <span className="text-xl text-muted-foreground">Loading Dashboard...</span>
+      </div>
+    );
   }
 
   if (!currentUser) {
-     // This should ideally be handled by a route guard redirecting to login
-    return <div className="flex justify-center items-center h-screen text-destructive">Access Denied. Please log in.</div>;
+    return <div className="flex justify-center items-center h-screen text-destructive bg-background">Access Denied. Please log in.</div>;
   }
 
-  const userNavItems = navItems.filter(item => item.roles.includes(currentUser.role));
+  const userNavItems = primaryNavItems.filter(item => item.roles.includes(currentUser.role));
 
   return (
-    <SidebarProvider defaultOpen={true}>
-      <div className="flex h-full">
-        <Sidebar collapsible="icon" variant="sidebar" className="border-r">
-          <SidebarHeader className="p-4 flex flex-col items-center">
-             <Image src="https://placehold.co/100x40.png?text=Nexus" alt="Nexus Incubate Logo" width={100} height={40} className="mb-4 group-data-[collapsible=icon]:hidden" data-ai-hint="logo brand"/>
-             <Image src="https://placehold.co/40x40.png?text=N" alt="Nexus Small" width={40} height={40} className="hidden group-data-[collapsible=icon]:block" data-ai-hint="logo small"/>
-          </SidebarHeader>
-          <SidebarContent>
-            <SidebarMenu>
-              {userNavItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <Link href={item.href} legacyBehavior passHref>
-                    <SidebarMenuButton
-                      isActive={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))}
-                      tooltip={item.label}
-                      className="justify-start"
-                    >
-                      <item.icon className="h-5 w-5" />
-                      <span className="group-data-[collapsible=icon]:hidden">{item.label}</span>
-                    </SidebarMenuButton>
-                  </Link>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarContent>
-        </Sidebar>
+    <div className="grid md:grid-cols-[280px_1fr] min-h-screen bg-background text-foreground">
+      <aside className="bg-sidebar text-sidebar-foreground p-[30px_0] h-screen sticky top-0 shadow-[2px_0_15px_rgba(0,0,0,0.1)] hidden md:flex flex-col">
+        <div className="flex items-center px-[25px] mb-10">
+          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center mr-3">
+            <Lightbulb className="text-white w-5 h-5" />
+          </div>
+          <span className="text-xl font-semibold text-white">Nexus Incubate</span>
+        </div>
+        <nav className="flex-grow overflow-y-auto">
+          <ul className="list-none p-[0_15px]">
+            {userNavItems.map((item) => (
+              <li key={item.href} className="mb-2">
+                <Link href={item.href} legacyBehavior passHref>
+                  <a className={cn(
+                    "flex items-center py-3 px-5 rounded-lg text-sidebar-foreground font-medium transition-all duration-300 ease-in-out hover:bg-sidebar-accent hover:text-white",
+                    (pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))) && "bg-sidebar-accent text-white"
+                  )}>
+                    <item.icon className="mr-3 w-5 h-5" />
+                    <span>{item.label}</span>
+                    {item.badgeCount && (
+                      <span className="ml-auto bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                        {item.badgeCount}
+                      </span>
+                    )}
+                  </a>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
 
-        <SidebarInset className="flex-1 flex flex-col bg-background/70 backdrop-blur-sm">
-          <header className="p-4 border-b bg-card/80 sticky top-0 z-30 flex items-center justify-between">
-             <h1 className="text-2xl font-semibold text-foreground">{title || "Dashboard"}</h1>
-            <div className="md:hidden">
-              <SidebarTrigger />
-            </div>
-          </header>
-          <div className="p-6 overflow-auto flex-grow">
+      <div className="flex flex-col flex-1 overflow-hidden">
+        {/* The global AppHeader (with user avatar, mobile menu toggle) is rendered by RootLayout.tsx */}
+        {/* DashboardLayout focuses on the main content area and its specific sidebar. */}
+        <main className="flex-1 p-6 md:p-10 overflow-y-auto relative">
+          <FloatingShapes />
+          {/* Page-specific titles (like "My Startup Ideas") are rendered by the children components */}
+          <div className="relative z-10">
             {children}
           </div>
-        </SidebarInset>
+        </main>
       </div>
-    </SidebarProvider>
+    </div>
   );
 };
 

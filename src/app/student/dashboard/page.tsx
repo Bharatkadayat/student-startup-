@@ -7,34 +7,52 @@ import AuthGuard from '@/components/auth/AuthGuard';
 import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card'; // Only Card and CardContent needed for the new design's structure
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle, Eye, ListChecks, Hourglass, CheckCircle2, XCircle, Lightbulb, Loader2 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { PlusCircle, Eye, ListChecks, Hourglass, CheckCircle2, XCircle, Lightbulb, Loader2, Clock, Brain, Recycle, ChevronRight, Plus } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
-import { cn } from '@/lib/utils'; // Added import
+import { cn } from '@/lib/utils';
 
-const IdeaStatusIcon = ({ status }: { status: Idea['status'] }) => {
+const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
+  let icon = <Hourglass className="w-4 h-4" />;
+  let textClass = "status-badge-pending"; // Default to pending style
+
   switch (status) {
-    case 'Pending Review': return <Hourglass className="h-5 w-5 text-yellow-500" />;
-    case 'Under Review': return <ListChecks className="h-5 w-5 text-blue-500" />;
-    case 'FeedbackProvided': return <CheckCircle2 className="h-5 w-5 text-purple-500" />; // Changed for better visual feedback distinction
-    case 'Approved': return <CheckCircle2 className="h-5 w-5 text-green-500" />;
-    case 'Rejected': return <XCircle className="h-5 w-5 text-red-500" />;
-    default: return <Hourglass className="h-5 w-5 text-gray-500" />;
+    case 'Pending Review':
+      icon = <Clock className="w-4 h-4" />;
+      textClass = "status-badge-pending";
+      break;
+    case 'Under Review':
+      icon = <Loader2 className="w-4 h-4 animate-spin" />;
+      textClass = "status-badge-review";
+      break;
+    case 'FeedbackProvided':
+      icon = <CheckCircle2 className="w-4 h-4" />; // Using CheckCircle2 for feedback
+      textClass = "status-badge-feedback";
+      break;
+    case 'Approved':
+      icon = <CheckCircle2 className="w-4 h-4" />;
+      textClass = "status-badge-approved";
+      break;
+    case 'Rejected':
+      icon = <XCircle className="w-4 h-4" />;
+      textClass = "status-badge-rejected";
+      break;
   }
+
+  return (
+    <span className={cn("status-badge", textClass)}>
+      {icon}
+      <span>{status}</span>
+    </span>
+  );
 };
 
-const getBadgeVariantForStatus = (status: Idea['status']): "default" | "secondary" | "destructive" | "outline" => {
-  switch (status) {
-    case 'Approved': return 'default'; 
-    case 'Rejected': return 'destructive';
-    case 'Pending Review':
-    case 'Under Review':
-    case 'FeedbackProvided':
-    default: return 'secondary';
-  }
+const IdeaIcon = ({ title }: { title: string }) => {
+  if (title.toLowerCase().includes("ai") || title.toLowerCase().includes("buddy")) return <Brain className="w-5 h-5 mr-2.5 text-primary" />;
+  if (title.toLowerCase().includes("eco") || title.toLowerCase().includes("sort")) return <Recycle className="w-5 h-5 mr-2.5 text-primary" />;
+  return <Lightbulb className="w-5 h-5 mr-2.5 text-primary" />;
 };
 
 
@@ -46,10 +64,9 @@ const StudentDashboardPage = () => {
   useEffect(() => {
     if (currentUser) {
       setIsLoading(true);
-      // Simulate fetching ideas for the current student
-      setTimeout(() => { // Simulate network delay
+      setTimeout(() => {
         const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id)
-          .sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime()); // Newest first
+          .sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
         setIdeas(studentIdeas);
         setIsLoading(false);
       }, 700);
@@ -58,15 +75,26 @@ const StudentDashboardPage = () => {
 
   return (
     <AuthGuard allowedRoles={['student']}>
-      <DashboardLayout title="My Startup Ideas">
-        <div className="mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground">Your Submissions</h2>
-          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 shadow-md hover:shadow-lg transition-shadow">
-            <Link href="/student/submit-idea">
-              <PlusCircle className="mr-2 h-5 w-5" /> Submit New Idea
-            </Link>
-          </Button>
+      {/* DashboardLayout now handles the overall page structure including sidebar and main content wrapper */}
+      {/* The title "My Startup Ideas" will be passed to AppHeader or handled by DashboardLayout's header section */}
+      
+      <div className="mb-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">My Startup Ideas</h1>
+          <p className="text-muted-foreground mt-1">Manage and track your innovative submissions.</p>
         </div>
+        <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out group px-6 py-3.5 rounded-xl text-base font-semibold flex items-center justify-center gap-2">
+          <Link href="/student/submit-idea">
+            <Plus className="mr-2 h-5 w-5 transition-transform group-hover:rotate-90" /> Submit New Idea
+          </Link>
+        </Button>
+      </div>
+
+      <section>
+        <h2 className="text-xl font-semibold mb-5 flex items-center text-foreground">
+          <Clock className="mr-2.5 h-5 w-5 text-primary" />
+          Your Submissions ({ideas.length})
+        </h2>
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
@@ -74,72 +102,52 @@ const StudentDashboardPage = () => {
             <p className="text-lg">Loading your brilliant ideas...</p>
           </div>
         ) : ideas.length === 0 ? (
-          <Card className="text-center py-12 border-2 border-dashed border-muted-foreground/30 bg-card/50 shadow-none">
-            <CardContent className="flex flex-col items-center">
-              <Lightbulb className="mx-auto h-20 w-20 text-primary/70 mb-6" />
-              <CardTitle className="text-2xl font-semibold mb-2">No Ideas Yet?</CardTitle>
-              <CardDescription className="text-base text-muted-foreground max-w-md mb-6">
-                It's time to bring your innovative thoughts to life. Every great startup begins with a single idea.
-              </CardDescription>
-              <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-                <Link href="/student/submit-idea">
-                  <PlusCircle className="mr-2 h-5 w-5" /> Share Your First Idea
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="text-center py-12 border-2 border-dashed border-border bg-card/80 rounded-xl shadow-sm animate-fade-in-up">
+            <Lightbulb className="mx-auto h-20 w-20 text-primary/70 mb-6" />
+            <h3 className="text-2xl font-semibold mb-2 text-foreground">No Ideas Yet?</h3>
+            <p className="text-base text-muted-foreground max-w-md mx-auto mb-6">
+              It's time to bring your innovative thoughts to life. Every great startup begins with a single idea.
+            </p>
+            <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 py-3.5 rounded-xl shadow-md hover:shadow-lg">
+              <Link href="/student/submit-idea">
+                <PlusCircle className="mr-2 h-5 w-5" /> Share Your First Idea
+              </Link>
+            </Button>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
-            {ideas.map((idea) => (
-              <Card 
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {ideas.map((idea, index) => (
+              <div 
                 key={idea.id} 
-                className="flex flex-col shadow-lg hover:shadow-2xl transition-all duration-300 ease-in-out border border-border/20 hover:border-primary/50 transform hover:-translate-y-1 bg-card/90 backdrop-blur-sm group"
+                className="bg-card border border-border/60 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out hover:-translate-y-1 animate-fade-in-up"
+                style={{ animationDelay: `${index * 0.1}s` }}
               >
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors truncate" title={idea.title}>
-                    {idea.title}
-                  </CardTitle>
-                  <CardDescription className="text-xs pt-1">
-                    Submitted: {format(parseISO(idea.submissionDate), "MMM dd, yyyy, HH:mm")}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex-grow flex flex-col">
-                  <p className="text-sm text-muted-foreground line-clamp-4 mb-4">
-                    {idea.description}
-                  </p>
-                  <div className="mt-auto pt-4 border-t border-border/30">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <IdeaStatusIcon status={idea.status} />
-                        <Badge 
-                          variant={getBadgeVariantForStatus(idea.status)} 
-                          className={
-                            cn("capitalize font-medium px-3 py-1 text-xs", {
-                              "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300 border border-green-500/30": idea.status === 'Approved',
-                              "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300 border border-red-500/30": idea.status === 'Rejected',
-                              "bg-yellow-100 text-yellow-800 dark:bg-yellow-800/30 dark:text-yellow-300 border border-yellow-500/30": idea.status === 'Pending Review',
-                              "bg-blue-100 text-blue-800 dark:bg-blue-800/30 dark:text-blue-300 border border-blue-500/30": idea.status === 'Under Review',
-                              "bg-purple-100 text-purple-800 dark:bg-purple-800/30 dark:text-purple-300 border border-purple-500/30": idea.status === 'FeedbackProvided',
-                            }
-                          )}
-                        >
-                          {idea.status}
-                        </Badge>
-                      </div>
-                       {/* Placeholder for action count or similar */}
-                    </div>
-                  </div>
-                </CardContent>
-                <CardFooter className="p-4 pt-3">
-                  <Button variant="outline" size="sm" className="w-full group-hover:border-accent group-hover:text-accent transition-colors" disabled> 
-                    <Eye className="mr-2 h-4 w-4" /> View Details (Coming Soon)
+                <h3 className="text-lg font-semibold mb-2 text-foreground flex items-center">
+                  <IdeaIcon title={idea.title} />
+                  {idea.title}
+                </h3>
+                <span className="block text-xs text-muted-foreground mb-3">
+                  Submitted: {format(parseISO(idea.submissionDate), "MMM dd, yyyy")}
+                </span>
+                <p className="text-sm text-foreground/80 line-clamp-3 mb-4 leading-relaxed">
+                  {idea.description}
+                </p>
+                <div className="mb-4">
+                  <IdeaStatusDisplay status={idea.status} />
+                </div>
+                <div className="pt-4 border-t border-border/60">
+                  <Button variant="link" asChild className="text-primary hover:text-primary/80 p-0 h-auto font-medium group">
+                    <Link href="#"> {/* Placeholder link for view details */}
+                      View Details
+                      <ChevronRight className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
                   </Button>
-                </CardFooter>
-              </Card>
+                </div>
+              </div>
             ))}
           </div>
         )}
-      </DashboardLayout>
+      </section>
     </AuthGuard>
   );
 };
