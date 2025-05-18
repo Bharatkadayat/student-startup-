@@ -65,9 +65,10 @@
     --sidebar-ring: var(--ring);
 
     /* Glassmorphism colors for Dashboards (Dark theme default) */
-    /* User's original request: rgba(255, 255, 255, 0.15) and rgba(255, 255, 255, 0.2) */
     --glass: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - White with 15% opacity */
     --glass-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) - White with 20% opacity */
+    --mentor-idea-card-bg: var(--glass);
+    --mentor-idea-card-border: var(--glass-border);
 
 
     /* Status colors for Mentor Dashboard Idea Cards (as per image) */
@@ -78,22 +79,19 @@
     --status-mentor-card-feedback-bg: 145 63% 49%; /* Greenish base for background */
     --status-mentor-card-feedback-fg: 145 55% 55%; /* Greenish text */
 
-    /* Specific Idea Card for Mentor Dashboard - should use general glass settings */
-    --mentor-idea-card-bg: var(--glass); /* Use the main glass for translucency */
-    --mentor-idea-card-border: var(--glass-border);
-
     /* Admin dashboard danger color & role badge colors */
     --danger-admin: hsl(var(--destructive)); /* Maps to --destructive */
-    --success: hsl(var(--secondary)); /* Maps to --secondary for mentor role badge */
+    /* --success is now defined below to avoid conflict with Tailwind's own success definition */
 
     /* Profile page specific background colors (light theme) */
     --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 */
     --profile-page-bg-end: 220 25% 91%; /* #e2e8f0 */
     --profile-page-text: 222 39% 23%; /* var(--dark) #0f172a for profile page text */
 
-    /* Student Dashboard - Idea Card Statuses */
-    --success: 145 58% 41%;    /* #10B981 */
-    --warning: 36 90% 51%;    /* #F59E0B */
+    /* Student Dashboard - Idea Card Statuses (matching the provided image's intent) */
+    --success: 145 58% 41%;    /* Green for Approved/Reviewed, similar to #10B981 */
+    --warning: 36 90% 51%;    /* Orange/Yellow for Pending, similar to #F59E0B */
+    /* --status-review-fg: hsl(var(--accent)); /* Already defined as accent for "Under Review" */
   }
 }
 
@@ -131,7 +129,7 @@
     @apply transform -translate-y-1.5 shadow-2xl; /* Subtle lift */
   }
 
-  /* NEW Badge for Mentor idea cards (based on user's student-card.new::before) */
+  /* NEW Badge for Mentor idea cards */
   .student-card-new-badge::before {
     content: 'NEW';
     background-color: hsl(var(--accent-pink));
@@ -164,17 +162,9 @@
   }
   
   /* Status text for Mentor Dashboard message-like cards (from user's design) */
-  .status-mentor-text {
-    @apply text-xs font-semibold;
-  }
-  .status-mentor-text-pending { /* Orange text with pulse for "Pending Review" / "Under Review" */
-    color: orange; /* Direct color from user's CSS */
-    @apply status-mentor-text animate-pulse;
-  }
-  .status-mentor-text-reviewed { /* Lime/Green text for "Reviewed" */
-    color: lime; /* Direct color from user's CSS */
-    @apply status-mentor-text;
-  }
+  .status-mentor-text { @apply text-xs font-semibold; }
+  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse; }
+  .status-mentor-text-reviewed { color: lime; @apply status-mentor-text; }
 
 
   /* Admin Dashboard Stat Card Value Animation */
@@ -195,36 +185,39 @@
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing group-hover:animate-blink-caret;
   }
 
-  /* Mentor Dashboard Message Bubble (inside idea cards from user's design) */
+  /* Mentor Dashboard Message Bubble */
   .message-bubble-mentor {
-    background: rgba(255, 255, 255, 0.1); /* from user's .message-bubble */
+    background: rgba(255, 255, 255, 0.1); 
     @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[90%] animate-slideInRight text-sm text-slate-200;
   }
   .message-bubble-mentor.unread {
-    border-left-color: hsl(var(--accent)); /* from user's .message-bubble.unread */
+    border-left-color: hsl(var(--accent)); 
     @apply border-l-4 animate-wobble;
   }
 
-  /* Student Dashboard - Idea Card Status Borders & Badges */
-  .idea-card-base {
-    @apply glass-panel-mentor relative overflow-hidden transition-all duration-300 ease-out border-l-4;
+  /* STUDENT DASHBOARD - Idea Card (Darker, specific design from image) */
+  .student-dashboard-idea-card {
+    @apply bg-slate-700/50 backdrop-blur-sm rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-l-4;
   }
-  .idea-card-base:hover {
-    @apply -translate-y-2 rotate-[2deg] shadow-[0_15px_35px_rgba(0,0,0,0.4)];
-  }
-  .idea-card-pending { @apply idea-card-base animate-border-pulse-yellow; border-left-color: hsl(var(--warning)); }
-  .idea-card-under-review { @apply idea-card-base animate-border-pulse-blue; border-left-color: hsl(var(--accent)); }
-  .idea-card-reviewed, .idea-card-feedback-provided, .idea-card-approved { @apply idea-card-base; border-left-color: hsl(var(--success)); }
-  .idea-card-rejected { @apply idea-card-base; border-left-color: hsl(var(--destructive)); }
+  /* Specific border colors for student dashboard cards */
+  .student-dashboard-idea-card-pending { @apply student-dashboard-idea-card border-l-amber-500 animate-border-pulse-yellow; }
+  .student-dashboard-idea-card-under-review { @apply student-dashboard-idea-card border-l-sky-500 animate-border-pulse-blue; }
+  .student-dashboard-idea-card-feedback { @apply student-dashboard-idea-card border-l-green-500; }
+  .student-dashboard-idea-card-approved { @apply student-dashboard-idea-card border-l-green-500; }
+  .student-dashboard-idea-card-rejected { @apply student-dashboard-idea-card border-l-red-500; }
 
-  .status-badge-student { @apply inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold; }
-  .status-badge-student-pending { @apply status-badge-student; background-color: hsla(var(--warning) / 0.2); color: hsl(var(--warning)); }
-  .status-badge-student-under-review { @apply status-badge-student; background-color: hsla(var(--accent) / 0.2); color: hsl(var(--accent)); }
-  .status-badge-student-reviewed, .status-badge-student-feedback-provided, .idea-card-student-approved { @apply status-badge-student; background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); }
-  .status-badge-student-rejected { @apply status-badge-student; background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
+
+  /* Student Dashboard - Status Badges (matching image) */
+  .status-badge-student-page { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold; }
+  /* These are defined based on the latest image for student dashboard cards */
+  .status-badge-student-page-pending { background-color: hsla(var(--warning) / 0.2); color: hsl(var(--warning)); @apply status-badge-student-page; }
+  .status-badge-student-page-under-review { background-color: hsla(var(--accent) / 0.2); color: hsl(var(--accent)); @apply status-badge-student-page; } /* Using accent for "Under Review" */
+  .status-badge-student-page-approved { background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); @apply status-badge-student-page; }
+  .status-badge-student-page-feedback { background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); @apply status-badge-student-page; } /* Same as approved for now */
+  .status-badge-student-page-rejected { background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); @apply status-badge-student-page; }
+
 
   .mentor-feedback-preview { @apply mt-6 pt-6 border-t animate-fade-in-subtle; border-top-color: hsla(var(--glass-border)); }
-  .mentor-feedback-header { @apply flex items-center mb-2; }
   .mentor-avatar-preview { @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-gradient-to-br from-accent-pink to-primary text-white; }
 
   /* Admin Dashboard Role Badges */
@@ -238,7 +231,6 @@
   .admin-data-table tbody tr td { @apply py-5 px-5 bg-white/5 border-t border-white/10; }
   .admin-data-table tbody tr:hover td { @apply bg-white/10; }
   .admin-data-table tbody tr:hover { @apply transform transition-transform duration-300 ease-out translate-x-[5px]; }
-  /* Ensure ShadCN default row borders don't interfere */
   .admin-data-table tr { @apply border-b-0; }
   .admin-data-table thead tr { @apply border-b-0; }
 
@@ -306,3 +298,4 @@
   .stat-value-profile { @apply text-3xl font-bold mb-1 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent; }
   .stat-label-profile { @apply text-sm text-slate-500; }
 }
+
