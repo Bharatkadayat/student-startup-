@@ -64,12 +64,10 @@
     --sidebar-ring: var(--ring);
 
     /* Glassmorphism colors for Dashboards (Dark theme default) */
-    /* --glass: 255 255 255 / 0.15; /* From user's admin CSS: rgba(255, 255, 255, 0.15) */
-    /* --glass-border: 255 255 255 / 0.2; /* From user's admin CSS: rgba(255, 255, 255, 0.2) */
+    /* User's original request: rgba(255, 255, 255, 0.15) and rgba(255, 255, 255, 0.2) */
+    --glass: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - White with 15% opacity */
+    --glass-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) - White with 20% opacity */
 
-    /* Original glass for mentor, adjusted for darkness */
-    --glass: 222 30% 12% / 0.75; /* Adjusted opacity */
-    --glass-border: 222 15% 30% / 0.5; /* Adjusted opacity */
 
     /* Status colors for Mentor Dashboard Idea Cards (as per image) */
     --status-mentor-card-pending-bg: 39 100% 50%; /* Orange-ish base for background */
@@ -79,9 +77,9 @@
     --status-mentor-card-feedback-bg: 145 63% 49%; /* Greenish base for background */
     --status-mentor-card-feedback-fg: 145 55% 55%; /* Greenish text */
 
-    /* Specific Idea Card for Mentor Dashboard (even darker from image) */
-    --mentor-idea-card-bg: 222 25% 9%; /* Very dark, slightly bluer */
-    --mentor-idea-card-border: 220 10% 20%;
+    /* Specific Idea Card for Mentor Dashboard - should use general glass settings */
+    --mentor-idea-card-bg: var(--glass); /* Use the main glass for translucency */
+    --mentor-idea-card-border: var(--glass-border);
 
     /* Admin dashboard danger color & role badge colors */
     --danger-admin: hsl(var(--destructive)); /* Maps to --destructive */
@@ -124,8 +122,8 @@
 
   /* MENTOR DASHBOARD - Specific Idea Card style from image */
   .idea-card-mentor-dashboard {
-    background-color: hsl(var(--mentor-idea-card-bg)); /* Uses the very dark HSL variable */
-    border: 1px solid hsl(var(--mentor-idea-card-border));
+    background-color: hsla(var(--mentor-idea-card-bg)); /* Uses the glass HSL variable */
+    border: 1px solid hsla(var(--mentor-idea-card-border)); /* Uses the glass border HSL variable */
     @apply rounded-2xl p-5 shadow-lg transition-all duration-300 ease-out relative overflow-hidden;
   }
   .idea-card-mentor-dashboard:hover {
@@ -221,7 +219,7 @@
   .status-badge-student { @apply inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold; }
   .status-badge-student-pending { @apply status-badge-student; background-color: hsla(var(--warning) / 0.2); color: hsl(var(--warning)); }
   .status-badge-student-under-review { @apply status-badge-student; background-color: hsla(var(--accent) / 0.2); color: hsl(var(--accent)); }
-  .status-badge-student-reviewed, .status-badge-student-feedback-provided, .status-badge-student-approved { @apply status-badge-student; background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); }
+  .status-badge-student-reviewed, .status-badge-student-feedback-provided, .idea-card-student-approved { @apply status-badge-student; background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); }
   .status-badge-student-rejected { @apply status-badge-student; background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
 
   .mentor-feedback-preview { @apply mt-6 pt-6 border-t animate-fade-in-subtle; border-top-color: hsla(var(--glass-border)); }
@@ -231,7 +229,7 @@
   /* Admin Dashboard Role Badges */
   .role-badge { @apply inline-block py-1.5 px-3 rounded-full text-xs font-semibold; }
   .role-student { @apply role-badge; background-color: hsla(var(--primary) / 0.2); color: hsl(var(--primary)); }
-  .role-mentor { @apply role-badge; background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); }
+  .role-mentor { @apply role-badge; background-color: hsla(var(--secondary) / 0.2); color: hsl(var(--secondary)); }
   .role-admin { @apply role-badge; background-color: hsla(var(--danger-admin) / 0.2); color: hsl(var(--danger-admin)); }
 
   /* Admin Dashboard Table Styles */
@@ -307,3 +305,4 @@
   .stat-value-profile { @apply text-3xl font-bold mb-1 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent; }
   .stat-label-profile { @apply text-sm text-slate-500; }
 }
+
