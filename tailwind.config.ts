@@ -42,6 +42,7 @@ export default {
           light: 'hsl(var(--accent-light))' // #f472b6
   			},
         'accent-teal': 'hsl(var(--accent-teal))', // For previous teal accent if needed, #00f2ff
+        'accent-pink': 'hsl(var(--accent-pink))',
   			destructive: {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
@@ -84,32 +85,16 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'gradient-flow': { // New for animated background
+        'gradient-flow': { // Used by global AnimatedBackground
           '0%': { transform: 'translate(0, 0)' },
           '50%': { transform: 'translate(-25%, -25%)' },
           '100%': { transform: 'translate(-50%, -50%)' },
         },
-        'float-shapes': { // New for landing page shapes
+        'float-shapes': { // Used by global AnimatedBackground
             '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)' },
             '25%': { transform: 'translate(5vw, 10vh) rotate(10deg)' },
             '50%': { transform: 'translate(10vw, 5vh) rotate(0deg)' },
             '75%': { transform: 'translate(5vw, -5vh) rotate(-10deg)' },
-        },
-        'gradient-text': { // New for text gradient animation
-            '0%': { 'background-position': '0% 50%' },
-            '50%': { 'background-position': '100% 50%' },
-            '100%': { 'background-position': '0% 50%' },
-        },
-        'typing-landing': { // Potentially new variant if caret color differs
-            from: { width: '0' },
-            to: { width: '100%' }
-        },
-        'blink-caret-landing': {
-            'from, to': { 'border-color': 'transparent' },
-            '50%': { 'border-color': 'hsl(var(--primary))' }, // Use primary for caret
-        },
-        'fadeInScroll': { // For feature cards
-            to: { opacity: '1', transform: 'translateY(0)' }
         },
         'pulse-subtle': { 
             '0%, 100%': { transform: 'scale(1)' },
@@ -149,12 +134,8 @@ export default {
   			'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in-up': 'fade-in-up 0.5s ease-out forwards', 
         'fade-in-subtle': 'fade-in-subtle 0.8s ease-out forwards',
-        'gradient-flow': 'gradientFlow 20s ease infinite alternate',
-        'float-shapes': 'float-shapes 15s infinite linear',
-        'gradient-text': 'gradientText 6s ease infinite',
-        'typing-landing': 'typing-landing 3.5s steps(40, end)',
-        'blink-caret-landing': 'blink-caret-landing 0.75s step-end infinite',
-        'fadeInScroll': 'fadeInScroll 0.6s forwards', // Default, delay handled by style prop
+        'gradient-flow': 'gradientFlow 20s ease infinite alternate', // Used by global AnimatedBackground
+        'float-shapes': 'float-shapes 15s infinite linear', // Used by global AnimatedBackground
         'pulse-subtle': 'pulse-subtle 2s infinite',
         'countUp': 'countUp 1.5s forwards',
         'blink-badge': 'blink-badge 2s infinite',
@@ -166,7 +147,6 @@ export default {
   		},
       backgroundImage: {
         'profile-page': 'linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%)',
-        'primary-accent-gradient': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)',
       }
   	}
   },
