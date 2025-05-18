@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, ChangeEvent, useRef, useMemo } from 'react';
+import React, { useState, useEffect, ChangeEvent, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -15,42 +15,27 @@ import {
   Edit2,
   Save,
   X,
-  Lightbulb,
-  Users as UsersIcon,
-  Shield,
-  GraduationCap as GraduationCapIcon,
-  BriefcaseBusiness, 
-  Building,
-  UserCircle2,
-  Home,
-  MessageSquare,
-  CalendarDays,
-  Settings,
-  ListChecks,
-  Linkedin,
-  Github,
-  Twitter,
-  Globe
+  // Lucide icons for form labels as per the HTML (placeholder for now)
+  Mail, // For Email
+  Building, // For University/Company
+  BriefcaseBusiness, // For Major/Department
+  ListChecks, // For Skills
+  Sparkles, // For Interests
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Label } from '@/components/ui/label';
+import { Label } from '@/components/ui/label'; // For Shadcn form labels
 
 interface FormData {
   name: string;
   roleSpecificTitle: string; // e.g., "Founder, EduTech Solutions" or "Industry Mentor"
   bio: string;
-  university: string; // For students, can be company for mentors/admins
-  major: string; // For students, can be department/specialty for others
+  university: string; 
+  major: string; 
   skills: string;
   interests: string;
-  // Placeholder for social links, as they are visual in the HTML
-  linkedin: string;
-  github: string;
-  twitter: string;
-  portfolio: string;
 }
 
 const ProfilePage = () => {
@@ -65,10 +50,6 @@ const ProfilePage = () => {
     major: '',
     skills: '',
     interests: '',
-    linkedin: '#',
-    github: '#',
-    twitter: '#',
-    portfolio: '#',
   });
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -76,10 +57,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    document.body.classList.add('profile-page-active-theme');
-    return () => {
-      document.body.classList.remove('profile-page-active-theme');
-    };
+    // No body class manipulation needed if using global dark theme
   }, []);
 
   const getInitialFormData = (user: User | null): FormData => {
@@ -92,63 +70,61 @@ const ProfilePage = () => {
         major: 'Innovation Studies',
         skills: 'Creativity, Teamwork',
         interests: 'Startups, Technology',
-        linkedin: '#', github: '#', twitter: '#', portfolio: '#',
       };
     }
 
-    const baseData: FormData = {
-      name: user.name || 'User Name',
-      roleSpecificTitle: '',
-      bio: '',
-      university: '',
-      major: '',
-      skills: '',
-      interests: '',
-      linkedin: '#', github: '#', twitter: '#', portfolio: '#',
-    };
+    let roleSpecificTitle = '';
+    let bio = 'Nexus Launchpad Member.';
+    let university = 'Not Specified';
+    let major = 'Not Specified';
+    let skills = 'Adaptability, Quick Learning';
+    let interests = 'Innovation, Entrepreneurship';
 
-    // Populate with more specific placeholders based on your HTML
     switch (user.role) {
       case 'student':
-        baseData.roleSpecificTitle = 'Founder, EduTech Solutions'; // As per your HTML for Alex Johnson
-        baseData.bio = 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.';
-        baseData.university = 'Stanford University';
-        baseData.major = 'Computer Science';
-        baseData.skills = 'AI/ML, Product Design, Python, JavaScript';
-        baseData.interests = 'EdTech, AI Applications, Educational Games, Learning Platforms';
+        roleSpecificTitle = 'Founder, EduTech Solutions';
+        bio = 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.';
+        university = 'Stanford University';
+        major = 'Computer Science';
+        skills = 'AI/ML, Product Design, Python, JavaScript';
+        interests = 'EdTech, AI Applications, Educational Games, Learning Platforms';
         break;
       case 'mentor':
-        baseData.roleSpecificTitle = 'Industry Mentor @ Nexus';
-        baseData.bio = 'Experienced professional guiding the next generation of entrepreneurs. Specializing in SaaS and product strategy.';
-        baseData.university = 'Tech Solutions Inc.'; // Example for company
-        baseData.major = 'Product Management'; // Example for department
-        baseData.skills = 'Business Strategy, Funding, Product Market Fit, Leadership, SaaS';
-        baseData.interests = 'AI, SaaS, FinTech, EdTech, HealthTech';
+        roleSpecificTitle = 'Industry Mentor @ Nexus';
+        bio = 'Experienced professional guiding the next generation of entrepreneurs. Specializing in SaaS and product strategy.';
+        university = 'Tech Solutions Inc.';
+        major = 'Product Management';
+        skills = 'Business Strategy, Funding, Product Market Fit, Leadership, SaaS';
+        interests = 'AI, SaaS, FinTech, EdTech, HealthTech';
         break;
       case 'admin':
-        baseData.roleSpecificTitle = 'System Administrator @ Nexus';
-        baseData.bio = 'Overseeing the Nexus Launchpad platform and ensuring smooth operations for students and mentors.';
-        baseData.university = 'Nexus Launchpad HQ';
-        baseData.major = 'Platform Operations';
-        baseData.skills = 'System Administration, User Support, Technical Operations, Firebase';
-        baseData.interests = 'Platform Stability, User Experience, Scalability, Cloud Infrastructure';
+        roleSpecificTitle = 'System Administrator';
+        bio = 'Overseeing the Nexus Launchpad platform and ensuring smooth operations for students and mentors.';
+        university = 'Nexus Launchpad HQ';
+        major = 'Platform Operations';
+        skills = 'System Administration, User Support, Technical Operations, Firebase';
+        interests = 'Platform Stability, User Experience, Scalability, Cloud Infrastructure';
         break;
     }
-    return baseData;
+
+    return {
+      name: user.name || 'User Name',
+      roleSpecificTitle,
+      bio,
+      university,
+      major,
+      skills,
+      interests,
+    };
   };
   
   useEffect(() => {
     if (currentUser) {
       setFormData(getInitialFormData(currentUser));
-      // Using a more generic placeholder that doesn't require specific initials for AI hint
+      // Using a consistent placeholder image
       setAvatarPreview(`https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80`);
     }
   }, [currentUser]);
-
-
-  const studentIdeas = useMemo(() => (currentUser?.role === 'student'
-    ? mockIdeas.filter((idea) => idea.studentId === currentUser.id).slice(0, 2) // Show 2 ideas as per HTML
-    : []), [currentUser]);
 
   const handleInputChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -171,9 +147,10 @@ const ProfilePage = () => {
 
   const toggleEditMode = () => {
     if (isEditMode) { 
-      setFormData(getInitialFormData(currentUser));
-      if (currentUser) {
-        setAvatarPreview(`https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80`);
+      // Revert to original/last saved data if canceling
+      if(currentUser) {
+        setFormData(getInitialFormData(currentUser));
+         setAvatarPreview(`https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80`);
       }
     }
     setIsEditMode(!isEditMode);
@@ -185,19 +162,13 @@ const ProfilePage = () => {
         if (userIndex !== -1) {
             mockUsers[userIndex].name = formData.name;
             // In a real app, you'd update other formData fields to the user object or a separate profile collection
+            // For now, we'll just update the name in the mock data for demonstration.
+            // Also, roleSpecificTitle, bio etc. are not directly on the User object in mockUsers.
+            // This part would need more robust state management if these fields were to persist beyond the session.
         }
     }
     setIsEditMode(false);
     toast({ title: "Profile Saved!", description: "Your changes have been (mock) saved." });
-    
-    // Simulate button text change
-    const saveButton = document.getElementById('saveBtn');
-    if(saveButton) {
-      saveButton.innerHTML = '<i class="fas fa-check"></i> Saved!'; // This direct DOM manipulation is not ideal in React, better to manage via state
-      setTimeout(() => {
-        if(saveButton) saveButton.innerHTML = '<i class="fas fa-save"></i> Save Changes';
-      }, 2000);
-    }
   };
 
   const getDashboardLink = () => {
@@ -212,32 +183,23 @@ const ProfilePage = () => {
 
   if (!hasMounted || !currentUser) {
     return (
-      <div className="flex justify-center items-center min-h-screen"> {/* Uses global dark bg */}
-        <Rocket className="h-12 w-12 animate-ping text-primary" />
+      <div className="flex justify-center items-center min-h-screen"> {/* Uses global dark bg from body */}
+        <Rocket className="h-12 w-12 animate-bounce text-primary" />
       </div>
     );
   }
 
-  const getRoleBadgeClass = (role: User['role']) => {
-    switch (role) {
-      case 'student': return 'badge-student-profile-page';
-      case 'mentor': return 'badge-mentor-profile-page';
-      case 'admin': return 'badge-admin-profile-page';
-      default: return 'bg-gray-500/20 text-gray-300';
-    }
-  };
-
   return (
-    <div className="flex flex-col min-h-screen"> {/* Ensures light theme is applied to body */}
+    <div className="flex flex-col min-h-screen"> {/* Main page container */}
       {/* Custom Page Header */}
       <header className="header-profile-page">
         <Link href="/" className="logo-profile-page">
           <div className="logo-icon-profile-page">
-            <Rocket />
+            <Rocket /> {/* Corresponds to fas fa-rocket */}
           </div>
           <span className="logo-text-profile-page">Nexus</span>
         </Link>
-        <Button asChild variant="outline" className="btn-profile-page-secondary">
+        <Button asChild className="btn-profile-page-secondary">
           <Link href={getDashboardLink()}>
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
           </Link>
@@ -246,24 +208,18 @@ const ProfilePage = () => {
 
       {/* Profile Container */}
       <main className="profile-container-page">
-        <div className={cn("profile-card-page", isEditMode && "edit-mode")}>
+        <div className={cn("glass-card-profile-page", isEditMode && "edit-mode-active")}> {/* Add active class for edit mode */}
           {/* Profile Header Section */}
           <div className="profile-header-profile-page">
             <div className="profile-avatar-container-profile" onClick={() => isEditMode && fileInputRef.current?.click()}>
-              {avatarPreview ? (
-                <Image
-                  src={avatarPreview}
-                  alt={formData.name || "User"}
-                  width={120}
-                  height={120}
-                  className="profile-avatar-page" // Matches your .profile-avatar class
-                  data-ai-hint="profile user"
-                />
-              ) : (
-                <div className="profile-avatar-page bg-muted flex items-center justify-center">
-                  <UserCircle2 className="w-16 h-16 text-gray-400" />
-                </div>
-              )}
+              <Image
+                src={avatarPreview || "https://placehold.co/120x120.png"}
+                alt={formData.name || "User"}
+                width={120}
+                height={120}
+                className="profile-avatar-page"
+                data-ai-hint="profile user"
+              />
               {isEditMode && (
                 <div className="avatar-edit-profile">
                   <Camera className="h-5 w-5" />
@@ -292,77 +248,68 @@ const ProfilePage = () => {
                   <span>{formData.name}</span>
                 )}
               </div>
-              <div className={cn("role-badge-profile-page mt-1 inline-flex items-center", getRoleBadgeClass(currentUser.role))}>
-                {currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}
-              </div>
               {isEditMode ? (
                  <Textarea
                   name="roleSpecificTitle"
                   value={formData.roleSpecificTitle}
                   onChange={handleInputChange}
-                  className="form-input-profile form-textarea-profile mt-2 mb-3" // Reusing form-input style
+                  className="form-input-profile-page form-textarea-profile-page my-2"
                   placeholder="Your title, e.g., Founder, EduTech Solutions"
                 />
               ) : (
-                <p className="profile-role-page mt-1">{formData.roleSpecificTitle}</p>
+                <p className="profile-role-page">{formData.roleSpecificTitle}</p>
               )}
               {isEditMode ? (
                 <Textarea
                   name="bio"
                   value={formData.bio}
                   onChange={handleInputChange}
-                  className="form-input-profile form-textarea-profile mt-2"
+                  className="form-input-profile-page form-textarea-profile-page"
                   placeholder="Tell us about yourself..."
                 />
               ) : (
-                <p className="profile-bio-page mt-2">{formData.bio}</p>
+                <p className="profile-bio-page">{formData.bio}</p>
               )}
-               <div className="flex gap-3 mt-4">
-                  <a href={formData.linkedin} target="_blank" rel="noopener noreferrer" className="social-link-profile"><Linkedin size={20}/></a>
-                  <a href={formData.github} target="_blank" rel="noopener noreferrer" className="social-link-profile"><Github size={20}/></a>
-                  <a href={formData.twitter} target="_blank" rel="noopener noreferrer" className="social-link-profile"><Twitter size={20}/></a>
-                  <a href={formData.portfolio} target="_blank" rel="noopener noreferrer" className="social-link-profile"><Globe size={20}/></a>
-              </div>
             </div>
           </div>
 
           {/* Profile Form Section */}
-          <div className="profile-form-profile">
-            <div className="form-group-profile">
-              <Label htmlFor="email" className="form-label-profile">Email</Label>
-              <Input id="email" type="email" value={currentUser.email} readOnly className="form-input-profile bg-slate-100/50 cursor-not-allowed"/>
+          <div className="profile-form-profile-page">
+            <div className="form-group-profile-page">
+              <Label htmlFor="email" className="form-label-profile-page">Email</Label>
+              <Input id="email" type="email" value={currentUser.email} readOnly className="form-input-profile-page bg-slate-800/50 cursor-not-allowed"/>
             </div>
 
-            <div className="form-group-profile">
-              <Label htmlFor="university" className="form-label-profile">
+            <div className="form-group-profile-page">
+              <Label htmlFor="university" className="form-label-profile-page">
                 {currentUser.role === 'student' ? 'University' : 'Company / Organization'}
               </Label>
-              <Input id="university" name="university" value={formData.university} onChange={handleInputChange} readOnly={!isEditMode} className={cn("form-input-profile", !isEditMode && "bg-slate-100/50 cursor-not-allowed")}/>
+              <Input id="university" name="university" value={formData.university} onChange={handleInputChange} readOnly={!isEditMode} className={cn("form-input-profile-page", !isEditMode && "bg-slate-800/50 cursor-not-allowed")}/>
             </div>
 
-            <div className="form-group-profile">
-              <Label htmlFor="major" className="form-label-profile">
+            <div className="form-group-profile-page">
+              <Label htmlFor="major" className="form-label-profile-page">
                 {currentUser.role === 'student' ? 'Major' : 'Department / Specialty'}
               </Label>
-              <Input id="major" name="major" value={formData.major} onChange={handleInputChange} readOnly={!isEditMode} className={cn("form-input-profile", !isEditMode && "bg-slate-100/50 cursor-not-allowed")}/>
+              <Input id="major" name="major" value={formData.major} onChange={handleInputChange} readOnly={!isEditMode} className={cn("form-input-profile-page", !isEditMode && "bg-slate-800/50 cursor-not-allowed")}/>
             </div>
 
-            <div className="form-group-profile">
-              <Label htmlFor="skills" className="form-label-profile">Skills</Label>
-              <Input id="skills" name="skills" value={formData.skills} onChange={handleInputChange} readOnly={!isEditMode} placeholder="e.g., AI/ML, Product Design (comma-separated)" className={cn("form-input-profile", !isEditMode && "bg-slate-100/50 cursor-not-allowed")}/>
+            <div className="form-group-profile-page">
+              <Label htmlFor="skills" className="form-label-profile-page">Skills</Label>
+              <Input id="skills" name="skills" value={formData.skills} onChange={handleInputChange} readOnly={!isEditMode} placeholder="e.g., AI/ML, Product Design (comma-separated)" className={cn("form-input-profile-page", !isEditMode && "bg-slate-800/50 cursor-not-allowed")}/>
             </div>
 
-            <div className="form-group-profile">
-              <Label htmlFor="interests" className="form-label-profile">
+            <div className="form-group-profile-page">
+              <Label htmlFor="interests" className="form-label-profile-page">
                  {currentUser.role === 'mentor' ? 'Industry Expertise' : 'Startup Interests'}
               </Label>
-              <Textarea id="interests" name="interests" value={formData.interests} onChange={handleInputChange} readOnly={!isEditMode} placeholder="e.g., EdTech, AI Applications (comma-separated)" className={cn("form-input-profile form-textarea-profile", !isEditMode && "bg-slate-100/50 cursor-not-allowed")}/>
+              <Textarea id="interests" name="interests" value={formData.interests} onChange={handleInputChange} readOnly={!isEditMode} placeholder="e.g., EdTech, AI Applications (comma-separated)" className={cn("form-input-profile-page form-textarea-profile-page", !isEditMode && "bg-slate-800/50 cursor-not-allowed")}/>
             </div>
 
-            <div className="form-actions-profile">
+            <div className="form-actions-profile-page">
               {isEditMode ? (
                 <>
-                  <Button onClick={toggleEditMode} variant="outline" className="btn-profile-page-secondary">
+                  <Button onClick={toggleEditMode} className="btn-profile-page-secondary cancel">
                     <X className="mr-2 h-4 w-4" /> Cancel
                   </Button>
                   <Button onClick={handleSaveChanges} className="btn-profile-page-primary" id="saveBtn">
@@ -377,32 +324,6 @@ const ProfilePage = () => {
             </div>
           </div>
         </div>
-
-        {/* Student Specific Section */}
-        {currentUser.role === 'student' && studentIdeas.length > 0 && (
-          <div className="profile-card-page mt-8">
-            <h2 className="text-2xl font-semibold mb-6 text-dark flex items-center">
-                <Lightbulb className="w-6 h-6 mr-3 text-primary"/> My Startup Ideas
-            </h2>
-            <div className="ideas-grid-profile">
-              {studentIdeas.map(idea => (
-                <div key={idea.id} className="idea-card-profile">
-                  <h3 className="idea-title-profile">
-                    {idea.status === 'Approved' || idea.status === 'FeedbackProvided' ? <CheckCircle2 className="w-5 h-5 mr-2 text-success" /> : <Lightbulb className="w-5 h-5 mr-2 text-warning" />}
-                    {idea.title}
-                  </h3>
-                  <p className="text-sm text-slate-500 line-clamp-2 mb-2 h-10">{idea.description}</p>
-                  <span className={cn(
-                    "idea-status-profile",
-                    idea.status === 'Approved' || idea.status === 'FeedbackProvided' ? 'status-profile-approved' : 'status-profile-pending'
-                  )}>
-                    {idea.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </main>
     </div>
   );

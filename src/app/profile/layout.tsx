@@ -17,6 +17,7 @@ export default function ProfilePageLayout({
         This layout does NOT use DashboardLayout. 
         The profile page itself (src/app/profile/page.tsx) will define its own 
         full structure including its own header.
+        The global AnimatedBackground from RootLayout will be visible.
       */}
       {children}
     </AuthGuard>
