@@ -2,8 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
-// DashboardLayout is no longer imported or used directly here
-import AuthGuard from '@/components/auth/AuthGuard'; // AuthGuard is handled by layout
+// AuthGuard is handled by layout
 import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
@@ -12,7 +11,7 @@ import { Lightbulb, User, Inbox, MessageSquare, Users, Activity, GraduationCap, 
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
-import Image from 'next/image'; 
+// Image component is not used from next/image in this version
 
 // Helper to get initials from name
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
@@ -36,7 +35,7 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
 );
 
 const MentorDashboardPage = () => {
-  const { currentUser, logout } = useAuth(); // Added logout
+  const { currentUser, logout } = useAuth(); 
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [filteredIdeas, setFilteredIdeas] = useState<Idea[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -46,9 +45,7 @@ const MentorDashboardPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-  }, []);
-
-  useEffect(() => {
+    // Generate particle data only on client-side after mount
     const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
@@ -99,15 +96,13 @@ const MentorDashboardPage = () => {
 
 
   return (
-    // AuthGuard is now handled by src/app/mentor/dashboard/layout.tsx
-    // DashboardLayout is also handled by src/app/mentor/layout.tsx (or intentionally omitted by src/app/mentor/dashboard/layout.tsx)
     <div className="relative min-h-screen text-white overflow-hidden"> 
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="relative z-0 p-6 md:p-10 max-w-screen-2xl mx-auto"> 
+      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto"> 
         <header className="glass-panel-mentor mb-6 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">

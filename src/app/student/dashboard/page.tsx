@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
-import DashboardLayout from '@/components/layout/DashboardLayout'; // This remains, StudentLayout handles it
+// DashboardLayout and AuthGuard are handled by src/app/student/layout.tsx
 import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
@@ -12,7 +12,7 @@ import { PlusCircle, Eye, Loader2, Clock, Brain, Recycle, ChevronRight, Lightbul
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
 
-// Particle component for background effect
+// Particle component for background effect (copied from Mentor Dashboard)
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -30,40 +30,43 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
   />
 );
 
-// Helper to get initials from name
-const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
-
 
 const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
   let icon = <Hourglass className="w-4 h-4" />;
   let textClass = "status-badge-pending";
+  let iconColor = "text-status-pending-fg";
 
   switch (status) {
     case 'Pending Review':
-      icon = <Clock className="w-4 h-4 text-status-pending-fg" />;
+      icon = <Clock className="w-4 h-4" />;
       textClass = "status-badge-pending";
+      iconColor = "text-status-pending-fg";
       break;
     case 'Under Review':
-      icon = <Loader2 className="w-4 h-4 animate-spin text-status-review-fg" />;
+      icon = <Loader2 className="w-4 h-4 animate-spin" />;
       textClass = "status-badge-review";
+      iconColor = "text-status-review-fg";
       break;
     case 'FeedbackProvided':
-      icon = <CheckCircle2 className="w-4 h-4 text-status-feedback-fg" />;
+      icon = <CheckCircle2 className="w-4 h-4" />;
       textClass = "status-badge-feedback";
+      iconColor = "text-status-feedback-fg";
       break;
     case 'Approved':
-      icon = <CheckCircle2 className="w-4 h-4 text-status-approved-fg" />;
+      icon = <CheckCircle2 className="w-4 h-4" />;
       textClass = "status-badge-approved";
+      iconColor = "text-status-approved-fg";
       break;
     case 'Rejected':
-      icon = <XCircle className="w-4 h-4 text-status-rejected-fg" />;
+      icon = <XCircle className="w-4 h-4" />;
       textClass = "status-badge-rejected";
+      iconColor = "text-status-rejected-fg";
       break;
   }
 
   return (
     <span className={cn("status-badge", textClass)}>
-      {icon}
+      {React.cloneElement(icon, { className: cn(icon.props.className, iconColor) })}
       <span>{status}</span>
     </span>
   );
@@ -87,9 +90,7 @@ const StudentDashboardPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-  }, []);
-
-  useEffect(() => {
+    // Generate particle data only on client-side after mount
     const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
@@ -117,13 +118,13 @@ const StudentDashboardPage = () => {
   }, [currentUser]);
 
   return (
-    <div className="relative min-h-full text-white p-0 -m-6 md:-m-10 overflow-hidden">
+    <div className="relative min-h-full text-white p-0 overflow-hidden">
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="relative z-0 p-6 md:p-10 max-w-screen-2xl mx-auto">
+      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto">
         
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-center gap-4 glass-panel-mentor p-6">
           <div>
