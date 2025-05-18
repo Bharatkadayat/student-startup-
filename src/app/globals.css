@@ -1,9 +1,17 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+@layer base {
+  html, body {
+    padding: 0;
+    margin: 0;
+  }
+
+  body {
+    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  }
 }
 
 @layer base {
@@ -17,14 +25,14 @@ body {
     --popover: 0 0% 100%;
     --popover-foreground: 225 25% 18%;
 
-    --card: 0 0% 99%; 
+    --card: 0 0% 99%;
     --card-foreground: 225 25% 18%;
 
-    --border: 220 10% 88%; 
+    --border: 220 10% 88%;
     --input: 220 10% 88%;
 
     --primary: 244 80% 62%; /* Updated Primary Blue #6366F1 */
-    --primary-foreground: 0 0% 98%; 
+    --primary-foreground: 0 0% 98%;
 
     --secondary: 158 82% 42%;
     --secondary-foreground: 0 0% 98%;
@@ -39,26 +47,26 @@ body {
 
     --ring: 244 80% 62%;
 
-    --radius: 0.75rem; 
+    --radius: 0.75rem;
 
     /* Sidebar specific colors */
-    --sidebar-background: 225 25% 18%; 
-    --sidebar-foreground: 220 20% 90%; 
-    --sidebar-primary: var(--primary); 
+    --sidebar-background: 225 25% 18%;
+    --sidebar-foreground: 220 20% 90%;
+    --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: 240 5% 25%; 
-    --sidebar-accent-foreground: 0 0% 100%; 
-    --sidebar-border: 225 20% 25%; 
+    --sidebar-accent: 240 5% 25%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 225 20% 25%;
     --sidebar-ring: var(--ring);
 
     /* Status colors from new design */
     --status-review-bg: 158 82% 42% / 0.1;
-    --status-review-fg: 158 82% 38%; 
-    --status-pending-bg: 39 92% 51% / 0.1; 
-    --status-pending-fg: 39 92% 45%; 
-    --status-approved-bg: 145 63% 49% / 0.1; 
-    --status-approved-fg: 145 63% 40%; 
-    --status-rejected-bg: 0 84% 60% / 0.1; 
+    --status-review-fg: 158 82% 38%;
+    --status-pending-bg: 39 92% 51% / 0.1;
+    --status-pending-fg: 39 92% 45%;
+    --status-approved-bg: 145 63% 49% / 0.1;
+    --status-approved-fg: 145 63% 40%;
+    --status-rejected-bg: 0 84% 60% / 0.1;
     --status-rejected-fg: var(--destructive);
     --status-feedback-bg: 244 80% 62% / 0.1; /* Primary with alpha */
     --status-feedback-fg: var(--primary);
@@ -75,7 +83,7 @@ body {
   }
 
   .dark {
-    --background: 225 25% 10%; 
+    --background: 225 25% 10%;
     --foreground: 220 20% 90%;
 
     --muted: 225 20% 20%;
@@ -84,7 +92,7 @@ body {
     --popover: 225 25% 8%;
     --popover-foreground: 220 20% 90%;
 
-    --card: 225 25% 12%; 
+    --card: 225 25% 12%;
     --card-foreground: 220 20% 90%;
 
     --border: 225 20% 25%;
@@ -107,43 +115,40 @@ body {
     --ring: 244 75% 68%;
 
     /* Sidebar specific colors for dark theme - already dark by default from light theme */
-    --sidebar-background: 225 25% 18%; 
+    --sidebar-background: 225 25% 18%;
     --sidebar-foreground: 220 20% 90%;
-    --sidebar-accent: 240 5% 25%; 
+    --sidebar-accent: 240 5% 25%;
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 225 20% 25%;
 
     /* Status colors for dark mode */
     --status-review-bg: 158 82% 42% / 0.15;
-    --status-review-fg: 158 75% 55%; 
-    --status-pending-bg: 39 92% 51% / 0.15; 
-    --status-pending-fg: 39 85% 60%; 
+    --status-review-fg: 158 75% 55%;
+    --status-pending-bg: 39 92% 51% / 0.15;
+    --status-pending-fg: 39 85% 60%;
     --status-approved-bg: 145 63% 49% / 0.15;
     --status-approved-fg: 145 55% 55%;
     --status-rejected-bg: 0 84% 60% / 0.15;
     --status-rejected-fg: 0 75% 65%;
     --status-feedback-bg: 244 75% 68% / 0.15; /* Primary (dark) with alpha */
     --status-feedback-fg: var(--primary); /* Uses dark mode primary */
-    
+
     /* Glassmorphism colors for Mentor Dashboard - Dark theme might need different glass*/
     --glass: 225 15% 10% / 0.1; /* darker glass base for dark themes */
     --glass-border: 0 0% 100% / 0.1; /* lighter border for contrast */
 
     /* New status colors for mentor dashboard - dark theme */
-    --status-mentor-pending-bg: 39 100% 50% / 0.25; 
-    --status-mentor-pending-fg: 39 100% 65%; 
-    --status-mentor-reviewed-bg: 120 100% 50% / 0.25; 
+    --status-mentor-pending-bg: 39 100% 50% / 0.25;
+    --status-mentor-pending-fg: 39 100% 65%;
+    --status-mentor-reviewed-bg: 120 100% 50% / 0.25;
     --status-mentor-reviewed-fg: 120 100% 65%;
   }
 }
 
 @layer base {
-  /* Removed: * { @apply border-border; } */
   body {
     @apply bg-background text-foreground;
-    min-height: 100vh;
   }
-  /* Removed: main.flex-grow { flex-grow: 1; } - Tailwind class flex-grow is used directly */
 }
 
 /* Custom scrollbar */
@@ -152,13 +157,8 @@ body {
 ::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.7); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
 
-/* Keyframes (from tailwind.config.ts - these are for reference if not directly used in components) */
-/* @keyframes float { ... } */
-/* @keyframes fadeInUp { ... } */
-
-.animate-float-slow { animation: float 10s ease-in-out infinite; }
-.animate-float-fast { animation: float 8s ease-in-out infinite; }
-.animate-fade-in-up { animation: fade-in-up 0.5s ease-out; }
+/* Keyframes - Ensure these are defined before use in animate-* utilities */
+/* (Animations are defined in tailwind.config.ts, keyframes here are legacy or specific) */
 
 .line-clamp-3 {
   display: -webkit-box;
@@ -167,54 +167,85 @@ body {
   overflow: hidden;
 }
 
-/* Student Dashboard status badges */
-.status-badge { @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium; }
-.status-badge-review { @apply bg-[hsl(var(--status-review-bg))] text-[hsl(var(--status-review-fg))]; }
-.status-badge-pending { @apply bg-[hsl(var(--status-pending-bg))] text-[hsl(var(--status-pending-fg))]; }
-.status-badge-approved { @apply bg-[hsl(var(--status-approved-bg))] text-[hsl(var(--status-approved-fg))]; }
-.status-badge-rejected { @apply bg-[hsl(var(--status-rejected-bg))] text-[hsl(var(--status-rejected-fg))]; }
-.status-badge-feedback { @apply bg-[hsl(var(--status-feedback-bg))] text-[hsl(var(--status-feedback-fg))]; }
+@layer components {
+  /* Student Dashboard status badges (also used by Mentor Review page) */
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
+  }
+  .status-badge-review {
+    @apply status-badge;
+    background-color: hsla(var(--status-review-bg));
+    color: hsl(var(--status-review-fg));
+  }
+  .status-badge-pending {
+    @apply status-badge;
+    background-color: hsla(var(--status-pending-bg));
+    color: hsl(var(--status-pending-fg));
+  }
+  .status-badge-approved {
+    @apply status-badge;
+    background-color: hsla(var(--status-approved-bg));
+    color: hsl(var(--status-approved-fg));
+  }
+  .status-badge-rejected {
+    @apply status-badge;
+    background-color: hsla(var(--status-rejected-bg));
+    color: hsl(var(--status-rejected-fg)); /* This correctly uses the HSL variable defined for --status-rejected-fg */
+  }
+  .status-badge-feedback {
+    @apply status-badge;
+    background-color: hsla(var(--status-feedback-bg));
+    color: hsl(var(--status-feedback-fg)); /* This correctly uses the HSL variable defined for --status-feedback-fg */
+  }
 
+  /* Mentor Dashboard Specific Styles */
+  .glass-panel-mentor {
+    background-color: hsla(var(--glass));
+    border: 1px solid hsla(var(--glass-border));
+    @apply rounded-3xl p-6 shadow-2xl transition-all duration-300 ease-out;
+  }
+  .glass-panel-mentor:hover {
+    @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.3)];
+  }
 
-/* Mentor Dashboard Specific Styles */
-.glass-panel-mentor {
-  @apply bg-glass border border-glass-border rounded-3xl p-6 shadow-2xl transition-all duration-300 ease-out;
-}
-.glass-panel-mentor:hover {
-  @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.3)];
+  .metric-value-animated::after {
+    content: attr(data-value);
+    @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
+  }
+
+  .student-card-new-badge::before {
+    content: 'NEW';
+    background-color: hsl(var(--accent-pink));
+    @apply absolute top-2.5 right-2.5 text-white px-3 py-1.5 rounded-full text-xs font-semibold animate-blink-badge;
+  }
+
+  .typing-text-effect {
+    border-right-color: hsl(var(--accent)); /* For blink-caret animation */
+    @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing group-hover:animate-blink-caret;
+  }
+
+  .message-bubble-mentor {
+    @apply bg-white/10 rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
+  }
+  .message-bubble-mentor.unread {
+    border-left-color: hsl(var(--accent));
+    @apply border-l-4 animate-wobble;
+  }
+
+  .status-mentor {
+    @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
+  }
+  .status-mentor-pending {
+    @apply status-mentor animate-pulse-subtle;
+    background-color: hsla(var(--status-mentor-pending-bg));
+    color: hsl(var(--status-mentor-pending-fg));
+  }
+  .status-mentor-reviewed {
+    @apply status-mentor;
+    background-color: hsla(var(--status-mentor-reviewed-bg));
+    color: hsl(var(--status-mentor-reviewed-fg));
+  }
 }
 
-.metric-value-animated::after {
-  content: attr(data-value);
-  @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
-}
-
-.student-card-new-badge::before {
-  content: 'NEW';
-  @apply absolute top-2.5 right-2.5 bg-accent-pink text-white px-3 py-1.5 rounded-full text-xs font-semibold animate-blink-badge;
-}
-
-.typing-text-effect {
-  @apply inline-block overflow-hidden border-r-2 border-accent whitespace-nowrap animate-typing;
-  /* animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite; - applied via tailwind animate classes */
-}
-
-.message-bubble-mentor {
-  @apply bg-white/10 rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
-}
-.message-bubble-mentor.unread {
-  @apply border-l-4 border-accent animate-wobble;
-}
-
-.status-mentor {
-  @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
-}
-.status-mentor-pending {
-  background-color: hsla(var(--status-mentor-pending-bg));
-  color: hsl(var(--status-mentor-pending-fg));
-  @apply animate-pulse-subtle;
-}
-.status-mentor-reviewed {
-  background-color: hsla(var(--status-mentor-reviewed-bg));
-  color: hsl(var(--status-mentor-reviewed-fg));
-}
+/* Utilities defined by tailwind.config.ts, no need to redefine here */
+/* .animate-float-slow, .animate-float-fast, etc. are generated by Tailwind if keyframes are in config */
