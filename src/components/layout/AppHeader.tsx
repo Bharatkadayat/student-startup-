@@ -13,21 +13,38 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"; // Removed AvatarImage as it wasn't used
 import { useRouter, usePathname } from 'next/navigation';
 import { useSidebar } from '@/components/ui/sidebar';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utils'; // Ensure cn is imported
+import React, { useState, useEffect } from 'react'; // Added useState, useEffect
 
 const AppHeader = () => {
   const { currentUser, logout, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleSidebar, isMobile } = useSidebar();
+  const { toggleSidebar, isMobile: sidebarIsMobile } = useSidebar(); // Renamed to avoid conflict
 
-  // Conditionally hide header on landing and login pages
-  if (pathname === '/' || pathname === '/login') {
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  // Determine if the header should be hidden based on path, only if mounted
+  const hideHeaderOnPath = hasMounted && (pathname === '/' || pathname === '/login');
+
+  if (hideHeaderOnPath) {
     return null;
   }
+
+  // Determine if it's a dashboard page. Use a default for SSR if not mounted.
+  const isDashboardPage = hasMounted 
+    ? (pathname.includes('/student') || pathname.includes('/mentor') || pathname.includes('/admin')) 
+    : (typeof window !== 'undefined' && (window.location.pathname.includes('/student') || window.location.pathname.includes('/mentor') || window.location.pathname.includes('/admin'))); // Fallback for initial server render check, less reliable
+
+  // Use sidebarIsMobile only if hasMounted, default to false for SSR consistency
+  const effectiveIsMobile = hasMounted ? sidebarIsMobile : false;
 
   const getInitials = (name: string = "") => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
@@ -49,28 +66,46 @@ const AppHeader = () => {
         router.push('/');
     }
   };
+  
+  let leftHeaderContent;
+  if (isDashboardPage && effectiveIsMobile) {
+    leftHeaderContent = (
+      <Button variant="ghost" size="icon" onClick={toggleSidebar} className="text-foreground md:hidden">
+        <Menu className="h-6 w-6" />
+        <span className="sr-only">Toggle Menu</span>
+      </Button>
+    );
+  } else if (!isDashboardPage && hasMounted) { // Only show logo if mounted and not dashboard
+     leftHeaderContent = (
+      <Link href="/" className="text-2xl font-bold text-primary hover:opacity-80 transition-opacity">
+        Nexus Incubate
+      </Link>
+    );
+  } else if (isDashboardPage && !effectiveIsMobile) { // Desktop dashboard
+    leftHeaderContent = <div />;
+  } else if (!hasMounted && !isDashboardPage) { // SSR/Pre-mount for non-dashboard (e.g. landing/login, though they'd be null if path was known)
+     leftHeaderContent = (
+      <Link href="/" className="text-2xl font-bold text-primary hover:opacity-80 transition-opacity">
+        Nexus Incubate
+      </Link>
+    );
+  } else { // SSR/Pre-mount for potential dashboard pages
+    leftHeaderContent = <div />; 
+  }
 
-  const isDashboardPage = pathname.includes('/student') || pathname.includes('/mentor') || pathname.includes('/admin');
 
   return (
     <header className={cn(
       "sticky top-0 z-40",
+      // For SSR/pre-mount, or if not landing/login, apply default styles
+      // The null return for landing/login handles their specific case after mount
       isDashboardPage ? "bg-transparent py-4 px-6 md:px-10" : "bg-card border-b border-border shadow-sm"
     )}>
       <div className={cn(
         "flex justify-between items-center",
         !isDashboardPage && "container mx-auto px-4 py-3"
       )}>
-        {isDashboardPage && isMobile ? (
-          <Button variant="ghost" size="icon" onClick={toggleSidebar} className="text-foreground">
-            <Menu className="h-6 w-6" />
-            <span className="sr-only">Toggle Menu</span>
-          </Button>
-        ) : !isDashboardPage ? (
-          <Link href="/" className="text-2xl font-bold text-primary hover:opacity-80 transition-opacity">
-            Nexus Incubate
-          </Link>
-        ) : <div /> /* Empty div to push user profile to the right on desktop dashboard header */}
+        {leftHeaderContent}
         
         <nav className="flex items-center gap-2 md:gap-4">
           {loading ? (
@@ -80,7 +115,6 @@ const AppHeader = () => {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
                   <Avatar className="h-10 w-10 border-2 border-primary/50">
-                    {/* <AvatarImage src="https://placehold.co/100x100.png" alt={currentUser.name} data-ai-hint="profile avatar" /> */}
                     <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
                       {getInitials(currentUser.name)}
                     </AvatarFallback>
@@ -116,7 +150,7 @@ const AppHeader = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-             pathname !== '/login' && pathname !== '/' && ( // Ensure login button doesn't show on login/landing page
+             hasMounted && !isLandingOrLogin && ( // Ensure login button doesn't show on login/landing page after mount
               <Button asChild variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90">
                 <Link href="/login">Login</Link>
               </Button>
