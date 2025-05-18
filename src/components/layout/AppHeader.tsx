@@ -14,11 +14,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation'; // Added usePathname
 
 const AppHeader = () => {
   const { currentUser, logout, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname(); // Get current path
 
   const getInitials = (name: string = "") => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
@@ -37,7 +38,7 @@ const AppHeader = () => {
         router.push('/admin/user-management');
         break;
       default:
-        router.push('/');
+        router.push('/'); // Fallback to landing page
     }
   };
 
@@ -89,9 +90,9 @@ const AppHeader = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-             router.pathname !== '/' && ( // Only show login if not on login page itself
+             pathname !== '/login' && ( // Only show login if not on login page itself
               <Button asChild variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90">
-                <Link href="/">Login</Link>
+                <Link href="/login">Login</Link>
               </Button>
             )
           )}
