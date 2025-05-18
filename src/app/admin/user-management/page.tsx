@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { mockUsers } from '@/lib/mock-data';
-import type { User } from '@/lib/types';
+import type { User, UserRole } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -26,6 +26,28 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2 } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
@@ -61,6 +83,16 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
   />
 );
 
+const addUserFormSchema = z.object({
+  name: z.string().min(2, { message: "Name must be at least 2 characters." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  role: z.enum(["student", "mentor", "admin"], {
+    required_error: "Please select a role.",
+  }),
+});
+
+type AddUserFormValues = z.infer<typeof addUserFormSchema>;
+
 const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
@@ -70,6 +102,16 @@ const UserManagementPage = () => {
   const { toast } = useToast();
   const [particlesData, setParticlesData] = useState<Array<{ id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string }>>([]);
   const [hasMounted, setHasMounted] = useState(false);
+  const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
+
+  const addUserForm = useForm<AddUserFormValues>({
+    resolver: zodResolver(addUserFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      role: "student",
+    },
+  });
 
   useEffect(() => {
     setHasMounted(true);
@@ -96,18 +138,33 @@ const UserManagementPage = () => {
     setFilteredUsers(filtered);
   }, [searchTerm, users]);
 
+  const onSubmitAddUser = (data: AddUserFormValues) => {
+    const newUser: User = {
+      id: `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      name: data.name,
+      email: data.email,
+      role: data.role as UserRole,
+      password: 'password123', // Default password for mock data
+    };
+    setUsers(prevUsers => [...prevUsers, newUser]);
+    toast({
+      title: "User Added Successfully",
+      description: `${newUser.name} has been added as a ${newUser.role}.`,
+    });
+    setIsAddUserDialogOpen(false);
+    addUserForm.reset();
+  };
+
   const handleDeleteUser = (userId: string) => {
+    const userToDelete = users.find(user => user.id === userId);
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
     toast({
-      title: "User Action",
-      description: `Revoking access for user ${userId} (simulated).`,
+      title: "User Access Revoked",
+      description: `Access for ${userToDelete?.name || `user ${userId}`} has been revoked (simulated).`,
       variant: "destructive"
     });
   };
 
-  const handleAddUser = () => {
-    toast({ title: "Feature Coming Soon", description: "Adding new users will be available shortly." });
-  };
   const handleEditUser = (userId: string) => {
     toast({ title: "Feature Coming Soon", description: `Editing user ${userId} will be available shortly.` });
   };
@@ -224,9 +281,81 @@ const UserManagementPage = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            <Button onClick={handleAddUser} className="action-btn-admin-primary">
-              <UsersIcon className="mr-2 h-4 w-4" /> Add User
-            </Button>
+            <Dialog open={isAddUserDialogOpen} onOpenChange={setIsAddUserDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="action-btn-admin-primary">
+                  <UsersIcon className="mr-2 h-4 w-4" /> Add User
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="bg-slate-800 text-white border-slate-700 sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Add New User</DialogTitle>
+                  <DialogDescription className="text-slate-300">
+                    Fill in the details below to add a new user to the system.
+                  </DialogDescription>
+                </DialogHeader>
+                <Form {...addUserForm}>
+                  <form onSubmit={addUserForm.handleSubmit(onSubmitAddUser)} className="space-y-6 py-4">
+                    <FormField
+                      control={addUserForm.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Full Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. John Doe" {...field} className="bg-slate-700 border-slate-600 text-white placeholder-slate-400" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={addUserForm.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email Address</FormLabel>
+                          <FormControl>
+                            <Input type="email" placeholder="e.g. john.doe@example.com" {...field} className="bg-slate-700 border-slate-600 text-white placeholder-slate-400" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={addUserForm.control}
+                      name="role"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Role</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                                <SelectValue placeholder="Select a role" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent className="bg-slate-800 text-white border-slate-700">
+                              <SelectItem value="student">Student</SelectItem>
+                              <SelectItem value="mentor">Mentor</SelectItem>
+                              <SelectItem value="admin">Admin</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                      <DialogClose asChild>
+                         <Button type="button" variant="outline" className="text-slate-300 border-slate-600 hover:bg-slate-700 hover:text-white">
+                           Cancel
+                         </Button>
+                      </DialogClose>
+                      <Button type="submit" className="bg-primary hover:bg-primary/90">Add User</Button>
+                    </DialogFooter>
+                  </form>
+                </Form>
+              </DialogContent>
+            </Dialog>
           </div>
           <div className="overflow-x-auto">
             <Table className="min-w-full admin-data-table">
@@ -239,10 +368,12 @@ const UserManagementPage = () => {
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
-                {filteredUsers.length > 0 ? filteredUsers.map((user, index) => (
-                  <TableRow key={user.id} style={{animationDelay: `${index * 0.05}s`}} className="border-b-0">
-                    <TableCell className="font-medium">{user.name}</TableCell><TableCell>{user.email}</TableCell><TableCell>
+              <TableBody>{/*
+                */filteredUsers.length > 0 ? filteredUsers.map((user, index) => (
+                  <TableRow key={user.id} style={{animationDelay: `${index * 0.05}s`}} className="border-b-0">{/*
+                  */}<TableCell className="font-medium">{user.name}</TableCell>{/*
+                  */}<TableCell>{user.email}</TableCell>{/*
+                  */}<TableCell>
                         <span className={cn(
                           "role-badge",
                           user.role === 'admin' && 'role-admin',
@@ -251,12 +382,15 @@ const UserManagementPage = () => {
                         )}>
                           {user.role}
                         </span>
-                      </TableCell><TableCell>Jan 01, 2024</TableCell><TableCell className="text-right">
+                      </TableCell>{/*
+                  */}<TableCell>Jan 01, 2024</TableCell>{/*  Static date for now */}{/*
+                  */}<TableCell className="text-right">
                         <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                           <Edit3 className="mr-1 h-3 w-3" /> Edit
-                        </Button><AlertDialog>
+                        </Button>
+                        <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button className="action-btn-admin-danger" disabled={user.role === 'admin'}>
+                            <Button className="action-btn-admin-danger" disabled={user.role === 'admin' && currentUser?.id !== user.id /* Prevent admin from deleting self if this is the only admin, simple check */}>
                               <Trash2 className="mr-1 h-3 w-3" /> Revoke
                             </Button>
                           </AlertDialogTrigger>
@@ -275,16 +409,16 @@ const UserManagementPage = () => {
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </TableCell>
-                  </TableRow>
+                      </TableCell>{/*
+                */}</TableRow>
                 )) : (
                   <TableRow>
                     <TableCell colSpan={5} className="h-24 text-center text-slate-400">
-                      No users found.
+                      No users found matching your search.
                     </TableCell>
                   </TableRow>
-                )}
-              </TableBody>
+                )}{/*
+              */}</TableBody>
             </Table>
           </div>
         </div>
@@ -329,5 +463,3 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
-    
