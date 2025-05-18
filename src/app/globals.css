@@ -504,5 +504,3 @@
       radial-gradient(circle at 80% 70%, hsl(var(--accent)/0.15) 0%, transparent 30%);
   }
 }
-
-/* Final cleanup: Ensure last curly brace is present if any was missed */
