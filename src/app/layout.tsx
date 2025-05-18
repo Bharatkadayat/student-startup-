@@ -6,7 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import AppHeader from '@/components/layout/AppHeader';
-import AppFooter from '@/components/layout/AppFooter';
+// import AppFooter from '@/components/layout/AppFooter'; // Footer removed
 import AnimatedBackground from '@/components/layout/AnimatedBackground'; // Import the new component
 
 const geistSans = Geist({
@@ -41,7 +41,7 @@ export default function RootLayout({
             <main className="flex-grow z-10"> {/* Add z-10 to ensure main content is above background */}
               {children}
             </main>
-            <AppFooter /> {/* Footer is also above background */}
+            {/* <AppFooter />  Footer component removed */}
             <Toaster />
           </SidebarProvider>
         </AuthProvider>
