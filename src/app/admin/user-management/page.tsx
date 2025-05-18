@@ -64,24 +64,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 
+// Particle component is now globally available via AnimatedBackground in RootLayout
+
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
 
-const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
-  <div
-    className={cn(
-      "absolute rounded-full animate-float-particles opacity-30",
-      colorClass
-    )}
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      top,
-      left,
-      animationDelay: `${delay}s`,
-      animationDuration: `${duration}s`,
-    }}
-  />
-);
 
 const addUserFormSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -100,8 +86,7 @@ const UserManagementPage = () => {
   const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
-  const [particlesData, setParticlesData] = useState<Array<{ id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string }>>([]);
-  const [hasMounted, setHasMounted] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false); // For client-side only rendering of particles
   const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
 
   const addUserForm = useForm<AddUserFormValues>({
@@ -115,16 +100,6 @@ const UserManagementPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    const data = Array.from({ length: 20 }).map((_, i) => ({
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10,
-      size: Math.random() * 100 + 50,
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-destructive/30'][Math.floor(Math.random() * 3)]
-    }));
-    setParticlesData(data);
   }, []);
 
 
@@ -197,7 +172,7 @@ const UserManagementPage = () => {
 
   if (!currentUser && !hasMounted && users.length === 0) { 
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+      <div className="flex flex-col items-center justify-center min-h-screen">
         <Shield className="h-16 w-16 animate-pulse text-primary mb-4" />
         <p className="text-xl text-white">Loading Admin Dashboard...</p>
       </div>
@@ -205,11 +180,9 @@ const UserManagementPage = () => {
   }
   
   return (
-    <div className="relative min-h-screen text-white overflow-x-hidden bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        {hasMounted && particlesData.map(p => <Particle key={p.id} {...p} />)}
-      </div>
-
+    // Outermost div is transparent, relying on global AnimatedBackground from RootLayout
+    <div className="relative text-white">
+      {/* Main content container - this will have padding and max-width */}
       <div className="max-w-[1800px] mx-auto p-8 grid grid-cols-12 gap-6">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
@@ -383,14 +356,14 @@ const UserManagementPage = () => {
                           {user.role}
                         </span>
                       </TableCell>{/*
-                  */}<TableCell>Jan 01, 2024</TableCell>{/*  Static date for now */}{/*
+                  */}<TableCell>Jan 01, 2024</TableCell>{/*
                   */}<TableCell className="text-right">
                         <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                           <Edit3 className="mr-1 h-3 w-3" /> Edit
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button className="action-btn-admin-danger" disabled={user.role === 'admin' && currentUser?.id !== user.id /* Prevent admin from deleting self if this is the only admin, simple check */}>
+                            <Button className="action-btn-admin-danger" disabled={user.role === 'admin' && currentUser?.id !== user.id}>
                               <Trash2 className="mr-1 h-3 w-3" /> Revoke
                             </Button>
                           </AlertDialogTrigger>

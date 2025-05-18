@@ -11,19 +11,20 @@
 
   body {
     font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-    @apply bg-background text-foreground flex flex-col min-h-screen; /* Default dark theme for most pages */
+    /* Default background is now handled by AnimatedBackground, body text color is light */
+    @apply text-foreground flex flex-col min-h-screen; 
   }
-  /* Specific class for profile page body for light theme */
+  /* Specific class for profile page body for light theme - text color needs to be light now */
   body.profile-page {
-    @apply bg-profile-page; /* Uses backgroundImage utility from tailwind.config.ts */
-    color: hsl(var(--profile-page-text)); /* Direct CSS for text color */
+    /* Background is overridden by global AnimatedBackground, but text color is important */
+    color: hsl(var(--foreground)); /* Changed from --profile-page-text to ensure readability on dark bg */
   }
 }
 
 @layer base {
   :root {
-    --background: 222 47% 11%; /* Dark Blue-Gray */
-    --foreground: 210 40% 96%; /* Light Gray */
+    --background: 222 47% 11%; /* Dark Blue-Gray - Still used by components like Card */
+    --foreground: 210 40% 96%; /* Light Gray - Default text color */
 
     --muted: 220 14% 20%; /* Darker Muted Blue */
     --muted-foreground: 210 30% 70%; /* Lighter Muted Gray */
@@ -65,8 +66,8 @@
     --sidebar-ring: var(--ring);
 
     /* Glassmorphism colors for Dashboards (Dark theme default) */
-    --glass: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - White with 15% opacity */
-    --glass-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) - White with 20% opacity */
+    --glass: 0 0% 100% / 0.10; /* Reduced opacity for more subtlety on the global dark bg */
+    --glass-border: 0 0% 100% / 0.15; /* Reduced opacity */
     
     /* Specific Mentor Dashboard Idea Card Background (darker, more opaque) */
     --mentor-idea-card-bg: 222 25% 9%; /* Very dark blue-gray, less translucent */
@@ -87,13 +88,12 @@
     /* Shared colors for general status purposes, can be used by ShadCN Badge variants */
     --success: 145 58% 41%;    /* Green for Approved/Reviewed, similar to #10B981 */
     --warning: 36 90% 51%;    /* Orange/Yellow for Pending, similar to #F59E0B */
-    /* --status-review-fg: hsl(var(--accent)); /* Already defined as accent for "Under Review" */
 
 
-    /* Profile page specific background colors (light theme) */
+    /* Profile page specific background colors (light theme) - Now overridden by global dark */
     --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 */
     --profile-page-bg-end: 220 25% 91%; /* #e2e8f0 */
-    --profile-page-text: 222 39% 23%; /* var(--dark) #0f172a for profile page text */
+    /* --profile-page-text: 222 39% 23%; -- This was dark text, now overridden by body.profile-page */
   }
 }
 
@@ -234,7 +234,7 @@
   .nav-link-profile.active-profile { @apply bg-white/10 text-white; }
   .nav-link-profile svg { @apply mr-3 w-5 h-5; }
 
-  .main-content-profile { @apply p-8 relative; }
+  .main-content-profile { @apply p-8 relative; } /* Added relative for particles to be contained if desired */
   .header-profile { @apply flex justify-between items-center mb-8; }
   .page-title-profile { @apply text-3xl font-bold bg-gradient-to-r from-slate-800 to-primary bg-clip-text text-transparent; }
   .user-actions-profile { @apply flex gap-4; }

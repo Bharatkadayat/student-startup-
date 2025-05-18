@@ -20,25 +20,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 
-const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
+// Particle component is now globally available via AnimatedBackground in RootLayout
 
-// Particle component for background effect
-const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
-  <div
-    className={cn(
-      "absolute rounded-full animate-float-particles opacity-30",
-      colorClass
-    )}
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      top,
-      left,
-      animationDelay: `${delay}s`,
-      animationDuration: `${duration}s`,
-    }}
-  />
-);
+const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
 const StatusBadge = ({ status }: { status: Idea['status'] }) => {
   let icon;
@@ -86,29 +70,18 @@ const MentorDashboardPage = () => {
   const [filteredIdeas, setFilteredIdeas] = useState<Idea[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
-  const [particlesData, setParticlesData] = useState<Array<{id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string}>>([]);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
-    const data = Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10,
-      size: Math.random() * 80 + 40,
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
-    }));
-    setParticlesData(data);
-  }, []);
-
-  useEffect(() => {
     setIsLoading(true);
-    const relevantIdeas = mockIdeas.sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
-    setIdeas(relevantIdeas);
-    setFilteredIdeas(relevantIdeas);
-    setIsLoading(false);
+    // Simulate API call delay
+    setTimeout(() => {
+      const relevantIdeas = mockIdeas.sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
+      setIdeas(relevantIdeas);
+      setFilteredIdeas(relevantIdeas);
+      setIsLoading(false);
+    }, 500);
   }, []);
 
   const stats = useMemo(() => ({
@@ -131,7 +104,7 @@ const MentorDashboardPage = () => {
 
   if (!currentUser && !isLoading && !hasMounted) {
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+        <div className="flex flex-col items-center justify-center min-h-screen">
             <p className="text-xl text-white">Please log in to view your dashboard.</p>
             <Button onClick={() => router.push('/login')} className="mt-4 bg-primary hover:bg-primary/90">Login</Button>
         </div>
@@ -139,12 +112,10 @@ const MentorDashboardPage = () => {
   }
 
   return (
+    // Outermost div is transparent, relying on global AnimatedBackground from RootLayout
+    // flex-1 and flex flex-col ensure it can fill height if content is short, but background is global
     <div className="relative flex-1 flex flex-col text-white overflow-hidden">
-      <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        {hasMounted && particlesData.map(p => <Particle key={p.id} {...p} />)}
-      </div>
-
+      {/* Main content container - this will have padding and max-width */}
       <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-[1400px] mx-auto w-full">
         <header className="glass-panel-mentor mb-6 flex justify-between items-center">
           <div className="logo flex items-center gap-3">
@@ -240,7 +211,7 @@ const MentorDashboardPage = () => {
                   <Link key={idea.id} href={`/mentor/review/${idea.id}`} legacyBehavior>
                     <a
                        className={cn(
-                        "glass-panel-mentor student-card", 
+                        "idea-card-mentor-dashboard student-card", // Using the more opaque card style
                         isNew && "student-card-new-badge"
                        )}
                        style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}}
@@ -250,39 +221,50 @@ const MentorDashboardPage = () => {
                           <AlertCircle className="h-3 w-3 mr-1" /> {mockIdeas.filter(i => i.studentId === idea.studentId).length} Issues
                         </div>
                       )}
-                      <div className="flex items-center">
+                      <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center">
+                             <IdeaIcon title={idea.title} />
+                             <h3 className="text-lg font-semibold text-slate-100 group-hover:text-primary transition-colors duration-300">
+                                {idea.title}
+                             </h3>
+                          </div>
+                           {isNew && <div className="text-xs text-accent-pink font-semibold">NEW</div>}
+                      </div>
+                      <div className="flex items-center mb-3">
                          <div className={cn(
-                          "w-14 h-14 rounded-full flex items-center justify-center text-lg font-semibold mr-4 shrink-0",
+                          "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold mr-3 shrink-0",
                           "bg-gradient-to-br from-primary to-accent text-white shadow-md"
                         )}>
                           {getInitials(idea.studentName)}
                         </div>
                         <div>
-                          <div className="student-name text-base font-semibold text-slate-100 mb-1">
-                              <span className="typing-text-effect">{idea.studentName || 'Unknown Student'}</span>
+                          <div className="text-sm font-semibold text-slate-100 mb-0.5">
+                              {idea.studentName || 'Unknown Student'}
                           </div>
-                           <div className={cn(
-                              "text-xs",
-                              (idea.status === 'Pending Review' || idea.status === 'Under Review') ? "status-mentor-text-pending" : "status-mentor-text-reviewed"
-                            )}>
-                              {idea.status}
+                           <div className="text-xs text-slate-400">
+                              Submitted: {format(parseISO(idea.submissionDate), "MMM dd, yyyy")}
                             </div>
                         </div>
                       </div>
-                      <div className="mt-4">
-                        <div className={cn(
-                          "message-bubble-mentor",
-                          (idea.status === 'Pending Review' || idea.status === 'Under Review') && "unread"
-                        )}>
-                           {idea.description}
-                        </div>
-                      </div>
-                       {totalMilestones > 0 && (
-                          <div className="text-xs text-slate-300 mt-3 pt-3 border-t border-glass-border/30 flex items-center">
+                      <p className="text-sm text-slate-300 line-clamp-3 mb-4 leading-relaxed h-[60px]">
+                        {idea.description}
+                      </p>
+                      <div className="mt-auto space-y-3">
+                        <StatusBadge status={idea.status} />
+
+                        {totalMilestones > 0 && (
+                          <div className="text-xs text-slate-400 mt-2 pt-2 border-t border-slate-700 flex items-center">
                             <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" />
                             Milestones: {completedMilestones}/{totalMilestones} completed
                           </div>
                         )}
+                        <div className="mt-3 pt-3 border-t border-slate-700 flex justify-end items-center">
+                           <span className="text-primary hover:text-accent-pink font-medium group-hover:text-accent-pink transition-colors duration-300 flex items-center text-sm">
+                              View Details
+                              <Eye className="ml-1.5 h-4 w-4" />
+                            </span>
+                        </div>
+                      </div>
                     </a>
                   </Link>
                 );
@@ -296,4 +278,3 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
-

@@ -21,23 +21,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from 'next/navigation';
 
-// Particle component for background effect
-const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
-  <div
-    className={cn(
-      "absolute rounded-full animate-float-particles opacity-30",
-      colorClass
-    )}
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      top,
-      left,
-      animationDelay: `${delay}s`,
-      animationDuration: `${duration}s`,
-    }}
-  />
-);
+// Particle component is now globally available via AnimatedBackground in RootLayout
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
@@ -72,27 +56,13 @@ const StudentDashboardPage = () => {
   const router = useRouter();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [particlesData, setParticlesData] = useState<Array<{id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string}>>([]);
-  const [hasMounted, setHasMounted] = useState(false);
+  const [hasMounted, setHasMounted] = useState(false); // For client-side only rendering of date-dependent UI
 
   useEffect(() => {
-    setHasMounted(true);
-    const data = Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10,
-      size: Math.random() * 80 + 40,
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
-    }));
-    setParticlesData(data);
-  }, []);
-
-  useEffect(() => {
+    setHasMounted(true); // Indicate client has mounted
     if (currentUser) {
       setIsLoading(true);
-      setTimeout(() => {
+      setTimeout(() => { // Simulate API call
         const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id)
           .sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
         setIdeas(studentIdeas);
@@ -102,8 +72,9 @@ const StudentDashboardPage = () => {
   }, [currentUser]);
 
   if (!currentUser && !hasMounted && !isLoading) {
+    // This state is tricky with SSR, ideally AuthGuard in layout handles redirect sooner
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+        <div className="flex flex-col items-center justify-center min-h-screen">
             <p className="text-xl text-white">Please log in to view your dashboard.</p>
             <Button onClick={() => router.push('/login')} className="mt-4 bg-primary hover:bg-primary/90">Login</Button>
         </div>
@@ -111,15 +82,11 @@ const StudentDashboardPage = () => {
   }
 
   return (
-    <div className="relative flex-1 flex flex-col text-white overflow-hidden"> {/* Ensured flex-1 and flex-col */}
-      {/* Background and Particles */}
-      <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        {hasMounted && particlesData.map(p => <Particle key={p.id} {...p} />)}
-      </div>
-
-      {/* Main content container */}
-      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full flex flex-col flex-1"> {/* Added flex flex-col flex-1 */}
+    // Outermost div is transparent, relying on global AnimatedBackground from RootLayout
+    // flex-1 and flex flex-col ensure it can fill height if content is short, but background is global
+    <div className="relative text-white flex-1 flex flex-col">
+      {/* Main content container - this will have padding and max-width */}
+      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full flex flex-col flex-1"> 
         
         <header className="glass-panel-mentor mb-8 flex flex-col sm:flex-row justify-between items-center p-6">
           <div className="flex items-center gap-3 mb-4 sm:mb-0">
@@ -136,53 +103,22 @@ const StudentDashboardPage = () => {
                     <Plus className="mr-2 h-5 w-5 group-hover:rotate-90 transition-transform duration-300" /> Create New Idea
                 </Link>
             </Button>
-             {currentUser && (
-               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-12 w-12 rounded-full p-0">
-                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-xl font-semibold shadow-md cursor-pointer">
-                      {getInitials(currentUser.name)}
-                    </div>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56 bg-slate-800/90 text-white border-slate-700 backdrop-blur-md" align="end">
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">{currentUser.name}</p>
-                      <p className="text-xs leading-none text-slate-300">{currentUser.email}</p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-slate-700" />
-                   <DropdownMenuItem onClick={() => router.push('/student/dashboard')} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
-                    <LayoutDashboard className="mr-2 h-4 w-4" />
-                    <span>Dashboard</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push('/profile')} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
-                    <UserCircle2 className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={logout} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+             {/* User avatar dropdown is now in AppHeader globally */}
           </div>
         </header>
 
-        <div className="glass-panel-mentor p-6 rounded-2xl flex-1 flex flex-col"> {/* Added flex-1 flex flex-col */}
+        <div className="glass-panel-mentor p-6 rounded-2xl flex-1 flex flex-col">
           <h2 className="text-xl md:text-2xl font-semibold mb-6 flex items-center text-slate-100">
              Your Submissions
           </h2>
 
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center h-64 text-slate-300 flex-1"> {/* Added flex-1 */}
+            <div className="flex flex-col items-center justify-center h-64 text-slate-300 flex-1">
               <Loader2 className="h-16 w-16 animate-spin text-accent mb-4" />
               <p className="text-xl">Loading your visionary ideas...</p>
             </div>
           ) : ideas.length === 0 ? (
-            <div className="text-center py-12 glass-panel-mentor rounded-xl p-6 flex-1 flex flex-col justify-center items-center"> {/* Added flex-1 etc. */}
+            <div className="text-center py-12 glass-panel-mentor rounded-xl p-6 flex-1 flex flex-col justify-center items-center">
               <Lightbulb className="mx-auto h-20 w-20 text-primary/70 mb-6 animate-pulse-subtle" />
               <h3 className="text-xl font-semibold mb-2 text-slate-100">No Ideas Yet? Let's Change That!</h3>
               <p className="text-sm text-slate-300 max-w-md mx-auto mb-6">
@@ -240,7 +176,7 @@ const StudentDashboardPage = () => {
 
                         {totalMilestones > 0 && (
                           <div className="text-xs text-slate-300 mt-3 pt-3 border-t border-slate-600/30 flex items-center">
-                            <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" /> {/* Adjusted icon color */}
+                            <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" />
                             Milestones: {completedMilestones}/{totalMilestones} completed
                           </div>
                         )}
