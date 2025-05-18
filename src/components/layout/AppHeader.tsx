@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
-import { LogOut, UserCircle2, Settings, LayoutDashboard, Menu } from 'lucide-react'; // Added UserCircle2
+import { LogOut, UserCircle2, Settings, LayoutDashboard, Menu } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,8 +100,8 @@ const AppHeader = () => {
   }
 
   // Client-side rendering after mount
-  if (pathname === '/' || pathname === '/login') {
-    return null; // Hide header on landing and login pages
+  if (pathname === '/' || pathname === '/login' || pathname === '/profile') {
+    return null; // Hide header on landing, login, and profile pages
   }
 
   let headerClassName = defaultHeaderClassName;
@@ -111,7 +111,7 @@ const AppHeader = () => {
 
 
   const isDashboardPageClient = pathname.startsWith('/student') || pathname.startsWith('/mentor') || pathname.startsWith('/admin');
-  const effectiveIsMobile = sidebarHook?.isMobile ?? false; // Default to false if context not fully ready
+  const effectiveIsMobile = sidebarHook?.isMobile ?? false;
 
   if (isDashboardPageClient) {
     headerClassName = "bg-transparent py-4";
@@ -125,10 +125,10 @@ const AppHeader = () => {
         </Button>
       );
     } else {
-      currentLeftHeaderContent = <div />; // Empty div for desktop dashboard to align content right
+      currentLeftHeaderContent = <div />; 
     }
   }
-  // For non-dashboard pages (that are not landing/login), the default styles for headerClassName, innerDivClassName, and currentLeftHeaderContent are used.
+
 
   if (loading) {
     navRightContent = <div className="h-10 w-10 rounded-full bg-muted animate-pulse"></div>;
@@ -176,8 +176,7 @@ const AppHeader = () => {
       </DropdownMenu>
     );
   }
-  // No explicit else for !currentUser, as navRightContent defaults to Login button if not loading and no user,
-  // and AppHeader itself returns null for landing/login pages anyway.
+
 
   return (
     <header className={cn("sticky top-0 z-40", headerClassName)}>
