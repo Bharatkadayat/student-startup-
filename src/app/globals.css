@@ -16,44 +16,42 @@
     @apply flex flex-col min-h-screen;
   }
 
-  body.profile-page {
-    /* Uses bg-profile-page utility from tailwind.config.ts for gradient */
-    @apply bg-profile-page;
+  body.profile-page { /* Specific to profile page */
+    background: linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%);
+    color: hsl(var(--dark)); /* Dark text for light profile page bg */
   }
 }
 
 @layer base {
   :root {
-    /* Updated color palette based on new design */
-    --background: 222 47% 11%; /* Default ShadCN background, might not be used much if --darker is body bg */
+    /* Updated color palette for "Nexus Launchpad" landing page design */
+    --background: 222 47% 11%; /* Default ShadCN background, but body uses --darker */
     --foreground: 210 40% 98%; /* Default ShadCN foreground */
 
-    --primary: 239 82% 67%; /* #6366f1 */
+    --primary: 239 82% 67%; /* #6366F1 */
     --primary-light: 238 89% 76%; /* #818cf8 */
     --primary-dark: 242 78% 61%; /* #4f46e5 */
-    --primary-foreground: 210 40% 98%; /* White for primary buttons */
+    --primary-foreground: 210 40% 98%;
 
-    --accent: 336 95% 63%; /* Pinkish accent: #ec4899 */
-    --accent-light: 337 87% 64%; /* #f472b6 */
-    --accent-foreground: 210 40% 98%; /* White for pink accent buttons */
+    --accent: 336 95% 63%; /* Pinkish accent: #ec4899 (from new landing design) */
+    --accent-light: 337 87% 64%; /* #f472b6 (from new landing design) */
+    --accent-foreground: 210 40% 98%;
 
-    --accent-teal: 187 100% 50%; /* Previous teal #00f2ff, kept for compatibility if needed */
-    --accent-pink: 336 100% 50%; /* #ff00aa - Previous accent pink, kept for compatibility */
+    --accent-teal: 187 100% 50%; /* Previous teal #00f2ff, still used in mentor dashboard status */
+    --accent-pink: 336 100% 50%; /* Previous accent pink #ff00aa, still used in mentor dashboard */
 
-    --dark: 222 39% 11%;   /* #0f172a */
-    --darker: 226 90% 5%;  /* #020617 - New body background */
-    --light: 210 40% 98%;  /* #f8fafc - Default light text */
-    --gray: 215 28% 66%;   /* #94a3b8 - For subtitles, muted text */
+    --dark: 222 39% 11%;   /* #0f172a (from new landing design) */
+    --darker: 226 90% 5%;  /* #020617 - New body background (from new landing design) */
+    --light: 210 40% 98%;  /* #f8fafc (from new landing design) */
+    --gray: 215 28% 66%;   /* #94a3b8 (from new landing design) */
 
-    --glass: 0 0% 100% / 0.15; /* white base, 15% opacity for general glass panels */
-    --glass-border: 0 0% 100% / 0.2; /* white base, 20% opacity for general glass panel border */
+    /* Glass effect for new landing page cards */
+    --glass: 0 0% 100% / 0.1; /* white base, 10% opacity */
+    --glass-border: 0 0% 100% / 0.2; /* white base, 20% opacity */
 
-    --mentor-idea-card-bg: 0 0% 100% / 0.15; /* white base, 15% opacity, same as general glass for mentor cards */
-    --mentor-idea-card-border: 0 0% 100% / 0.2; /* white base, 20% opacity */
-
-
-    --glass-panel-bg: 0 0% 100% / 0.15; /* For dashboard glass panels, slightly more opaque */
-    --glass-panel-border: 0 0% 100% / 0.2;
+    /* Glass effect for dashboard panels (darker, more blue-ish tint) */
+    --glass-panel-bg: 220 30% 15% / 0.15; /* Dark blue base, 15% opacity */
+    --glass-panel-border: 220 25% 25% / 0.2; /* Dark blue base, 20% opacity for border */
 
     --muted: 220 14% 20%;
     --muted-foreground: 210 30% 70%;
@@ -61,24 +59,23 @@
     --popover: 222 40% 9%;
     --popover-foreground: 210 40% 96%;
 
-    --card: 222 35% 15%; /* Default ShadCN card, may be overridden */
+    --card: 222 35% 15%; 
     --card-foreground: 210 40% 96%;
 
     --border: 220 15% 25%;
     --input: 220 15% 25%;
 
-    --secondary: 158 70% 50%; /* ShadCN secondary - Greenish */
+    --secondary: 158 70% 50%; 
     --secondary-foreground: 210 40% 98%;
 
-    --destructive: 0 84% 60%; /* #EF4444 (danger) */
+    --destructive: 0 84% 60%; 
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 244 80% 68%; /* Focus ring, maps to primary-light */
+    --ring: 244 80% 68%; 
 
-    --radius: 0.75rem; /* Base radius for components like Card */
-    --radius-glass-card: 24px; /* Specific for new landing page glass cards */
+    --radius: 0.75rem; 
+    --radius-glass-card: 24px; /* For new landing page glass cards */
 
-    /* Sidebar specific colors (dark theme) */
     --sidebar-background: 222 38% 13%;
     --sidebar-foreground: 220 20% 90%;
     --sidebar-primary: hsl(var(--primary));
@@ -88,25 +85,21 @@
     --sidebar-border: 225 20% 25%;
     --sidebar-ring: hsl(var(--ring));
 
-    /* Status colors for Mentor Dashboard Idea Cards (pill badges) */
-    --status-mentor-card-pending-bg: 39 100% 50%; /* Orange-ish base for background */
-    --status-mentor-card-pending-fg: 39 100% 50%; /* Orange-ish text */
-    --status-mentor-card-under-review-bg: 187 100% 50%; /* Teal-ish base for background */
-    --status-mentor-card-under-review-fg: 187 100% 50%; /* Teal-ish text */
-    --status-mentor-card-feedback-bg: 145 63% 49%; /* Greenish base for background */
-    --status-mentor-card-feedback-fg: 145 55% 55%; /* Greenish text */
+    --status-mentor-card-pending-bg: 39 100% 50%; 
+    --status-mentor-card-pending-fg: 39 100% 50%; 
+    --status-mentor-card-under-review-bg: 187 100% 50%;
+    --status-mentor-card-under-review-fg: 187 100% 50%;
+    --status-mentor-card-feedback-bg: 145 63% 49%; 
+    --status-mentor-card-feedback-fg: 145 55% 55%;
 
-    /* Admin dashboard role badge colors */
     --danger-admin: hsl(var(--destructive));
 
-    /* Shared colors for general status purposes */
-    --success: 145 58% 41%;    /* Green for Approved/Reviewed, similar to #10B981 */
-    --warning: 36 90% 51%;    /* Orange/Yellow for Pending, similar to #F59E0B */
+    --success: 145 58% 41%;
+    --warning: 36 90% 51%;
 
     /* Profile page specific background colors (light theme) */
     --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 */
     --profile-page-bg-end: 220 25% 91%; /* #e2e8f0 */
-    --profile-page-text: 210 40% 98%; /* Default light text for dark bg, was dark for light profile page */
   }
 }
 
@@ -124,51 +117,107 @@
 }
 
 @layer components {
-  /* Glass Panel for Dashboards */
+  /* Glass Panel for Dashboards (darker, blue-tinted) */
   .glass-panel-mentor {
-    background-color: hsla(var(--glass)); /* Updated to use new lighter glass */
-    border: 1px solid hsla(var(--glass-border)); /* Updated to use new lighter glass border */
+    background-color: hsla(var(--glass-panel-bg));
+    border: 1px solid hsla(var(--glass-panel-border));
     @apply rounded-3xl p-6 shadow-2xl transition-all duration-300 ease-out backdrop-blur-md;
   }
   .glass-panel-mentor:hover {
     @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.4)];
   }
 
+  /* Landing Page Glass Card (lighter, white-based) */
+  .glass-card-landing {
+    background: hsla(var(--glass)); /* Uses --glass from new landing page design */
+    border: 1px solid hsla(var(--glass-border)); /* Uses --glass-border from new landing page design */
+    @apply rounded-[var(--radius-glass-card)] p-10 shadow-lg transition-all duration-300 ease-out backdrop-blur-lg; /* Increased blur */
+  }
+  .glass-card-landing:hover {
+    @apply transform -translate-y-2 shadow-2xl border-[hsla(0,0%,100%,0.3)]; /* Slightly more prominent border on hover */
+  }
+  
+  .text-gradient-landing {
+    background: linear-gradient(90deg, hsl(var(--primary-light)), hsl(var(--accent-light)), hsl(var(--light)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    background-size: 300% 300%;
+    @apply animate-gradient-text-landing;
+  }
+
+  .typing-text-landing-nexus {
+    border-right-color: hsl(var(--primary));
+    @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing-landing-nexus;
+  }
+
+  /* Landing Page Header */
+  .header-landing {
+    @apply fixed top-0 left-0 w-full py-8 z-[1000] transition-all;
+    transition-duration: 400ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .header-landing.scrolled {
+    background: hsla(var(--darker) / 0.8); /* Use HSL variable */
+    @apply py-4 shadow-2xl backdrop-blur-md;
+  }
+  .nav-links-landing .nav-link-landing {
+    @apply text-gray relative font-medium transition-all duration-300 ease-in-out;
+  }
+  .nav-links-landing .nav-link-landing:hover {
+    @apply text-light;
+  }
+  .nav-links-landing .nav-link-landing::after {
+    content: '';
+    @apply absolute -bottom-1.5 left-0 w-0 h-0.5 bg-primary-accent-gradient-landing transition-all duration-300 ease-in-out;
+  }
+  .nav-links-landing .nav-link-landing:hover::after {
+    @apply w-full;
+  }
+  .btn-secondary-landing {
+    @apply bg-white/10 text-white backdrop-blur-md border border-white/20 hover:bg-white/20 hover:-translate-y-0.5;
+  }
+
+  /* Landing Page Feature Card Icon */
+  .feature-icon-landing {
+    @apply w-[70px] h-[70px] rounded-2xl flex items-center justify-center mb-6 bg-white/10 text-primary text-3xl transition-all ease-in-out;
+    transition-duration: 400ms; /* Explicitly set for clarity, Tailwind's default is 150ms */
+  }
+  .glass-card-landing:hover .feature-icon-landing {
+    background-image: theme('backgroundImage.primary-accent-gradient-landing');
+    @apply text-white rotate-[10deg] scale-110;
+  }
+
   /* MENTOR DASHBOARD - Specific Idea Card style */
   .idea-card-mentor-dashboard {
-    background-color: hsla(var(--mentor-idea-card-bg)); /* Uses specific var, defaults to general glass */
-    border: 1px solid hsla(var(--mentor-idea-card-border)); /* Uses specific var, defaults to general glass */
+    background-color: hsla(var(--glass-panel-bg)); /* Uses dashboard panel glass */
+    border: 1px solid hsla(var(--glass-panel-border)); 
     @apply rounded-2xl p-5 shadow-lg transition-all duration-300 ease-out relative overflow-hidden;
   }
   .idea-card-mentor-dashboard:hover {
     @apply transform -translate-y-1.5 shadow-2xl;
   }
-  .student-card { /* For general student card hover effect on Mentor Dashboard */
+  .student-card { 
       transition-property: all;
       transition-duration: 400ms;
       transition-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
   }
-  .student-card:hover {
-      @apply transform -translate-y-1.5 shadow-2xl rotate-[-1deg];
+  .student-card:hover { /* General hover effect for idea cards on Mentor Dashboard (3D tilt) */
+      @apply transform -translate-y-2 shadow-2xl rotate-[-1deg];
   }
 
-
-  /* "NEW" Badge for Mentor idea cards (and potentially student cards) */
-  .student-card-new-badge::before {
+  .student-card-new-badge::before { /* "NEW" Badge for Mentor & Student idea cards */
     content: 'NEW';
-    background-color: hsl(var(--accent-pink)); /* Using new pinkish accent */
+    background-color: hsl(var(--accent-pink)); 
     @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge z-10;
   }
 
-  /* Issues badge for mentor cards */
-   .issues-badge-mentor-card {
+  .issues-badge-mentor-card { /* Issues badge for mentor cards */
     @apply absolute top-3 left-3 inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-destructive/80 text-destructive-foreground z-10;
   }
 
   /* Status badges for Mentor Idea Cards (pill shaped, icon + text) */
-  .status-badge-mentor-card {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
-  }
+  .status-badge-mentor-card { @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium; }
   .status-badge-mentor-card-pending {
     @apply status-badge-mentor-card;
     background-color: hsla(var(--status-mentor-card-pending-bg) / 0.2);
@@ -187,36 +236,19 @@
 
   /* Status text for Mentor Dashboard idea message-like cards */
   .status-mentor-text { @apply text-xs font-semibold; }
-  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse-subtle; }
-  .status-mentor-text-reviewed { color: limegreen; @apply status-mentor-text; }
-
-
-  /* Admin Dashboard Stat Card Value Animation */
-  .stat-value {
-    @apply text-[2.5rem] font-bold my-2 relative;
-    background: linear-gradient(to bottom, white, hsl(var(--accent-teal)));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .stat-value.metric-value-animated::after {
-    content: attr(data-value);
-    @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
+  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse-subtle; } /* Or hsl(var(--warning)) */
+  .status-mentor-text-reviewed { color: limegreen; @apply status-mentor-text; } /* Or hsl(var(--success)) */
+  .typing-text-effect { /* For student names on mentor cards */
+    border-right-color: hsl(var(--accent)); 
+    @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing; /* Use general typing animation */
   }
 
-  /* Landing Page Typing Text & General Typing Text */
-  .typing-text-effect {
-    border-right-color: hsl(var(--primary)); /* Caret color from new primary */
-    @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing-landing group-hover:animate-blink-caret-landing;
-  }
-
-  /* Mentor Dashboard Message Bubble (Used for idea descriptions on Mentor cards) */
   .message-bubble-mentor {
     background: rgba(255, 255, 255, 0.1);
     @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[90%] animate-slideInRight text-sm text-slate-200;
   }
   .message-bubble-mentor.unread {
-    border-left-color: hsl(var(--accent)); /* Using new pinkish accent */
+    border-left-color: hsl(var(--accent)); 
     @apply border-l-4 animate-wobble;
   }
 
@@ -237,7 +269,6 @@
   .admin-data-table tr { @apply border-b-0; }
   .admin-data-table thead tr { @apply border-b-0; }
 
-
   /* Admin Action Buttons */
   .action-btn-admin { @apply py-2 px-4 rounded-lg text-sm font-medium cursor-pointer transition-all duration-300 border-none mr-2; }
   .action-btn-admin-primary { @apply action-btn-admin bg-primary text-white; }
@@ -246,7 +277,7 @@
   .action-btn-admin-danger:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
 
   /* Profile page specific styles */
-  .main-content-profile { @apply p-8 relative; }
+  .main-content-profile { @apply p-8 relative; } /* Ensure relative for potential absolute elements if any */
   .header-profile { @apply flex justify-between items-center mb-8; }
   .page-title-profile { @apply text-3xl font-bold bg-gradient-to-r from-slate-800 to-primary bg-clip-text text-transparent; }
   .user-actions-profile { @apply flex gap-4; }
@@ -292,9 +323,9 @@
   .stat-value-profile { @apply text-3xl font-bold mb-1 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent; }
   .stat-label-profile { @apply text-sm text-slate-500; }
 
-  /* Student Dashboard Specific Idea Card Border Pulse Animations & Statuses */
+  /* Student Dashboard Idea Card Border Pulse Animations & Statuses */
   .student-dashboard-idea-card-pending { @apply border-l-4 border-yellow-500 animate-border-pulse-yellow; }
-  .student-dashboard-idea-card-under-review { @apply border-l-4 border-sky-500 animate-border-pulse-blue; }
+  .student-dashboard-idea-card-under-review { @apply border-l-4 border-accent animate-border-pulse-blue; } /* Changed to use accent color */
   .student-dashboard-idea-card-feedback-provided { @apply border-l-4 border-primary; }
   .student-dashboard-idea-card-approved { @apply border-l-4 border-green-500; }
   .student-dashboard-idea-card-rejected { @apply border-l-4 border-red-500; }
@@ -310,12 +341,12 @@
   }
   .status-badge-student-page-under-review {
     @apply status-badge-student-page;
-    background-color: hsla(var(--accent) / 0.2); /* Using accent (pinkish) for student page under review */
+    background-color: hsla(var(--accent) / 0.2); 
     color: hsl(var(--accent));
   }
   .status-badge-student-page-feedback {
     @apply status-badge-student-page;
-    background-color: hsla(var(--primary) / 0.2); /* Using primary (blue) for feedback */
+    background-color: hsla(var(--primary) / 0.2); 
     color: hsl(var(--primary));
   }
   .status-badge-student-page-approved {
@@ -328,4 +359,42 @@
     background-color: hsla(var(--destructive) / 0.2);
     color: hsl(var(--destructive));
   }
+}
+
+/* General keyframes for animations (some may be duplicated in tailwind.config.ts but kept here for reference/direct CSS usage) */
+@keyframes gradientFlow {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(-25%, -25%); }
+    100% { transform: translate(-50%, -50%); }
+}
+
+@keyframes float-shapes {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(5vw, 10vh) rotate(10deg); }
+    50% { transform: translate(10vw, 5vh) rotate(0deg); }
+    75% { transform: translate(5vw, -5vh) rotate(-10deg); }
+}
+
+@keyframes gradientText {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes typing {
+    from { width: 0 }
+    to { width: 100% }
+}
+
+@keyframes blink-caret {
+    from, to { border-color: transparent }
+    50% { border-color: hsl(var(--primary)) }
+}
+
+@keyframes fadeInScroll {
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }

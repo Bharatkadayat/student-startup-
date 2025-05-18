@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import AnimatedBackground from '@/components/layout/AnimatedBackground';
+// AppHeader and AppFooter are intentionally removed as per user request for a cleaner global layout
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Nexus Incubate',
+  title: 'Nexus Launchpad | Student Startup Incubator', // Updated title
   description: 'A student startup incubation system by Firebase Studio',
 };
 
@@ -30,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Updated viewport meta tag as per new landing page HTML */}
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
       </head>
       <body
@@ -38,10 +40,11 @@ export default function RootLayout({
         <AnimatedBackground /> {/* Global animated background */}
         <AuthProvider>
           <SidebarProvider>
-            {/* AppHeader and AppFooter are removed globally as per user request */}
-            <main className="flex-grow z-10"> {/* Add z-10 to ensure main content is above background */}
+            {/* AppHeader is intentionally removed from RootLayout */}
+            <main className="flex-grow z-10"> {/* Ensure main content is above background */}
               {children}
             </main>
+            {/* AppFooter is intentionally removed from RootLayout */}
             <Toaster />
           </SidebarProvider>
         </AuthProvider>

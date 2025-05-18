@@ -1,21 +1,319 @@
 
 "use client";
 
-import React, { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image'; // Import next/image
+import { Button } from '@/components/ui/button';
+import { Rocket, Play, Users, Brain, Network, DollarSign, Laptop, LineChart, CheckCircle2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-export default function HomePage() {
-  const router = useRouter();
+// Lucide icon for the logo, replacing FontAwesome
+const LogoIcon = () => <Rocket className="w-6 h-6" />; 
+
+const LandingPage = () => {
+  const [headerScrolled, setHeaderScrolled] = useState(false);
+  const featuresRef = useRef<HTMLDivElement>(null);
+  const [animatedStats, setAnimatedStats] = useState({
+    founders: 0,
+    mentors: 0,
+    raised: 0,
+    successRate: 0,
+  });
+  const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    router.replace('/login');
-  }, [router]);
+    setHasMounted(true); // Indicate client has mounted
+
+    const handleScroll = () => {
+      setHeaderScrolled(window.scrollY > 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!hasMounted) return;
+
+    const featureCards = document.querySelectorAll('.feature-card-landing-item');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry, index) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate-fadeInScroll');
+            entry.target.setAttribute('style', `animation-delay: ${index * 0.1}s`);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    featureCards.forEach((card) => observer.observe(card));
+
+    // Animate stats (simple version)
+    const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
+    Object.keys(finalStats).forEach(key => {
+      let current = 0;
+      const target = finalStats[key as keyof typeof finalStats];
+      const increment = target / 50; // Animate over ~50 steps
+      const interval = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(interval);
+        }
+        setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(current.toFixed(key === 'raised' ? 1 : 0)) }));
+      }, 30); // Adjust speed here
+    });
+
+    // Finalize typing animation
+    const typingElement = document.querySelector('.typing-text-landing-nexus');
+    if (typingElement) {
+      setTimeout(() => {
+        typingElement.classList.add('typing-done'); // Can be used to hide caret
+      }, 3500); // Match animation duration
+    }
+
+    return () => {
+      featureCards.forEach((card) => observer.unobserve(card));
+    };
+  }, [hasMounted]);
+
+
+  const features = [
+    { icon: Users, title: "Expert Mentorship", description: "Get 1:1 guidance from successful founders and industry experts who help you navigate challenges and make key decisions." },
+    { icon: GraduationCap, title: "Workshops & Resources", description: "Access our library of workshops, templates, and tools to build your entrepreneurial skills and knowledge." },
+    { icon: Network, title: "Powerful Network", description: "Connect with investors, potential co-founders, and alumni who can help accelerate your startup's growth." },
+    { icon: DollarSign, title: "Funding Opportunities", description: "Get access to grants, pitch competitions, and investor networks to fund your venture." },
+    { icon: Laptop, title: "Product Development", description: "Access technical resources and development support to build your MVP and scale your product." },
+    { icon: LineChart, title: "Growth Support", description: "Get help with marketing, sales, and scaling strategies to grow your customer base and revenue." },
+  ];
+
+  const programs = [
+    { duration: "8 WEEKS", title: "Idea Validation", description: "For students with early-stage ideas who want to validate market potential.", features: ["Market research training", "Customer discovery workshops", "Prototyping guidance"] },
+    { duration: "12 WEEKS", title: "MVP Accelerator", description: "For teams ready to build and launch their minimum viable product.", features: ["Technical mentorship", "Product development resources", "UX/UI design support"] },
+    { duration: "16 WEEKS", title: "Growth Track", description: "For startups with traction looking to scale their operations.", features: ["Investor pitch training", "Growth hacking strategies", "Fundraising support"] },
+  ];
+
+
+  if (!hasMounted) { // Prevent rendering potentially mismatched HTML on first client pass
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen text-light">
+        <Rocket className="h-12 w-12 animate-ping text-primary mb-4" />
+        <p>Loading Nexus Launchpad...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-light">
-      <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-      <p>Redirecting to login...</p>
-    </div>
+    <>
+      {/* Header */}
+      <header id="header-landing" className={cn("header-landing", headerScrolled && "scrolled")}>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 header-container flex justify-between items-center">
+          <Link href="/" className="logo flex items-center gap-3 text-decoration-none">
+            <div className="logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl transition-transform duration-400 ease-in-out-cubic hover:rotate-[15deg] hover:scale-110">
+              <Rocket className="w-6 h-6" /> {/* Using Rocket as per your final HTML */}
+            </div>
+            <span className="logo-text text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus Launchpad</span>
+          </Link>
+          <nav>
+            <ul className="nav-links-landing flex gap-8 list-none">
+              <li><a href="#features" className="nav-link-landing">Features</a></li>
+              <li><a href="#programs" className="nav-link-landing">Programs</a></li>
+              <li><a href="#testimonials" className="nav-link-landing">Success Stories</a></li>
+              <li><a href="#contact" className="nav-link-landing">Contact</a></li>
+              <li>
+                <Button asChild className="btn-secondary-landing rounded-full px-6 py-2.5 text-sm font-semibold">
+                  <Link href="/login">Apply Now</Link>
+                </Button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="hero min-h-screen flex items-center pt-24 relative">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="hero-content max-w-2xl relative z-10">
+            <h1 className="hero-title text-5xl md:text-6xl font-black leading-tight mb-6">
+              <span className="text-gradient-landing">Launch</span> Your Startup Journey
+            </h1>
+            <p className="hero-subtitle text-xl md:text-2xl text-gray mb-10 leading-relaxed">
+              <span className="typing-text-landing-nexus">Nexus Launchpad provides student entrepreneurs with mentorship, funding, and resources to transform ideas into successful ventures.</span>
+            </p>
+            <div className="hero-buttons flex flex-col sm:flex-row gap-6">
+              <Button asChild size="lg" className="btn-primary rounded-full px-8 py-4 text-lg font-semibold bg-primary-accent-gradient-landing text-white shadow-lg hover:-translate-y-1 hover:scale-105 hover:shadow-xl">
+                <Link href="/login"><Rocket className="mr-2.5" /> Apply Now</Link>
+              </Button>
+              <Button variant="outline" size="lg" className="btn-secondary-landing rounded-full px-8 py-4 text-lg font-semibold hover:-translate-y-1">
+                <Play className="mr-2.5" /> Watch Demo
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
+        <div className="glass-card-landing stats p-8 md:p-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="stat-item text-center">
+              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.founders}+</div>
+              <div className="stat-label text-sm text-gray uppercase tracking-wider">Student Founders</div>
+            </div>
+            <div className="stat-item text-center">
+              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.mentors}+</div>
+              <div className="stat-label text-sm text-gray uppercase tracking-wider">Expert Mentors</div>
+            </div>
+            <div className="stat-item text-center">
+              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">${animatedStats.raised}M+</div>
+              <div className="stat-label text-sm text-gray uppercase tracking-wider">Raised</div>
+            </div>
+            <div className="stat-item text-center">
+              <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.successRate}%</div>
+              <div className="stat-label text-sm text-gray uppercase tracking-wider">Success Rate</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Features Section */}
+      <section className="features py-20 md:py-32 relative" id="features">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="section-header text-center mb-16">
+            <h2 className="section-title text-4xl md:text-5xl font-black mb-6 text-gradient-landing">Why Choose Nexus Launchpad?</h2>
+            <p className="section-subtitle text-lg md:text-xl text-gray max-w-3xl mx-auto">Our comprehensive program provides everything you need to validate, build, and launch your startup</p>
+          </div>
+          <div className="features-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
+            {features.map((feature, index) => (
+              <div key={index} className="glass-card-landing feature-card-landing-item p-10 opacity-0 transform translate-y-5" style={{ '--i': index } as React.CSSProperties}>
+                <div className="feature-icon-landing">
+                  <feature.icon className="w-8 h-8" />
+                </div>
+                <h3 className="feature-title text-2xl font-bold mb-4 text-white">{feature.title}</h3>
+                <p className="feature-description text-gray text-base leading-relaxed">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Programs Section */}
+      <section className="programs py-20 md:py-32 relative" id="programs">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="section-header text-center mb-16">
+            <h2 className="section-title text-4xl md:text-5xl font-black mb-6 text-gradient-landing">Our Programs</h2>
+            <p className="section-subtitle text-lg md:text-xl text-gray max-w-3xl mx-auto">Tailored programs to support you at every stage of your startup journey</p>
+          </div>
+          <div className="programs-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {programs.map((program, index) => (
+              <div key={index} className="glass-card-landing program-card p-10 flex flex-col">
+                <div className="program-duration self-start inline-block bg-white/10 text-accent-light px-4 py-1.5 rounded-full text-xs font-semibold mb-6">{program.duration}</div>
+                <h3 className="feature-title text-2xl font-bold mb-4 text-white">{program.title}</h3>
+                <p className="feature-description text-gray text-base leading-relaxed mb-8">{program.description}</p>
+                <ul className="program-features list-none mb-8 space-y-3">
+                  {program.features.map((feat, idx) => (
+                    <li key={idx} className="program-feature flex items-center gap-3 text-gray">
+                      <CheckCircle2 className="w-5 h-5 text-primary" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button asChild variant="outline" className="btn-secondary-landing rounded-full mt-auto self-start px-6 py-2.5 text-sm font-semibold">
+                  <Link href="#">Learn More</Link>
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="testimonials py-20 md:py-32 bg-gradient-to-b from-darker to-dark/50" id="testimonials">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="section-header text-center mb-16">
+            <h2 className="section-title text-4xl md:text-5xl font-black mb-6 text-gradient-landing">Success Stories</h2>
+            <p className="section-subtitle text-lg md:text-xl text-gray max-w-3xl mx-auto">Hear from students who transformed their ideas into successful ventures</p>
+          </div>
+          <div className="glass-card-landing testimonial-card max-w-3xl mx-auto p-12 md:p-16 text-center relative">
+            <div className="absolute top-4 left-8 text-[8rem] text-white/5 font-serif leading-none z-0 select-none" aria-hidden="true">“</div>
+            <p className="testimonial-text text-xl md:text-2xl italic leading-relaxed mb-8 text-white/90 relative z-10">
+              Nexus Launchpad was the catalyst that helped me turn my class project into a funded startup. The mentorship and resources provided were exactly what I needed to take the next step and build a real business.
+            </p>
+            <div className="testimonial-author flex items-center justify-center gap-6">
+              <div className="author-avatar w-16 h-16 rounded-full bg-primary-accent-gradient-landing flex items-center justify-center text-white text-2xl font-semibold">AC</div>
+              <div className="author-info text-left">
+                <h4 className="font-semibold text-lg text-white">Alex Chen</h4>
+                <p className="text-gray text-sm">Founder, StudyBuddy AI (Acquired 2022)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="cta py-20 md:py-32 bg-primary-accent-gradient-landing relative overflow-hidden">
+        <div className="absolute inset-0 -z-0 bg-[radial-gradient(circle,hsla(0,0%,100%,.1)_0,transparent_70%)] animate-rotate-cta"></div>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 cta-container relative z-10 text-center">
+          <h2 className="cta-title text-4xl md:text-5xl font-black mb-6 text-white">Ready to Launch Your Startup?</h2>
+          <p className="cta-description text-lg md:text-xl text-white/90 max-w-3xl mx-auto mb-10">
+            Applications for our next cohort are now open. Join hundreds of students building the future today.
+          </p>
+          <Button asChild size="lg" className="btn-primary cta-button bg-white text-primary rounded-full px-10 py-4 text-lg font-semibold shadow-xl hover:shadow-2xl hover:-translate-y-1">
+            <Link href="/login"><Rocket className="mr-2.5" /> Apply Now</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-dark py-20 md:py-24" id="contact">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="footer-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+            <div className="footer-col">
+              <Link href="/" className="footer-logo flex items-center gap-3 mb-6 text-decoration-none">
+                <div className="footer-logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl">
+                  <Rocket className="w-6 h-6" />
+                </div>
+                <span className="footer-logo-text text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus Launchpad</span>
+              </Link>
+              <p className="footer-about text-gray mb-6 leading-relaxed">
+                Empowering the next generation of student entrepreneurs with the resources, mentorship, and community to build impactful ventures.
+              </p>
+              <div className="social-links flex gap-4">
+                {[1,2,3,4].map(i => ( // Placeholder for actual social links
+                  <a key={i} href="#" className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all">
+                    <Users className="w-5 h-5" /> {/* Placeholder icon */}
+                  </a>
+                ))}
+              </div>
+            </div>
+            
+            {[
+              { title: "Program", links: ["How It Works", "Mentors", "Success Stories", "FAQ"] },
+              { title: "Resources", links: ["Blog", "Templates", "Workshops", "Funding Guide"] },
+              { title: "Contact", links: ["hello@nexus.edu", "+1 (555) 123-4567", "Campus Innovation Center", "Join Our Team"] }
+            ].map(col => (
+              <div key={col.title} className="footer-col">
+                <h3 className="footer-links-title text-xl font-semibold text-white mb-6">{col.title}</h3>
+                <ul className="footer-links-list list-none space-y-4">
+                  {col.links.map(link => (
+                    <li key={link} className="footer-link">
+                      <a href="#" className="text-gray hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">{link}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="footer-bottom pt-12 border-t border-white/10 text-center text-gray text-sm">
+            <p>&copy; {new Date().getFullYear()} Nexus Launchpad. All rights reserved. | <a href="#" className="hover:text-white">Privacy Policy</a> | <a href="#" className="hover:text-white">Terms of Service</a></p>
+          </div>
+        </div>
+      </footer>
+    </>
   );
-}
+};
+
+export default LandingPage;
