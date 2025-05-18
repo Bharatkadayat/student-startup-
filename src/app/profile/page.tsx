@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, ChangeEvent, useRef } from 'react';
+import React, { useState, useEffect, ChangeEvent, useRef, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -36,7 +36,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Label } from '@/components/ui/label'; // Added import for Label
+import { Label } from '@/components/ui/label';
 
 interface FormData {
   name: string;
@@ -176,15 +176,14 @@ const ProfilePage = () => {
 
   const handleSaveChanges = () => {
     if (currentUser) {
+        // Update mock user data (for demo purposes)
         const userIndex = mockUsers.findIndex(u => u.id === currentUser.id);
         if (userIndex !== -1) {
             mockUsers[userIndex].name = formData.name;
-            // Note: Other fields in formData (bio, skills, etc.) are not currently
-            // part of the User type in mockUsers, so they aren't persisted in this mock setup.
-            // A real backend would handle saving all these fields.
+            // Other fields are not directly on the User object in mock data,
+            // so they'd need to be stored elsewhere or User type expanded in a real app.
         }
          // Simulate updating currentUser in AuthContext (if such a function existed)
-        // For now, this only updates the name if it was changed.
         // If useAuth().updateUser existed: useAuth().updateUser({...currentUser, name: formData.name });
     }
     setIsEditMode(false);
@@ -210,7 +209,7 @@ const ProfilePage = () => {
     { href: '#', label: 'Messages', icon: MessageSquare, roles: ['student', 'mentor', 'admin'] },
     { href: '#', label: 'Schedule', icon: CalendarDays, roles: ['mentor', 'student'] }, // Example
     { href: '#', label: 'Settings', icon: Settings, roles: ['student', 'mentor', 'admin'] },
-  ].filter(item => !item.roles || (currentUser && item.roles.includes(currentUser.role))), [currentUser]);
+  ].filter(item => !item.roles || (currentUser && item.roles.includes(currentUser.role))), [currentUser, getDashboardLink]);
 
 
   if (!hasMounted || !currentUser) {
@@ -242,7 +241,8 @@ const ProfilePage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col"> {/* Main container for profile page */}
+      {/* Custom Header for Profile Page */}
       <header className="header-profile-page">
         <Link href="/" className="logo-profile-page">
           <div className="logo-icon-profile-page">
@@ -257,8 +257,10 @@ const ProfilePage = () => {
         </Button>
       </header>
 
-      <main className="profile-container-page">
-        <div className="profile-card-page">
+      {/* Profile Content Area */}
+      <main className="profile-container-page"> {/* Applies max-width and padding */}
+        <div className="profile-card-page"> {/* The main glass card */}
+          {/* Profile Header */}
           <div className={cn("profile-header-profile-page", isEditMode && "items-start sm:items-center")}>
             <div className="profile-avatar-container-profile" onClick={() => isEditMode && fileInputRef.current?.click()}>
               {avatarPreview ? (
@@ -330,6 +332,7 @@ const ProfilePage = () => {
             </div>
           </div>
 
+          {/* Profile Form Details */}
           <div className="profile-form-profile">
             <div className="form-group-profile">
               <Label htmlFor="email" className="form-label-profile">Email</Label>
@@ -422,6 +425,7 @@ const ProfilePage = () => {
           </div>
         </div>
 
+        {/* Student Specific Section */}
         {currentUser.role === 'student' && studentIdeas.length > 0 && (
           <div className="profile-card-page mt-8">
             <h2 className="text-2xl font-semibold mb-6 text-light flex items-center">
@@ -449,6 +453,7 @@ const ProfilePage = () => {
           </div>
         )}
 
+        {/* Mentor Specific Section */}
         {currentUser.role === 'mentor' && (
           <div className="profile-card-page mt-8">
             <h2 className="text-2xl font-semibold mb-4 text-light flex items-center">
@@ -466,6 +471,7 @@ const ProfilePage = () => {
           </div>
         )}
 
+        {/* Admin Specific Section */}
         {currentUser.role === 'admin' && (
           <div className="profile-card-page mt-8">
             <h2 className="text-2xl font-semibold mb-4 text-light flex items-center">
