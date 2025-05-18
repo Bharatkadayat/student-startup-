@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge'; // Added import
 import { useToast } from "@/hooks/use-toast";
 import { analyzeStartupIdea } from '@/ai/flows/analyze-startup-idea';
 import { Lightbulb, MessageSquare, User, CalendarDays, Wand2, Send, Loader2, ArrowLeft, Brain, CheckSquare, XSquare,ThumbsUp, ThumbsDown } from 'lucide-react';
@@ -262,3 +263,4 @@ const ReviewIdeaPage = () => {
 };
 
 export default ReviewIdeaPage;
+
