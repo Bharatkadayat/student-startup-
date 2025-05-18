@@ -27,7 +27,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2, LayoutDashboard } from 'lucide-react';
+import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2 } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { BarChart, XAxis, YAxis, CartesianGrid, Bar } from 'recharts';
 import { cn } from '@/lib/utils';
@@ -80,7 +80,7 @@ const UserManagementPage = () => {
       size: Math.random() * 100 + 50,
       top: `${Math.random() * 100}%`,
       left: `${Math.random() * 100}%`,
-      colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-destructive/30'][Math.floor(Math.random() * 3)] 
+      colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-destructive/30'][Math.floor(Math.random() * 3)]
     }));
     setParticlesData(data);
   }, []);
@@ -138,7 +138,7 @@ const UserManagementPage = () => {
     { id: 3, icon: MessageSquare, action: "Feedback provided", details: "For 'ConnectU' by Bob", time: "1 hour ago", dotColor: "bg-primary" },
   ];
 
-  if (!currentUser && !hasMounted && users.length === 0) { // Adjusted loading/auth check
+  if (!currentUser && !hasMounted && users.length === 0) { 
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
         <Shield className="h-16 w-16 animate-pulse text-primary mb-4" />
@@ -150,7 +150,7 @@ const UserManagementPage = () => {
   return (
     <div className="relative min-h-screen text-white overflow-x-hidden bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
       <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        {particlesData.map(p => <Particle key={p.id} {...p} />)}
+        {hasMounted && particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
       <div className="max-w-[1800px] mx-auto p-8 grid grid-cols-12 gap-6">
@@ -204,7 +204,7 @@ const UserManagementPage = () => {
           <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6">
             <stat.icon className={cn("w-8 h-8 mb-3", stat.color)} strokeWidth={1.5} />
             <h3 className="text-sm font-medium text-slate-300 mb-1">{stat.title}</h3>
-            <div className="stat-value metric-value-animated" data-value={stat.value}>
+            <div className="text-3xl stat-value metric-value-animated" data-value={stat.value}>
               {stat.value}
             </div>
             <p className="text-xs text-slate-400 mt-1">{stat.change}</p>
@@ -231,7 +231,7 @@ const UserManagementPage = () => {
           <div className="overflow-x-auto">
             <Table className="min-w-full admin-data-table">
               <TableHeader>
-                <TableRow>
+                <TableRow className="border-b-0">
                   <TableHead>Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Role</TableHead>
@@ -241,7 +241,7 @@ const UserManagementPage = () => {
               </TableHeader>
               <TableBody>
                 {filteredUsers.length > 0 ? filteredUsers.map((user, index) => (
-                  <TableRow key={user.id} style={{animationDelay: `${index * 0.05}s`}}>
+                  <TableRow key={user.id} style={{animationDelay: `${index * 0.05}s`}} className="border-b-0">
                     <TableCell className="font-medium">{user.name}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
@@ -254,7 +254,7 @@ const UserManagementPage = () => {
                         {user.role}
                       </span>
                     </TableCell>
-                    <TableCell>{format(new Date(), "MMM dd, yyyy")}</TableCell> {/* Placeholder date */}
+                    <TableCell>Jan 01, 2024</TableCell> {/* Static placeholder date */}
                     <TableCell className="text-right">
                       <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                         <Edit3 className="mr-1 h-3 w-3" /> Edit
@@ -296,7 +296,7 @@ const UserManagementPage = () => {
 
         <div className="glass-panel-mentor col-span-12 lg:col-span-4">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
-          <div className="h-[300px] w-full relative mt-4"> 
+          <div className="h-[300px] w-full relative mt-4">
              <ChartContainer config={chartConfig} className="h-full w-full">
                 <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
@@ -328,12 +328,9 @@ const UserManagementPage = () => {
                 ))}
             </div>
         </div>
-
       </div>
     </div>
   );
 };
 
 export default UserManagementPage;
-
-    
