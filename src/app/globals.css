@@ -11,7 +11,7 @@
 
   body {
     font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif; /* Fallback font stack */
-    background-color: hsl(var(--darker)); /* New global dark background */
+    background-color: hsl(var(--darker)); /* New global dark background from landing page design */
     color: hsl(var(--light)); /* Default light text for dark bg */
     @apply flex flex-col min-h-screen;
   }
@@ -65,37 +65,39 @@
     --border: 220 15% 25%;
     --input: 220 15% 25%;
 
-    --secondary: 158 70% 50%; 
+    --secondary: 158 70% 50%; /* Kept for existing components, landing page might use its own "secondary" button style */
     --secondary-foreground: 210 40% 98%;
 
-    --destructive: 0 84% 60%; 
+    --destructive: 0 84% 60%; /* #ef4444 - from new landing design */
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 244 80% 68%; 
+    --ring: 244 80% 68%; /* Primary light for ring */
 
-    --radius: 0.75rem; 
+    --radius: 0.75rem; /* default */
     --radius-glass-card: 24px; /* For new landing page glass cards */
 
-    --sidebar-background: 222 38% 13%;
+    /* Sidebar colors (dark theme from previous dashboard design) */
+    --sidebar-background: 222 38% 13%; /* Darker than --dark for contrast */
     --sidebar-foreground: 220 20% 90%;
     --sidebar-primary: hsl(var(--primary));
     --sidebar-primary-foreground: hsl(var(--primary-foreground));
-    --sidebar-accent: 240 5% 25%;
+    --sidebar-accent: 240 5% 25%; /* Muted accent for hover/active items */
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 225 20% 25%;
     --sidebar-ring: hsl(var(--ring));
 
-    --status-mentor-card-pending-bg: 39 100% 50%; 
+    /* Status colors from mentor dashboard (can be reused/adapted) */
+    --status-mentor-card-pending-bg: 39 100% 50%; /* orange-yellow */
     --status-mentor-card-pending-fg: 39 100% 50%; 
-    --status-mentor-card-under-review-bg: 187 100% 50%;
+    --status-mentor-card-under-review-bg: 187 100% 50%; /* teal */
     --status-mentor-card-under-review-fg: 187 100% 50%;
-    --status-mentor-card-feedback-bg: 145 63% 49%; 
+    --status-mentor-card-feedback-bg: 145 63% 49%; /* green */
     --status-mentor-card-feedback-fg: 145 55% 55%;
 
-    --danger-admin: hsl(var(--destructive));
+    --danger-admin: hsl(var(--destructive)); /* For admin destructive actions */
 
-    --success: 145 58% 41%;
-    --warning: 36 90% 51%;
+    --success: 145 58% 41%; /* #10B981 from new landing design */
+    --warning: 36 90% 51%; /* #F59E0B from new landing design */
 
     /* Profile page specific background colors (light theme) */
     --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 */
@@ -117,7 +119,7 @@
 }
 
 @layer components {
-  /* Glass Panel for Dashboards (darker, blue-tinted) */
+  /* Glass Panel for Dashboards (darker, more blue-ish tint) */
   .glass-panel-mentor {
     background-color: hsla(var(--glass-panel-bg));
     border: 1px solid hsla(var(--glass-panel-border));
@@ -197,12 +199,12 @@
   .idea-card-mentor-dashboard:hover {
     @apply transform -translate-y-1.5 shadow-2xl;
   }
-  .student-card { 
+  .student-card { /* General hover effect for idea cards on Mentor Dashboard (3D tilt) */
       transition-property: all;
       transition-duration: 400ms;
       transition-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
   }
-  .student-card:hover { /* General hover effect for idea cards on Mentor Dashboard (3D tilt) */
+  .student-card:hover { 
       @apply transform -translate-y-2 shadow-2xl rotate-[-1deg];
   }
 
@@ -360,42 +362,4 @@
     background-color: hsla(var(--destructive) / 0.2);
     color: hsl(var(--destructive));
   }
-}
-
-/* General keyframes for animations (some may be duplicated in tailwind.config.ts but kept here for reference/direct CSS usage) */
-@keyframes gradientFlow {
-    0% { transform: translate(0, 0); }
-    50% { transform: translate(-25%, -25%); }
-    100% { transform: translate(-50%, -50%); }
-}
-
-@keyframes float-shapes {
-    0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    25% { transform: translate(5vw, 10vh) rotate(10deg); }
-    50% { transform: translate(10vw, 5vh) rotate(0deg); }
-    75% { transform: translate(5vw, -5vh) rotate(-10deg); }
-}
-
-@keyframes gradientText {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-@keyframes typing {
-    from { width: 0 }
-    to { width: 100% }
-}
-
-@keyframes blink-caret {
-    from, to { border-color: transparent }
-    50% { border-color: hsl(var(--primary)) }
-}
-
-@keyframes fadeInScroll {
-    to { opacity: 1; transform: translateY(0); }
-}
-@keyframes rotate-cta { 
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
 }

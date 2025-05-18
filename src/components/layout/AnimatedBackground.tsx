@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 
 interface ShapeProps {
@@ -11,14 +11,14 @@ interface ShapeProps {
   size: number;
   top: string;
   left: string;
-  colorClass: string; // Now expects Tailwind background color class string
+  colorClass: string;
 }
 
-const Shape = ({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
+const Shape = React.memo(({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
   <div
     className={cn(
-      "shape absolute rounded-full opacity-30 animate-float-shapes", // Uses updated animation
-      colorClass // Apply Tailwind background color class
+      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]", // uses new animation
+      colorClass
     )}
     style={{
       width: `${size}px`,
@@ -27,10 +27,12 @@ const Shape = ({ delay, duration, size, top, left, colorClass }: ShapeProps) => 
       left,
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
-      backdropFilter: 'blur(40px)', // Added blur from new design
+      background: colorClass, // Direct background for rgba from array
     }}
   />
-);
+));
+Shape.displayName = 'Shape';
+
 
 const AnimatedBackground = () => {
   const [shapesData, setShapesData] = useState<ShapeProps[]>([]);
@@ -38,21 +40,21 @@ const AnimatedBackground = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    const data = Array.from({ length: 12 }).map((_, i) => { // Number of shapes from new design
-      const colors = [
-        'bg-primary/15', // Adjusted to be more subtle based on new design's rgba
-        'bg-accent/15',
-        'bg-rose-500/15', // Added a reddish tone from new design
-        'bg-teal-500/15'  // Added a teal tone
-      ];
+    const shapeColors = [
+        'rgba(99, 102, 241, 0.15)', // primary-ish
+        'rgba(236, 72, 153, 0.15)', // accent-ish
+        'rgba(248, 113, 113, 0.15)', // reddish
+        'rgba(52, 211, 153, 0.15)'  // tealish
+    ];
+    const data = Array.from({ length: 12 }).map((_, i) => {
       return {
         id: i,
         delay: Math.random() * 5,
-        duration: Math.random() * 25 + 15, // Duration for float animation
-        size: Math.random() * 300 + 100,    // Shape sizes from new design
+        duration: Math.random() * 25 + 15,
+        size: Math.random() * 300 + 100,
         top: `${Math.random() * 100}%`,
         left: `${Math.random() * 100}%`,
-        colorClass: colors[Math.floor(Math.random() * colors.length)]
+        colorClass: shapeColors[Math.floor(Math.random() * shapeColors.length)]
       };
     });
     setShapesData(data);
@@ -60,12 +62,10 @@ const AnimatedBackground = () => {
 
   return (
     <div className="bg-animation fixed inset-0 -z-20 overflow-hidden">
-      {/* Radial gradient background layer from new design */}
       <div className="gradient-bg absolute w-[200%] h-[200%] 
-                      bg-[radial-gradient(circle_at_20%_30%,theme(colors.primary/0.15)_0%,transparent_30%),radial-gradient(circle_at_80%_70%,theme(colors.accent/0.15)_0%,transparent_30%)]
+                      bg-[radial-gradient(circle_at_20%_30%,hsl(var(--primary)/0.15)_0%,transparent_30%),radial-gradient(circle_at_80%_70%,hsl(var(--accent)/0.15)_0%,transparent_30%)]
                       animate-gradient-flow" />
       
-      {/* Floating shapes layer from new design */}
       <div className="floating-shapes absolute w-full h-full">
         {hasMounted && shapesData.map(shape => <Shape key={shape.id} {...shape} />)}
       </div>

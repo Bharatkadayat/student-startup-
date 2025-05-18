@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+// LogoIcon can use Rocket as per the HTML for fas fa-rocket
 const LogoIcon = () => <Rocket className="w-6 h-6" />; 
 
 const LandingPage = () => {
@@ -31,11 +32,12 @@ const LandingPage = () => {
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true);
+    setHasMounted(true); // Indicate client has mounted
   }, []);
 
   useEffect(() => {
-    if (!hasMounted) return;
+    if (!hasMounted) return; // Only run scroll/animation effects on client
+
     const handleScroll = () => {
       setHeaderScrolled(window.scrollY > 50);
     };
@@ -46,9 +48,10 @@ const LandingPage = () => {
   useEffect(() => {
     if (!hasMounted) return;
 
+    // Stats animation
     const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
-    const duration = 1500; 
-    const frameDuration = 1000 / 60; 
+    const duration = 1500; // ms
+    const frameDuration = 1000 / 60; // 60fps
     let animationFrameId: number;
 
     Object.keys(finalStats).forEach(keyStr => {
@@ -70,14 +73,15 @@ const LandingPage = () => {
       requestAnimationFrame(animate);
     });
     
-    const featureElements = document.querySelectorAll('.feature-card-landing, .program-card-landing-item');
+    // Feature cards animation on scroll
+    const featureElements = document.querySelectorAll('.feature-card, .program-card');
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const delay = parseFloat(entry.target.getAttribute('style')?.match(/--i:\s*(\d+(\.\d+)?)/)?.[1] || '0') * 0.1;
             entry.target.classList.add('animate-fadeInScroll');
-            (entry.target as HTMLElement).style.animationDelay = `${delay}s`;
+            (entry.target as HTMLElement).style.animationDelay = `${delay}s`; // Apply actual delay
             observer.unobserve(entry.target);
           }
         });
@@ -86,15 +90,17 @@ const LandingPage = () => {
     );
     featureElements.forEach((card) => observer.observe(card));
 
+    // Typing animation finalization
     const typingElement = document.querySelector('.typing-text-landing-nexus');
     if (typingElement) {
-      const typingAnimationDuration = 3500; 
-      const caretBlinkDuration = 750; 
+      const typingAnimationDuration = 3500; // from animation definition in tailwind.config.ts
+      const caretBlinkDuration = 750; // from animation definition
       setTimeout(() => {
-        (typingElement as HTMLElement).style.borderRightColor = 'transparent'; 
-      }, typingAnimationDuration + caretBlinkDuration * 2); 
+        (typingElement as HTMLElement).style.borderRightColor = 'transparent'; // Hide caret after animation
+      }, typingAnimationDuration + caretBlinkDuration * 2); // A bit after typing finishes
     }
     
+    // Smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (this: HTMLAnchorElement, e: MouseEvent) {
         e.preventDefault();
@@ -103,7 +109,7 @@ const LandingPage = () => {
           const targetElement = document.querySelector(targetId);
           if (targetElement) {
             window.scrollTo({
-              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, 
+              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, // Adjust offset for fixed header
               behavior: 'smooth'
             });
           }
@@ -115,9 +121,11 @@ const LandingPage = () => {
       featureElements.forEach((card) => observer.unobserve(card));
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
-  }, [hasMounted]);
+  }, [hasMounted]); // Rerun if hasMounted changes (runs once after mount)
 
   if (!hasMounted) {
+    // Render a simple loading state or null on the server and initial client render
+    // to avoid hydration issues with animations.
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-light">
           <Rocket className="h-12 w-12 animate-ping text-primary mb-4" />
@@ -244,7 +252,7 @@ const LandingPage = () => {
           </div>
           <div className="programs-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {programs.map((program, index) => (
-              <div key={program.title} className="glass-card-landing program-card-landing-item p-10 flex flex-col opacity-0 transform translate-y-5" style={{ '--i': index + features.length } as React.CSSProperties}>
+              <div key={program.title} className="glass-card-landing program-card p-10 flex flex-col opacity-0 transform translate-y-5" style={{ '--i': index + features.length } as React.CSSProperties}>
                 <div className="program-duration self-start inline-block bg-white/10 text-accent-light px-4 py-1.5 rounded-full text-xs font-semibold mb-6">{program.duration}</div>
                 <h3 className="feature-title text-2xl font-bold mb-4 text-white">{program.title}</h3>
                 <p className="feature-description text-gray text-base leading-relaxed mb-8">{program.description}</p>
@@ -317,9 +325,10 @@ const LandingPage = () => {
                 Empowering the next generation of student entrepreneurs with the resources, mentorship, and community to build impactful ventures.
               </p>
               <div className="social-links flex gap-4">
+                {/* Replace with actual social icons if needed */}
                 {[1,2,3,4].map(i => ( 
                   <a key={i} href="#" className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all">
-                    <Users className="w-5 h-5" /> 
+                    <Users className="w-5 h-5" /> {/* Placeholder */}
                   </a>
                 ))}
               </div>
