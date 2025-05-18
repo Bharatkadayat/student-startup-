@@ -134,7 +134,7 @@ const SidebarProvider = React.forwardRef<
               } as React.CSSProperties
             }
             className={cn(
-              "group/sidebar-wrapper w-full has-[[data-variant=inset]]:bg-sidebar", // Removed min-h-svh and flex
+              "group/sidebar-wrapper w-full has-[[data-variant=inset]]:bg-sidebar", // Ensure min-h-svh is removed here
               className
             )}
             ref={ref}
@@ -313,7 +313,7 @@ const SidebarInset = React.forwardRef<
     <main
       ref={ref}
       className={cn(
-        "relative flex min-h-svh flex-1 flex-col bg-background", // Changed from peer-data-... to flex-1 for main area sizing
+        "relative flex min-h-svh flex-1 flex-col bg-background", 
         className
       )}
       {...props}
