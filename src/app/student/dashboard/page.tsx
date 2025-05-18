@@ -7,7 +7,7 @@ import { mockIdeas, mockUsers, mockFeedback } from '@/lib/mock-data';
 import type { Idea, Feedback as FeedbackType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Plus, Lightbulb, Rocket, Brain, Recycle, Utensils, Loader2, CheckCircle2, Clock, ChevronRight, LogOut, User, XCircle, MessageSquare as MessageSquareIcon, UserCircle2, LayoutDashboard } from 'lucide-react';
+import { Plus, Lightbulb, Rocket, Brain, Recycle, Users as UsersIcon, Utensils, Loader2, CheckCircle2, Clock, ChevronRight, LogOut, UserCircle2, LayoutDashboard, MessageSquare as MessageSquareIcon, XCircle } from 'lucide-react';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
 import {
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 
-// Particle component for background effect
+// Particle component for background effect (copied from Mentor Dashboard)
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -41,7 +41,7 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
 const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
-  let icon = <Clock className="w-4 h-4 mr-1.5" />; // Adjusted size
+  let icon = <Clock className="w-4 h-4 mr-1.5" />;
   let badgeClass = "status-badge-student-pending";
 
   switch (status) {
@@ -54,16 +54,16 @@ const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
       badgeClass = "status-badge-student-under-review";
       break;
     case 'FeedbackProvided':
-      icon = <MessageSquareIcon className="w-4 h-4 mr-1.5" />; // Using MessageSquareIcon for feedback
-      badgeClass = "status-badge-student-feedback-provided";
+      icon = <MessageSquareIcon className="w-4 h-4 mr-1.5" />;
+      badgeClass = "status-badge-student-feedback-provided"; // Updated class
       break;
     case 'Approved':
       icon = <CheckCircle2 className="w-4 h-4 mr-1.5" />;
-      badgeClass = "status-badge-student-approved";
+      badgeClass = "status-badge-student-approved"; // Updated class
       break;
     case 'Rejected':
       icon = <XCircle className="w-4 h-4 mr-1.5" />;
-      badgeClass = "status-badge-student-rejected";
+      badgeClass = "status-badge-student-rejected"; // Updated class
       break;
     default:
       icon = <Clock className="w-4 h-4 mr-1.5" />;
@@ -101,7 +101,7 @@ const StudentDashboardPage = () => {
       id: i,
       delay: Math.random() * 5,
       duration: Math.random() * 15 + 10,
-      size: Math.random() * 80 + 40, // Slightly larger particles
+      size: Math.random() * 80 + 40,
       top: `${Math.random() * 100}%`,
       left: `${Math.random() * 100}%`,
       colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-primary/20'][Math.floor(Math.random() * 3)]
@@ -129,11 +129,11 @@ const StudentDashboardPage = () => {
       case 'FeedbackProvided': return 'idea-card-feedback-provided';
       case 'Approved': return 'idea-card-approved';
       case 'Rejected': return 'idea-card-rejected';
-      default: return 'border-transparent'; // Or a default border color
+      default: return 'border-transparent';
     }
   };
 
-  if (!currentUser && !isLoading) { // Handle case where user is not logged in but loading is finished
+  if (!currentUser && !hasMounted) { 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
             <p className="text-xl text-white">Please log in to view your dashboard.</p>
@@ -146,7 +146,7 @@ const StudentDashboardPage = () => {
     <div className="relative flex-1 flex flex-col text-white overflow-x-hidden min-h-screen">
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        {particlesData.map(p => <Particle key={p.id} {...p} />)}
+        {hasMounted && particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
       <div className="relative z-0 max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
@@ -177,6 +177,10 @@ const StudentDashboardPage = () => {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-slate-700" />
+                   <DropdownMenuItem onClick={() => router.push('/student/dashboard')} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    <span>Dashboard</span>
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => router.push('/profile')} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
                     <UserCircle2 className="mr-2 h-4 w-4" />
                     <span>Profile</span>
@@ -229,7 +233,7 @@ const StudentDashboardPage = () => {
                     className={cn(
                       "idea-card-base", 
                       getIdeaCardStatusClass(idea.status),
-                      isNew && "student-card-new-badge" // Animated "NEW" badge via CSS
+                      isNew && "student-card-new-badge"
                     )}
                     style={{animationDelay: `${index * 0.1}s`}}
                   >
@@ -257,8 +261,8 @@ const StudentDashboardPage = () => {
                         {idea.status === 'FeedbackProvided' && latestFeedback && (
                           <div className="mentor-feedback-preview">
                             <div className="mentor-feedback-header">
-                              <div className="mentor-avatar-preview">{getInitials(mentorName)}</div>
-                              <span className="text-sm font-medium text-slate-300">{mentorName}'s Feedback</span>
+                              <div className="mentor-avatar-preview">{getInitials(mentorName || "")}</div>
+                              <span className="text-sm font-medium text-slate-300">{mentorName}'s Feedback Received</span>
                             </div>
                             <p className="text-xs text-slate-400 line-clamp-2">{latestFeedback.comments}</p>
                           </div>
@@ -291,5 +295,3 @@ const StudentDashboardPage = () => {
 };
 
 export default StudentDashboardPage;
-
-    
