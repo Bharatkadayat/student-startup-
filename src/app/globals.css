@@ -31,15 +31,15 @@
     --border: 220 10% 88%;
     --input: 220 10% 88%;
 
-    --primary: 244 80% 62%; /* Updated Primary Blue #6366F1 */
+    --primary: 244 80% 62%; 
     --primary-foreground: 0 0% 98%;
 
     --secondary: 158 82% 42%;
     --secondary-foreground: 0 0% 98%;
 
-    --accent: 182 100% 50%; /* Updated Accent Teal #00f2ff */
-    --accent-foreground: 225 25% 10%; /* Darker for contrast on light teal */
-    --accent-pink: 327 100% 50%; /* New: #ff00aa */
+    --accent: 182 100% 50%; 
+    --accent-foreground: 225 25% 10%; 
+    --accent-pink: 327 100% 50%; 
 
 
     --destructive: 0 84.2% 60.2%;
@@ -71,15 +71,19 @@
     --status-feedback-bg: 244 80% 62% / 0.1; /* Primary with alpha */
     --status-feedback-fg: var(--primary);
 
-    /* Glassmorphism colors for Mentor Dashboard */
-    --glass: 0 0% 100% / 0.1; /* white with 10% opacity */
-    --glass-border: 0 0% 100% / 0.15; /* white with 15% opacity */
+    /* Glassmorphism colors for Mentor/Student Dashboard */
+    --glass: 0 0% 100% / 0.1; /* white with 10% opacity for light mode glass */
+    --glass-border: 0 0% 100% / 0.15; /* white with 15% opacity for light mode glass border */
 
      /* New status colors for mentor dashboard */
     --status-mentor-pending-bg: 39 100% 50% / 0.2; /* orange with 20% alpha */
     --status-mentor-pending-fg: 39 100% 60%; /* orange */
     --status-mentor-reviewed-bg: 120 100% 50% / 0.2; /* lime with 20% alpha */
     --status-mentor-reviewed-fg: 120 100% 50%; /* lime */
+
+    /* Colors for Student Dashboard Design from user HTML */
+    --success: var(--status-approved-fg); /* Map to existing approved color */
+    --warning: var(--status-pending-fg); /* Map to existing pending color */
   }
 
   .dark {
@@ -98,14 +102,14 @@
     --border: 225 20% 25%;
     --input: 225 20% 25%;
 
-    --primary: 244 75% 68%; /* Slightly lighter blue for dark mode */
+    --primary: 244 75% 68%; 
     --primary-foreground: 0 0% 98%;
 
     --secondary: 158 75% 50%;
     --secondary-foreground: 0 0% 98%;
 
-    --accent: 182 90% 55%; /* Slightly darker/desaturated teal for dark mode */
-    --accent-foreground: 0 0% 98%; /* White text on dark teal */
+    --accent: 182 90% 55%; 
+    --accent-foreground: 0 0% 98%; 
     --accent-pink: 327 90% 55%;
 
 
@@ -130,10 +134,10 @@
     --status-approved-fg: 145 55% 55%;
     --status-rejected-bg: 0 84% 60% / 0.15;
     --status-rejected-fg: 0 75% 65%;
-    --status-feedback-bg: 244 75% 68% / 0.15; /* Primary (dark) with alpha */
-    --status-feedback-fg: var(--primary); /* Uses dark mode primary */
+    --status-feedback-bg: 244 75% 68% / 0.15; 
+    --status-feedback-fg: var(--primary); 
 
-    /* Glassmorphism colors for Mentor Dashboard - Dark theme might need different glass*/
+    /* Glassmorphism colors for Mentor/Student Dashboard - Dark theme */
     --glass: 225 15% 10% / 0.1; /* darker glass base for dark themes */
     --glass-border: 0 0% 100% / 0.1; /* lighter border for contrast */
 
@@ -142,6 +146,10 @@
     --status-mentor-pending-fg: 39 100% 65%;
     --status-mentor-reviewed-bg: 120 100% 50% / 0.25;
     --status-mentor-reviewed-fg: 120 100% 65%;
+
+    /* Colors for Student Dashboard Design from user HTML - Dark theme */
+    --success: var(--status-approved-fg); /* Reuse dark mode approved color */
+    --warning: var(--status-pending-fg); /* Reuse dark mode pending color */
   }
 }
 
@@ -157,8 +165,6 @@
 ::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.7); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
 
-/* Keyframes - Ensure these are defined before use in animate-* utilities */
-/* (Animations are defined in tailwind.config.ts, keyframes here are legacy or specific) */
 
 .line-clamp-3 {
   display: -webkit-box;
@@ -168,7 +174,7 @@
 }
 
 @layer components {
-  /* Student Dashboard status badges (also used by Mentor Review page) */
+  /* General Status Badges (used by Mentor Review page) */
   .status-badge {
     @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
   }
@@ -190,16 +196,16 @@
   .status-badge-rejected {
     @apply status-badge;
     background-color: hsla(var(--status-rejected-bg));
-    color: hsl(var(--status-rejected-fg)); /* This correctly uses the HSL variable defined for --status-rejected-fg */
+    color: hsl(var(--status-rejected-fg)); 
   }
   .status-badge-feedback {
     @apply status-badge;
     background-color: hsla(var(--status-feedback-bg));
-    color: hsl(var(--status-feedback-fg)); /* This correctly uses the HSL variable defined for --status-feedback-fg */
+    color: hsl(var(--status-feedback-fg)); 
   }
 
-  /* Mentor Dashboard Specific Styles */
-  .glass-panel-mentor {
+  /* Mentor & Student Dashboard Glass Panel Styles */
+  .glass-panel-mentor { /* Reused by Student Dashboard for similar panel effect */
     background-color: hsla(var(--glass));
     border: 1px solid hsla(var(--glass-border));
     @apply rounded-3xl p-6 shadow-2xl transition-all duration-300 ease-out;
@@ -213,7 +219,7 @@
     @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
   }
 
-  .student-card-new-badge::before {
+  .student-card-new-badge::before { /* Used by both student and mentor dashboard potentially */
     content: 'NEW';
     background-color: hsl(var(--accent-pink));
     @apply absolute top-2.5 right-2.5 text-white px-3 py-1.5 rounded-full text-xs font-semibold animate-blink-badge;
@@ -224,6 +230,7 @@
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing group-hover:animate-blink-caret;
   }
 
+  /* Mentor Dashboard Specific Message Bubble */
   .message-bubble-mentor {
     @apply bg-white/10 rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
   }
@@ -231,7 +238,8 @@
     border-left-color: hsl(var(--accent));
     @apply border-l-4 animate-wobble;
   }
-
+  
+  /* Mentor Dashboard Status Indicators */
   .status-mentor {
     @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
   }
@@ -245,7 +253,64 @@
     background-color: hsla(var(--status-mentor-reviewed-bg));
     color: hsl(var(--status-mentor-reviewed-fg));
   }
-}
 
-/* Utilities defined by tailwind.config.ts, no need to redefine here */
-/* .animate-float-slow, .animate-float-fast, etc. are generated by Tailwind if keyframes are in config */
+  /* Student Dashboard - Idea Card Status Borders */
+  .idea-card-base { /* Base for common idea card styles */
+    @apply glass-panel-mentor relative overflow-hidden transition-all duration-300 ease-out border-l-4;
+  }
+  .idea-card-base:hover {
+    @apply -translate-y-2 rotate-[2deg] shadow-[0_15px_35px_rgba(0,0,0,0.4)];
+  }
+  .idea-card-pending {
+    @apply idea-card-base border-warning animate-border-pulse-yellow;
+  }
+  .idea-card-under-review { /* Added for consistency if needed */
+    @apply idea-card-base border-l-blue-500 animate-border-pulse-blue; /* Assuming blue for review */
+  }
+  .idea-card-reviewed, .idea-card-feedback-provided {
+    @apply idea-card-base border-success;
+  }
+   .idea-card-approved {
+    @apply idea-card-base border-success;
+  }
+  .idea-card-rejected {
+    @apply idea-card-base border-destructive;
+  }
+
+  /* Student Dashboard - Status Badges (specific to student dashboard card design) */
+  .status-badge-student {
+    @apply inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold;
+  }
+  .status-badge-student-pending {
+    @apply status-badge-student;
+    background-color: hsla(var(--warning) / 0.2);
+    color: hsl(var(--warning));
+  }
+  .status-badge-student-under-review {
+    @apply status-badge-student;
+    background-color: hsla(var(--status-review-fg) / 0.2); /* Using review color */
+    color: hsl(var(--status-review-fg));
+  }
+  .status-badge-student-reviewed, .status-badge-student-feedback-provided, .status-badge-student-approved {
+    @apply status-badge-student;
+    background-color: hsla(var(--success) / 0.2);
+    color: hsl(var(--success));
+  }
+  .status-badge-student-rejected {
+    @apply status-badge-student;
+    background-color: hsla(var(--destructive) / 0.2);
+    color: hsl(var(--destructive));
+  }
+  
+  /* Student Dashboard - Mentor Feedback Preview */
+  .mentor-feedback-preview {
+    @apply mt-6 pt-6 border-t animate-fade-in-subtle;
+    border-top-color: hsla(var(--glass-border));
+  }
+  .mentor-feedback-header {
+    @apply flex items-center mb-2;
+  }
+  .mentor-avatar-preview {
+    @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-gradient-to-br from-accent-pink to-primary text-white;
+  }
+}

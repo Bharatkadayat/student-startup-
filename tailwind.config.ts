@@ -36,7 +36,7 @@ export default {
   				DEFAULT: 'hsl(var(--accent))',
   				foreground: 'hsl(var(--accent-foreground))'
   			},
-        'accent-pink': 'hsl(var(--accent-pink))', // New accent pink
+        'accent-pink': 'hsl(var(--accent-pink))', 
   			destructive: {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
@@ -63,14 +63,16 @@ export default {
   			},
         glass: 'hsla(var(--glass))',
         'glass-border': 'hsla(var(--glass-border))',
+        success: 'hsl(var(--success))',
+        warning: 'hsl(var(--warning))',
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)',
-        'xl': 'calc(var(--radius) + 4px)', // 16px if radius is 0.75rem (12px)
-        '2xl': 'calc(var(--radius) + 8px)', // 20px
-        '3xl': 'calc(var(--radius) + 12px)', // 24px - For glass panels
+        'xl': 'calc(var(--radius) + 4px)', 
+        '2xl': 'calc(var(--radius) + 8px)', 
+        '3xl': 'calc(var(--radius) + 12px)', 
   		},
   		keyframes: {
   			'accordion-down': {
@@ -85,27 +87,25 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(20px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'float': { // Combined float from login and mentor dashboard
-          '0%, 100%': { transform: 'translateY(0px) translateX(0px)' },
-          '25%': { transform: 'translateY(-20px) translateX(10px)'},
-          '50%': { transform: 'translateY(0px) translateX(20px)' },
-          '75%': { transform: 'translateY(20px) translateX(-10px)'},
+        'fade-in-subtle': { // Renamed from 'fadeIn' for clarity
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'float-particles': { // Specific for particle background
+        'float-particles': { 
             '0%': { transform: 'translateY(0) translateX(0) scale(1)', opacity: '0.3' },
             '25%': { transform: 'translateY(-80px) translateX(80px) scale(0.8)', opacity: '0.15' },
             '50%': { transform: 'translateY(20px) translateX(-20px) scale(1.1)', opacity: '0.4' },
             '75%': { transform: 'translateY(-40px) translateX(40px) scale(0.9)', opacity: '0.2' },
             '100%': { transform: 'translateY(0) translateX(0) scale(1)', opacity: '0.3' },
         },
-        'pulse-subtle': { // Renamed to avoid conflict with default pulse
+        'pulse-subtle': { 
             '0%, 100%': { transform: 'scale(1)' },
             '50%': { transform: 'scale(1.05)' },
         },
         'countUp': {
             to: { width: '100%' }
         },
-        'blink-badge': { // Renamed for clarity
+        'blink-badge': { 
             '0%, 100%': { opacity: '1' },
             '50%': { opacity: '0.7' },
         },
@@ -117,7 +117,7 @@ export default {
             'from, to': { borderColor: 'transparent' },
             '50%': { borderColor: 'hsl(var(--accent))' },
         },
-        'slideInRight': { // More specific name
+        'slideInRight': { 
             from: { transform: 'translateX(50px)', opacity: '0' },
             to: { transform: 'translateX(0)', opacity: '1' },
         },
@@ -125,22 +125,33 @@ export default {
             '0%, 100%': { transform: 'translateX(0)' },
             '25%': { transform: 'translateX(-5px)' },
             '75%': { transform: 'translateX(5px)' },
+        },
+        'border-pulse-yellow': {
+            '0%, 100%': { 'border-left-color': 'hsl(var(--warning))' },
+            '50%': { 'border-left-color': 'hsla(var(--warning) / 0.3)' },
+        },
+        'border-pulse-blue': { // For Under Review status
+            '0%, 100%': { 'border-left-color': 'hsl(var(--status-review-fg))' },
+            '50%': { 'border-left-color': 'hsla(var(--status-review-fg) / 0.3)' },
         }
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
-        'fade-in-up': 'fade-in-up 0.5s ease-out', 
-        'float-slow': 'float 10s ease-in-out infinite',
-        'float-fast': 'float 8s ease-in-out infinite',
+        'fade-in-up': 'fade-in-up 0.5s ease-out forwards', 
+        'fade-in-subtle': 'fade-in-subtle 0.8s ease-out forwards',
+        'float-slow': 'float-particles 10s ease-in-out infinite', // Use float-particles definition
+        'float-fast': 'float-particles 8s ease-in-out infinite',  // Use float-particles definition
         'float-particles': 'float-particles 15s infinite linear alternate',
         'pulse-subtle': 'pulse-subtle 2s infinite',
         'countUp': 'countUp 1.5s forwards',
         'blink-badge': 'blink-badge 2s infinite',
-        'typing': 'typing 3s steps(40, end)', // Removed 'infinite' for one-time typing
+        'typing': 'typing 3s steps(40, end)', 
         'blink-caret': 'blink-caret 0.75s step-end infinite',
         'slideInRight': 'slideInRight 0.3s ease-out',
         'wobble': 'wobble 0.5s ease',
+        'border-pulse-yellow': 'border-pulse-yellow 2s infinite',
+        'border-pulse-blue': 'border-pulse-blue 2s infinite',
   		}
   	}
   },
