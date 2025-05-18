@@ -17,53 +17,65 @@ body {
     --popover: 0 0% 100%;
     --popover-foreground: 225 25% 18%;
 
-    --card: 0 0% 99%; /* Almost white, rgba(255, 255, 255, 0.98) -> #FDFDFD */
+    --card: 0 0% 99%; 
     --card-foreground: 225 25% 18%;
 
-    --border: 220 10% 88%; /* Softer border */
+    --border: 220 10% 88%; 
     --input: 220 10% 88%;
 
-    --primary: 239 85% 66%; /* #6366F1 */
+    --primary: 244 80% 62%; /* Updated Primary Blue #6366F1 */
     --primary-foreground: 0 0% 98%; 
 
-    --secondary: 158 82% 42%; /* #10B981 */
+    --secondary: 158 82% 42%;
     --secondary-foreground: 0 0% 98%;
 
-    --accent: 158 82% 42%; /* Use secondary as accent for now */
-    --accent-foreground: 0 0% 98%;
+    --accent: 182 100% 50%; /* Updated Accent Teal #00f2ff */
+    --accent-foreground: 225 25% 10%; /* Darker for contrast on light teal */
+    --accent-pink: 327 100% 50%; /* New: #ff00aa */
+
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 239 85% 66%;
+    --ring: 244 80% 62%;
 
-    --radius: 0.75rem; /* 12px, increased from 0.5rem for new design */
+    --radius: 0.75rem; 
 
     /* Sidebar specific colors */
-    --sidebar-background: 225 25% 18%; /* Dark Slate Blue #1E293B */
-    --sidebar-foreground: 220 20% 90%; /* Light Gray for text #E2E8F0 */
+    --sidebar-background: 225 25% 18%; 
+    --sidebar-foreground: 220 20% 90%; 
     --sidebar-primary: var(--primary); 
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: 240 5% 25%; /* Darker accent for sidebar hover rgba(255,255,255,0.1) on dark bg */
-    --sidebar-accent-foreground: 0 0% 100%; /* White */
-    --sidebar-border: 225 20% 25%; /* Slightly lighter border for dark sidebar */
+    --sidebar-accent: 240 5% 25%; 
+    --sidebar-accent-foreground: 0 0% 100%; 
+    --sidebar-border: 225 20% 25%; 
     --sidebar-ring: var(--ring);
 
     /* Status colors from new design */
-    --status-review-bg: 158 82% 42% / 0.1; /* secondary with alpha */
-    --status-review-fg: 158 82% 38%; /* darker secondary */
-    --status-pending-bg: 39 92% 51% / 0.1; /* #F59E0B with alpha */
-    --status-pending-fg: 39 92% 45%; /* darker warning yellow */
-    --status-approved-bg: 145 63% 49% / 0.1; /* Generic Green with alpha */
-    --status-approved-fg: 145 63% 40%; /* Darker Generic Green */
-    --status-rejected-bg: 0 84% 60% / 0.1; /* Destructive with alpha */
+    --status-review-bg: 158 82% 42% / 0.1;
+    --status-review-fg: 158 82% 38%; 
+    --status-pending-bg: 39 92% 51% / 0.1; 
+    --status-pending-fg: 39 92% 45%; 
+    --status-approved-bg: 145 63% 49% / 0.1; 
+    --status-approved-fg: 145 63% 40%; 
+    --status-rejected-bg: 0 84% 60% / 0.1; 
     --status-rejected-fg: var(--destructive);
-    --status-feedback-bg: 239 85% 66% / 0.1; /* Primary with alpha */
+    --status-feedback-bg: 244 80% 62% / 0.1; /* Primary with alpha */
     --status-feedback-fg: var(--primary);
+
+    /* Glassmorphism colors for Mentor Dashboard */
+    --glass: 0 0% 100% / 0.1; /* white with 10% opacity */
+    --glass-border: 0 0% 100% / 0.15; /* white with 15% opacity */
+
+     /* New status colors for mentor dashboard */
+    --status-mentor-pending-bg: 39 100% 50% / 0.2; /* orange with 20% alpha */
+    --status-mentor-pending-fg: 39 100% 60%; /* orange */
+    --status-mentor-reviewed-bg: 120 100% 50% / 0.2; /* lime with 20% alpha */
+    --status-mentor-reviewed-fg: 120 100% 50%; /* lime */
   }
 
   .dark {
-    --background: 225 25% 10%; /* Darker background for dark mode */
+    --background: 225 25% 10%; 
     --foreground: 220 20% 90%;
 
     --muted: 225 20% 20%;
@@ -72,25 +84,27 @@ body {
     --popover: 225 25% 8%;
     --popover-foreground: 220 20% 90%;
 
-    --card: 225 25% 12%; /* Dark card */
+    --card: 225 25% 12%; 
     --card-foreground: 220 20% 90%;
 
     --border: 225 20% 25%;
     --input: 225 20% 25%;
 
-    --primary: 239 80% 70%; 
+    --primary: 244 75% 68%; /* Slightly lighter blue for dark mode */
     --primary-foreground: 0 0% 98%;
 
     --secondary: 158 75% 50%;
     --secondary-foreground: 0 0% 98%;
 
-    --accent: 158 75% 50%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 182 90% 55%; /* Slightly darker/desaturated teal for dark mode */
+    --accent-foreground: 0 0% 98%; /* White text on dark teal */
+    --accent-pink: 327 90% 55%;
+
 
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 239 80% 70%;
+    --ring: 244 75% 68%;
 
     /* Sidebar specific colors for dark theme - already dark by default from light theme */
     --sidebar-background: 225 25% 18%; 
@@ -108,8 +122,18 @@ body {
     --status-approved-fg: 145 55% 55%;
     --status-rejected-bg: 0 84% 60% / 0.15;
     --status-rejected-fg: 0 75% 65%;
-    --status-feedback-bg: 239 85% 66% / 0.15;
-    --status-feedback-fg: 239 80% 70%;
+    --status-feedback-bg: 244 75% 68% / 0.15; /* Primary (dark) with alpha */
+    --status-feedback-fg: var(--primary); /* Uses dark mode primary */
+    
+    /* Glassmorphism colors for Mentor Dashboard - Dark theme might need different glass*/
+    --glass: 225 15% 10% / 0.1; /* darker glass base for dark themes */
+    --glass-border: 0 0% 100% / 0.1; /* lighter border for contrast */
+
+    /* New status colors for mentor dashboard - dark theme */
+    --status-mentor-pending-bg: 39 100% 50% / 0.25; 
+    --status-mentor-pending-fg: 39 100% 65%; 
+    --status-mentor-reviewed-bg: 120 100% 50% / 0.25; 
+    --status-mentor-reviewed-fg: 120 100% 65%;
   }
 }
 
@@ -120,56 +144,25 @@ body {
   body {
     @apply bg-background text-foreground;
     min-height: 100vh;
-    /* display: flex; flex-direction: column; - Removed for grid layout in dashboard */
   }
-  main.flex-grow { /* Keep for non-dashboard pages like landing page */
+  main.flex-grow { 
     flex-grow: 1;
   }
 }
 
-/* Custom scrollbar for a more modern look */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: hsl(var(--muted) / 0.5);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--primary) / 0.7);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary));
-}
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: hsl(var(--muted) / 0.5); border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.7); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
 
-/* Keyframes for login page and new dashboard design */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
-}
+/* Keyframes (from tailwind.config.ts - these are for reference if not directly used in components) */
+/* @keyframes float { ... } */
+/* @keyframes fadeInUp { ... } */
 
-@keyframes fade-in-up {
-  0% {
-    opacity: 0;
-    transform: translateY(20px); /* Adjusted from 40px as per new CSS */
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0px);
-  }
-}
-
-.animate-float-slow {
-  animation: float 10s ease-in-out infinite;
-}
-.animate-float-fast {
-  animation: float 8s ease-in-out infinite;
-}
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s ease-out; /* Adjusted duration as per new CSS */
-}
+.animate-float-slow { animation: float 10s ease-in-out infinite; }
+.animate-float-fast { animation: float 8s ease-in-out infinite; }
+.animate-fade-in-up { animation: fade-in-up 0.5s ease-out; }
 
 .line-clamp-3 {
   display: -webkit-box;
@@ -178,23 +171,54 @@ body {
   overflow: hidden;
 }
 
-/* Specific status badge styles */
-.status-badge {
-  @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
+/* Student Dashboard status badges */
+.status-badge { @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium; }
+.status-badge-review { @apply bg-[hsl(var(--status-review-bg))] text-[hsl(var(--status-review-fg))]; }
+.status-badge-pending { @apply bg-[hsl(var(--status-pending-bg))] text-[hsl(var(--status-pending-fg))]; }
+.status-badge-approved { @apply bg-[hsl(var(--status-approved-bg))] text-[hsl(var(--status-approved-fg))]; }
+.status-badge-rejected { @apply bg-[hsl(var(--status-rejected-bg))] text-[hsl(var(--status-rejected-fg))]; }
+.status-badge-feedback { @apply bg-[hsl(var(--status-feedback-bg))] text-[hsl(var(--status-feedback-fg))]; }
+
+
+/* Mentor Dashboard Specific Styles */
+.glass-panel-mentor {
+  @apply bg-glass border border-glass-border rounded-3xl p-6 shadow-2xl transition-all duration-300 ease-out;
 }
-.status-badge-review {
-  @apply bg-[hsl(var(--status-review-bg))] text-[hsl(var(--status-review-fg))];
-}
-.status-badge-pending {
-  @apply bg-[hsl(var(--status-pending-bg))] text-[hsl(var(--status-pending-fg))];
-}
-.status-badge-approved {
-  @apply bg-[hsl(var(--status-approved-bg))] text-[hsl(var(--status-approved-fg))];
-}
-.status-badge-rejected {
-  @apply bg-[hsl(var(--status-rejected-bg))] text-[hsl(var(--status-rejected-fg))];
-}
-.status-badge-feedback {
-  @apply bg-[hsl(var(--status-feedback-bg))] text-[hsl(var(--status-feedback-fg))];
+.glass-panel-mentor:hover {
+  @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.3)];
 }
 
+.metric-value-animated::after {
+  content: attr(data-value);
+  @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
+}
+
+.student-card-new-badge::before {
+  content: 'NEW';
+  @apply absolute top-2.5 right-2.5 bg-accent-pink text-white px-3 py-1.5 rounded-full text-xs font-semibold animate-blink-badge;
+}
+
+.typing-text-effect {
+  @apply inline-block overflow-hidden border-r-2 border-accent whitespace-nowrap animate-typing;
+  /* animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite; - applied via tailwind animate classes */
+}
+
+.message-bubble-mentor {
+  @apply bg-white/10 rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
+}
+.message-bubble-mentor.unread {
+  @apply border-l-4 border-accent animate-wobble;
+}
+
+.status-mentor {
+  @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
+}
+.status-mentor-pending {
+  background-color: hsla(var(--status-mentor-pending-bg));
+  color: hsl(var(--status-mentor-pending-fg));
+  @apply animate-pulse-subtle;
+}
+.status-mentor-reviewed {
+  background-color: hsla(var(--status-mentor-reviewed-bg));
+  color: hsl(var(--status-mentor-reviewed-fg));
+}
