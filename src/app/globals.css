@@ -16,13 +16,6 @@
 
   /* This class will be dynamically added to body for the profile page light theme */
   body.profile-page-active-theme {
-    /* The AnimatedBackground component in RootLayout now provides the global dark background.
-       The profile page itself will use its own background style, overriding this if necessary,
-       or we can make AnimatedBackground conditional if a truly light page is needed.
-       For now, let's assume the profile page will style itself on top of the global dark animated bg.
-       If it needs a solid light bg, it will need to set it explicitly.
-       The text color for profile page is handled by its own components.
-    */
     background: linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%);
     color: hsl(var(--dark)); /* Dark text for light profile page bg */
   }
@@ -443,5 +436,4 @@
   }
 }
 
-```
-I've corrected the `.logo-profile-page` class in `src/app/globals.css` by changing `@apply text-decoration-none;` to `@apply no-underline;`. This will remove the underline from the logo link on the profile page and resolve the CSS syntax error.
+    
