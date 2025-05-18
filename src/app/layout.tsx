@@ -6,7 +6,6 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import AnimatedBackground from '@/components/layout/AnimatedBackground';
-// AppHeader and AppFooter are intentionally removed as per user request for a cleaner global layout
 
 const geistSans = Geist({
   variable: '--font-geist-sans',

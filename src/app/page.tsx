@@ -13,7 +13,6 @@ const LogoIcon = () => <Rocket className="w-6 h-6" />;
 
 const LandingPage = () => {
   const [headerScrolled, setHeaderScrolled] = useState(false);
-  const featuresRef = useRef<HTMLDivElement>(null);
   const [animatedStats, setAnimatedStats] = useState({
     founders: 0,
     mentors: 0,
@@ -39,10 +38,12 @@ const LandingPage = () => {
     const featureCards = document.querySelectorAll('.feature-card-landing-item');
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry, index) => {
+        entries.forEach((entry) => {
           if (entry.isIntersecting) {
+            // Get the delay from the --i custom property
+            const delay = parseFloat(entry.target.getAttribute('style')?.match(/--i:\s*(\d+)/)?.[1] || '0') * 0.1;
             entry.target.classList.add('animate-fadeInScroll');
-            entry.target.setAttribute('style', `animation-delay: ${index * 0.1}s`);
+            (entry.target as HTMLElement).style.animationDelay = `${delay}s`;
             observer.unobserve(entry.target);
           }
         });
@@ -51,32 +52,40 @@ const LandingPage = () => {
     );
     featureCards.forEach((card) => observer.observe(card));
 
-    // Animate stats (simple version)
+    // Animate stats
     const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
-    Object.keys(finalStats).forEach(key => {
+    const duration = 1500; // ms
+    const frameDuration = 1000 / 60; // 60fps
+    const totalFrames = Math.round(duration / frameDuration);
+
+    Object.keys(finalStats).forEach(keyStr => {
+      const key = keyStr as keyof typeof finalStats;
+      const target = finalStats[key];
+      const increment = target / totalFrames;
       let current = 0;
-      const target = finalStats[key as keyof typeof finalStats];
-      const increment = target / 50; // Animate over ~50 steps
-      const interval = setInterval(() => {
+      
+      const counter = setInterval(() => {
         current += increment;
         if (current >= target) {
           current = target;
-          clearInterval(interval);
+          clearInterval(counter);
         }
         setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(current.toFixed(key === 'raised' ? 1 : 0)) }));
-      }, 30); // Adjust speed here
+      }, frameDuration);
     });
+    
 
-    // Finalize typing animation
+    // Finalize typing animation for hero subtitle
     const typingElement = document.querySelector('.typing-text-landing-nexus');
     if (typingElement) {
-      setTimeout(() => {
-        typingElement.classList.add('typing-done'); // Can be used to hide caret
-      }, 3500); // Match animation duration
+      // The animation duration is set in CSS (3.5s for typing)
+      // After this, we might want to remove the blinking caret or change its style.
+      // For simplicity, we'll let CSS handle the caret blink indefinitely.
     }
 
     return () => {
       featureCards.forEach((card) => observer.unobserve(card));
+      // Clear any intervals if component unmounts, though for stats it completes quickly
     };
   }, [hasMounted]);
 
@@ -97,7 +106,7 @@ const LandingPage = () => {
   ];
 
 
-  if (!hasMounted) { // Prevent rendering potentially mismatched HTML on first client pass
+  if (!hasMounted) { 
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-light">
         <Rocket className="h-12 w-12 animate-ping text-primary mb-4" />
@@ -113,7 +122,7 @@ const LandingPage = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 header-container flex justify-between items-center">
           <Link href="/" className="logo flex items-center gap-3 text-decoration-none">
             <div className="logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl transition-transform duration-400 ease-in-out-cubic hover:rotate-[15deg] hover:scale-110">
-              <Rocket className="w-6 h-6" /> {/* Using Rocket as per your final HTML */}
+              <LogoIcon />
             </div>
             <span className="logo-text text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus Launchpad</span>
           </Link>
@@ -158,7 +167,7 @@ const LandingPage = () => {
       {/* Stats Section */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
         <div className="glass-card-landing stats p-8 md:p-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="stat-item text-center">
               <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.founders}+</div>
               <div className="stat-label text-sm text-gray uppercase tracking-wider">Student Founders</div>
@@ -274,7 +283,7 @@ const LandingPage = () => {
             <div className="footer-col">
               <Link href="/" className="footer-logo flex items-center gap-3 mb-6 text-decoration-none">
                 <div className="footer-logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl">
-                  <Rocket className="w-6 h-6" />
+                  <LogoIcon />
                 </div>
                 <span className="footer-logo-text text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus Launchpad</span>
               </Link>
@@ -282,9 +291,9 @@ const LandingPage = () => {
                 Empowering the next generation of student entrepreneurs with the resources, mentorship, and community to build impactful ventures.
               </p>
               <div className="social-links flex gap-4">
-                {[1,2,3,4].map(i => ( // Placeholder for actual social links
+                {[1,2,3,4].map(i => (
                   <a key={i} href="#" className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all">
-                    <Users className="w-5 h-5" /> {/* Placeholder icon */}
+                    <Users className="w-5 h-5" /> {/* Placeholder social icon */}
                   </a>
                 ))}
               </div>
@@ -317,3 +326,5 @@ const LandingPage = () => {
 };
 
 export default LandingPage;
+
+    

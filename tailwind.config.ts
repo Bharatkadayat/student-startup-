@@ -142,7 +142,7 @@ export default {
         'fadeInScroll': { // For landing page feature cards
             to: { opacity: '1', transform: 'translateY(0)' }
         },
-        'rotate': { // For landing page CTA
+        'rotate-cta': { // For landing page CTA
             from: { transform: 'rotate(0deg)' },
             to: { transform: 'rotate(360deg)' }
         }
@@ -165,7 +165,7 @@ export default {
         'gradient-text-landing': 'gradientText 6s ease infinite',
         'typing-landing-nexus': 'typing-landing-nexus 3.5s steps(40, end), blink-caret-landing-nexus 0.75s step-end infinite',
         'fadeInScroll': 'fadeInScroll 0.6s forwards',
-        'rotate-cta': 'rotate 20s linear infinite',
+        'rotate-cta': 'rotate-cta 20s linear infinite', // Changed from `rotate` to `rotate-cta` to avoid conflict
   		},
       backgroundImage: {
         'profile-page': 'linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%)',
