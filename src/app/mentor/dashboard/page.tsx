@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
-import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2, ShoppingBag, ClipboardList, CheckCircle2, Clock } from 'lucide-react';
+import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2, ShoppingBag, ClipboardList, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -19,10 +19,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
-import Image from 'next/image'; // For potential placeholder avatars if initials are not enough
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
+// Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -65,6 +65,7 @@ const MentorDashboardPage = () => {
   }, []);
 
   useEffect(() => {
+    setIsLoading(true);
     const relevantIdeas = mockIdeas.sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
     setIdeas(relevantIdeas);
     setFilteredIdeas(relevantIdeas);
@@ -90,15 +91,15 @@ const MentorDashboardPage = () => {
 
   const IdeaIcon = ({ title }: { title: string }) => {
     const lowerTitle = title.toLowerCase();
-    if (lowerTitle.includes("artisan") || lowerTitle.includes("marketplace")) return <ShoppingBag className="h-5 w-5 mr-2 text-purple-400" />;
+    if (lowerTitle.includes("artisan") || lowerTitle.includes("marketplace") || lowerTitle.includes("connect")) return <ShoppingBag className="h-5 w-5 mr-2 text-purple-400" />;
     if (lowerTitle.includes("ai") && (lowerTitle.includes("study") || lowerTitle.includes("learning"))) return <Brain className="h-5 w-5 mr-2 text-accent" />;
     if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-5 w-5 mr-2 text-green-400" />;
-    if (lowerTitle.includes("connect")) return <UsersIconLucide className="h-5 w-5 mr-2 text-blue-400" />;
+    if (lowerTitle.includes("connectu")) return <UsersIconLucide className="h-5 w-5 mr-2 text-blue-400" />;
     return <Lightbulb className="h-5 w-5 mr-2 text-yellow-400" />;
   };
 
   const StatusBadge = ({ status }: { status: Idea['status'] }) => {
-    let badgeClass = "status-badge-mentor-card-pending";
+    let badgeClass = "status-badge-mentor-card-pending"; // Default to pending
     let icon = <Clock className="mr-1.5 h-3.5 w-3.5" />;
 
     if (status === 'Pending Review') {
@@ -106,11 +107,12 @@ const MentorDashboardPage = () => {
       icon = <Clock className="mr-1.5 h-3.5 w-3.5" />;
     } else if (status === 'Under Review') {
       badgeClass = "status-badge-mentor-card-under-review";
-      icon = <ClipboardList className="mr-1.5 h-3.5 w-3.5" />;
+      icon = <ClipboardList className="mr-1.5 h-3.5 w-3.5" />; // Or Search icon
     } else if (status === 'FeedbackProvided') {
       badgeClass = "status-badge-mentor-card-feedback";
       icon = <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />;
     }
+    // Add cases for Approved, Rejected if needed
 
     return (
       <span className={cn("status-badge-mentor-card", badgeClass)}>
@@ -119,7 +121,8 @@ const MentorDashboardPage = () => {
     );
   };
 
-  if (!currentUser && !isLoading && !hasMounted) {
+
+  if (!currentUser && !isLoading && hasMounted === false) { // Adjusted loading/auth check
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
             <p className="text-xl text-white">Please log in to view your dashboard.</p>
@@ -127,12 +130,12 @@ const MentorDashboardPage = () => {
         </div>
     );
   }
-
+  
   return (
     <div className="relative flex-1 flex flex-col text-white overflow-hidden">
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        {particlesData.map(p => <Particle key={p.id} {...p} />)}
+        {hasMounted && particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
       <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-[1400px] mx-auto w-full">
@@ -145,11 +148,11 @@ const MentorDashboardPage = () => {
               Nexus
             </h1>
           </div>
-          <div className="flex items-center gap-3">
+           <div className="flex items-center gap-3">
             {currentUser && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                   <Button variant="ghost" className="relative h-10 w-10 md:h-12 md:w-12 rounded-full p-0">
+                  <Button variant="ghost" className="relative h-10 w-10 md:h-12 md:w-12 rounded-full p-0">
                     <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-base md:text-xl font-semibold shadow-md cursor-pointer">
                       {getInitials(currentUser.name)}
                     </div>
@@ -184,7 +187,7 @@ const MentorDashboardPage = () => {
             { icon: UsersIconLucide, title: "Active Students", value: stats.activeStudents, change: "↔ steady", color: "text-white" },
             { icon: Activity, title: "Response Rate", value: `${stats.responseRate}%`, change: "avg", color: "text-accent" },
           ].map((metric, idx) => (
-            <div key={idx} className="glass-panel-mentor flex flex-col items-center text-center p-6 rounded-2xl"> {/* Applied rounded-2xl for consistency */}
+            <div key={idx} className="glass-panel-mentor flex flex-col items-center text-center p-6 rounded-2xl">
               <metric.icon className={cn("w-8 h-8 mb-2", metric.color)} strokeWidth={1.5}/>
               <h3 className="text-sm font-medium text-slate-300 mb-1">{metric.title}</h3>
               <div className="text-3xl md:text-4xl font-bold relative metric-value-animated my-1" data-value={metric.value}>
@@ -195,7 +198,7 @@ const MentorDashboardPage = () => {
           ))}
         </div>
 
-        <div className="glass-panel-mentor mb-6 p-4 flex items-center rounded-xl"> {/* Ensure search bar is rounded */}
+        <div className="glass-panel-mentor mb-6 p-4 flex items-center rounded-xl">
             <Search className="h-5 w-5 text-slate-400 mr-3"/>
             <input
                 type="search"
@@ -206,7 +209,7 @@ const MentorDashboardPage = () => {
             />
         </div>
 
-        <div className="glass-panel-mentor p-6 rounded-2xl"> {/* Main submissions panel */}
+        <div className="glass-panel-mentor p-6 rounded-2xl">
           <h2 className="text-xl md:text-2xl font-semibold mb-6 flex items-center text-slate-100">
             <GraduationCap className="mr-3 w-6 h-6 md:w-7 md:h-7 text-primary" /> Student Submissions
           </h2>
@@ -222,7 +225,7 @@ const MentorDashboardPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredIdeas.map((idea) => {
                 const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24 * 3; // Extended new period to 3 days for demo
-                const hasIssues = idea.title.includes("ConnectU"); // Placeholder for issues badge
+                const hasIssues = idea.title.toLowerCase().includes("connectu"); // Placeholder for issues badge
 
                 return (
                   <Link key={idea.id} href={`/mentor/review/${idea.id}`} legacyBehavior>
@@ -283,3 +286,4 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
+
