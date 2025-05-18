@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '2mb', // Or any other appropriate size, default is 1mb
+    },
+  },
 };
 
 export default nextConfig;
