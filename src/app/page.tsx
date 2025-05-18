@@ -7,9 +7,9 @@ import Link from 'next/link';
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col min-h-[calc(100vh-var(--header-height,100px)-var(--footer-height,100px))]"> {/* Adjust height based on actual header/footer */}
+    <div className="flex flex-col min-h-[calc(100vh-var(--footer-height,0px))]"> {/* Adjusted: AppHeader height is 0 on this page */}
       {/* Hero Section */}
-      <section className="py-20 md:py-32 bg-gradient-to-br from-primary/10 via-background to-background">
+      <section className="py-20 md:py-32 bg-gradient-to-br from-primary/10 via-background to-background w-full">
         <div className="container mx-auto px-4 text-center">
           <Image 
             src="https://placehold.co/180x60.png?text=NexusLogo" 
@@ -33,7 +33,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features Section */}
-      <section className="py-16 bg-background">
+      <section className="py-16 bg-background w-full">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-semibold text-center mb-12">Why Choose Nexus Incubate?</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -62,7 +62,7 @@ export default function LandingPage() {
             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
               <CardHeader className="items-center text-center">
                 <div className="p-3 bg-secondary/20 rounded-full mb-3">
-                 <Cpu className="h-10 w-10 text-secondary-foreground" /> {/* Using Cpu as a stand-in for AI */}
+                 <Cpu className="h-10 w-10 text-secondary-foreground" />
                 </div>
                 <CardTitle>AI-Powered Analysis</CardTitle>
               </CardHeader>
@@ -86,7 +86,7 @@ export default function LandingPage() {
       </section>
 
       {/* Call to Action Section */}
-      <section className="py-20 bg-muted/50">
+      <section className="py-20 bg-muted/50 w-full">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl font-semibold mb-6">Ready to Ignite Your Idea?</h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">

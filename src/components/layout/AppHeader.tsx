@@ -16,14 +16,14 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useRouter, usePathname } from 'next/navigation';
 import { useSidebar } from '@/components/ui/sidebar';
-import { cn } from '@/lib/utils'; // Ensure cn is imported
+import { cn } from '@/lib/utils';
 import React, { useState, useEffect } from 'react';
 
 const AppHeader = () => {
   const { currentUser, logout, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleSidebar, isMobile: sidebarIsMobileContextValue } = useSidebar();
+  const { toggleSidebar, isMobile: sidebarIsMobileContextValue } = useSidebar(); // isMobile from context might be initially undefined on server
 
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -31,20 +31,24 @@ const AppHeader = () => {
     setHasMounted(true);
   }, []);
 
-  // Determine if the header should be hidden based on path, only if mounted and path matches
+  // Determine if the header should be hidden based on path, ONLY if mounted and path matches
   const shouldHideHeader = hasMounted && (pathname === '/' || pathname === '/login');
 
   if (shouldHideHeader) {
-    return null;
+    return null; // Completely remove header for landing and login pages after client mount
   }
-
-  // Determine if it's a dashboard page
-  // For SSR and initial client render (before hasMounted is true), make a best guess or default.
-  // After mount, use the reliable pathname.
+  
+  // For SSR and initial client render (before hasMounted is true), determine if it's a dashboard page
+  // or default to a non-dashboard style. This helps align server and client initial HTML.
+  const isLikelyDashboardPath = typeof window !== 'undefined' ? 
+    (window.location.pathname.startsWith('/student') || window.location.pathname.startsWith('/mentor') || window.location.pathname.startsWith('/admin'))
+    : false; // Assume false on server initially for pathname-dependent checks, or make more robust if needed
+  
   const isDashboardPage = hasMounted
     ? (pathname.startsWith('/student') || pathname.startsWith('/mentor') || pathname.startsWith('/admin'))
-    : (typeof window !== 'undefined' && (window.location.pathname.startsWith('/student') || window.location.pathname.startsWith('/mentor') || window.location.pathname.startsWith('/admin')));
+    : isLikelyDashboardPath;
 
+  // Use a reliable value for isMobile after mount, default to false for SSR/initial render
   const effectiveIsMobile = hasMounted ? sidebarIsMobileContextValue : false;
 
   const getInitials = (name: string = "") => {
@@ -69,7 +73,6 @@ const AppHeader = () => {
   };
 
   let leftHeaderContent;
-  // This logic needs to be consistent for SSR and initial client render for a given path type (dashboard vs non-dashboard)
   if (isDashboardPage) {
     if (effectiveIsMobile) { // Mobile dashboard: Menu button
       leftHeaderContent = (
@@ -82,13 +85,26 @@ const AppHeader = () => {
       leftHeaderContent = <div />;
     }
   } else { // Non-dashboard pages (e.g., error pages, or any future non-dashboard/non-landing/login pages)
-    // This will render on server and client initially if not landing/login
-    leftHeaderContent = (
+     // Only render if not landing/login AND mounted (to avoid hydration mismatch with server that would try to render this)
+     // If not mounted, server renders this part, client must match, then client updates if path is / or /login
+    leftHeaderContent = (!hasMounted || (hasMounted && !shouldHideHeader)) ? (
       <Link href="/" className="text-2xl font-bold text-primary hover:opacity-80 transition-opacity">
         Nexus Incubate
       </Link>
-    );
+    ) : null;
   }
+
+  // If we are on server or initial client render for landing/login, we need to render *something* to match server
+  // before hasMounted becomes true and allows shouldHideHeader to take effect.
+  if (!hasMounted && (pathname === '/' || pathname === '/login')) {
+    // Render a minimal, non-interactive header or placeholder to match potential server output for these paths
+    // Or, ensure server also knows not to render AppHeader for these paths if possible (more complex for layouts)
+    // For simplicity, we'll let the logic above render the default "Nexus Incubate" link or menu button
+    // and rely on the client-side `shouldHideHeader` to remove it post-hydration.
+    // This means a brief flash of the header might occur on / and /login.
+    // A more robust solution for no flash involves more complex server/client state synchronization or CSS hiding.
+  }
+
 
   return (
     <header className={cn(
@@ -145,8 +161,8 @@ const AppHeader = () => {
             </DropdownMenu>
           ) : (
              // Login button for non-dashboard pages, only if mounted and not landing/login
-             // (though this whole component returns null if on landing/login and mounted)
-             !isDashboardPage && hasMounted && (
+             // and AppHeader itself is not supposed to be hidden
+             !isDashboardPage && hasMounted && !shouldHideHeader && (
               <Button asChild variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90">
                 <Link href="/login">Login</Link>
               </Button>
