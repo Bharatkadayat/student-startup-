@@ -102,10 +102,29 @@ const LandingPage = () => {
         (typingElement as HTMLElement).style.borderRightColor = 'transparent'; // Make caret transparent
       }, typingAnimationDuration + caretBlinkDuration * 2); // Allow a couple of blinks after typing finishes
     }
+    
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href');
+        if (targetId && targetId !== '#') {
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, // Adjust for fixed header
+              behavior: 'smooth'
+            });
+          }
+        }
+      });
+    });
+
 
     return () => {
       featureCards.forEach((card) => observer.unobserve(card));
       counters.forEach(clearInterval);
+      // Remove scroll listeners if added
     };
   }, [hasMounted]);
 
@@ -239,7 +258,7 @@ const LandingPage = () => {
           </div>
           <div className="programs-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {programs.map((program, index) => (
-              <div key={index} className="glass-card-landing program-card p-10 flex flex-col">
+              <div key={index} className="glass-card-landing program-card p-10 flex flex-col opacity-0 transform translate-y-5" style={{ '--i': index + features.length } as React.CSSProperties}>
                 <div className="program-duration self-start inline-block bg-white/10 text-accent-light px-4 py-1.5 rounded-full text-xs font-semibold mb-6">{program.duration}</div>
                 <h3 className="feature-title text-2xl font-bold mb-4 text-white">{program.title}</h3>
                 <p className="feature-description text-gray text-base leading-relaxed mb-8">{program.description}</p>
@@ -252,7 +271,7 @@ const LandingPage = () => {
                   ))}
                 </ul>
                 <Button asChild variant="outline" className="btn-secondary-landing rounded-full mt-auto self-start px-6 py-2.5 text-sm font-semibold">
-                  <Link href="#">Learn More</Link>
+                  <Link href="#contact">Learn More</Link>
                 </Button>
               </div>
             ))}
@@ -329,7 +348,7 @@ const LandingPage = () => {
                 <h3 className="footer-links-title text-xl font-semibold text-white mb-6">{col.title}</h3>
                 <ul className="footer-links-list list-none space-y-4">
                   {col.links.map(link => (
-                    <li key={link} className="footer-link-landing"> {/* Changed class for consistency */}
+                    <li key={link} className="footer-link-landing"> 
                       <a href="#" className="text-gray hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">{link}</a>
                     </li>
                   ))}
@@ -347,5 +366,3 @@ const LandingPage = () => {
 };
 
 export default LandingPage;
-
-    

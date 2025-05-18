@@ -11,14 +11,14 @@ interface ShapeProps {
   size: number;
   top: string;
   left: string;
-  colorClass: string;
+  colorClass: string; // Now expects Tailwind background color class string
 }
 
 const Shape = ({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
   <div
     className={cn(
-      "shape absolute rounded-full opacity-30 animate-float-shapes", // Uses new animation
-      colorClass
+      "shape absolute rounded-full opacity-30 animate-float-shapes", // Uses updated animation
+      colorClass // Apply Tailwind background color class
     )}
     style={{
       width: `${size}px`,

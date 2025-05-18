@@ -38,12 +38,12 @@ export default function RootLayout({
       >
         <AnimatedBackground /> {/* Global animated background */}
         <AuthProvider>
-          <SidebarProvider>
-            {/* AppHeader is intentionally removed from RootLayout */}
+          <SidebarProvider> {/* SidebarProvider wraps main content for potential dashboard use */}
+            {/* AppHeader is intentionally removed from RootLayout; landing page has its own */}
             <main className="flex-grow z-10"> {/* Ensure main content is above background */}
               {children}
             </main>
-            {/* AppFooter is intentionally removed from RootLayout */}
+            {/* AppFooter is intentionally removed from RootLayout; landing page has its own */}
             <Toaster />
           </SidebarProvider>
         </AuthProvider>

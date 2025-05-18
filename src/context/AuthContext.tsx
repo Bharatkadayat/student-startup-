@@ -65,7 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           router.push('/admin/user-management');
           break;
         default:
-          router.push('/');
+          router.push('/'); // Fallback, should ideally be role-specific dashboard
       }
       return true;
     }
@@ -80,7 +80,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error("Error removing user from localStorage:", error);
     }
-    router.push('/');
+    router.push('/'); // Redirect to landing page on logout
   };
 
   return (

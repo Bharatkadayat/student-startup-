@@ -181,7 +181,7 @@
   /* Landing Page Feature Card Icon */
   .feature-icon-landing {
     @apply w-[70px] h-[70px] rounded-2xl flex items-center justify-center mb-6 bg-white/10 text-primary text-3xl transition-all ease-in-out;
-    transition-duration: 400ms; /* Explicitly set for clarity, Tailwind's default is 150ms */
+    transition-duration: 400ms; 
   }
   .glass-card-landing:hover .feature-icon-landing {
     background-image: theme('backgroundImage.primary-accent-gradient-landing');
@@ -238,6 +238,7 @@
   .status-mentor-text { @apply text-xs font-semibold; }
   .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse-subtle; } /* Or hsl(var(--warning)) */
   .status-mentor-text-reviewed { color: limegreen; @apply status-mentor-text; } /* Or hsl(var(--success)) */
+  
   .typing-text-effect { /* For student names on mentor cards */
     border-right-color: hsl(var(--accent)); 
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing; /* Use general typing animation */
@@ -277,7 +278,7 @@
   .action-btn-admin-danger:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
 
   /* Profile page specific styles */
-  .main-content-profile { @apply p-8 relative; } /* Ensure relative for potential absolute elements if any */
+  .main-content-profile { @apply p-8 relative; } 
   .header-profile { @apply flex justify-between items-center mb-8; }
   .page-title-profile { @apply text-3xl font-bold bg-gradient-to-r from-slate-800 to-primary bg-clip-text text-transparent; }
   .user-actions-profile { @apply flex gap-4; }
@@ -325,7 +326,7 @@
 
   /* Student Dashboard Idea Card Border Pulse Animations & Statuses */
   .student-dashboard-idea-card-pending { @apply border-l-4 border-yellow-500 animate-border-pulse-yellow; }
-  .student-dashboard-idea-card-under-review { @apply border-l-4 border-accent animate-border-pulse-blue; } /* Changed to use accent color */
+  .student-dashboard-idea-card-under-review { @apply border-l-4 border-accent animate-border-pulse-blue; } 
   .student-dashboard-idea-card-feedback-provided { @apply border-l-4 border-primary; }
   .student-dashboard-idea-card-approved { @apply border-l-4 border-green-500; }
   .student-dashboard-idea-card-rejected { @apply border-l-4 border-red-500; }
@@ -394,7 +395,7 @@
 @keyframes fadeInScroll {
     to { opacity: 1; transform: translateY(0); }
 }
-@keyframes rotate-cta { /* Renamed to avoid conflict */
+@keyframes rotate-cta { 
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }

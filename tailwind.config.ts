@@ -153,7 +153,7 @@ export default {
         'fade-in-up': 'fade-in-up 0.5s ease-out forwards', 
         'fade-in-subtle': 'fade-in-subtle 0.8s ease-out forwards',
         'gradient-flow': 'gradientFlow 20s ease infinite alternate',
-        'float-shapes': 'float-shapes 15s infinite linear', // Updated animation name
+        'float-shapes': 'float-shapes 15s infinite linear', 
         'pulse-subtle': 'pulse-subtle 2s infinite',
         'countUp': 'countUp 1.5s forwards',
         'blink-badge': 'blink-badge 2s infinite',
@@ -165,7 +165,7 @@ export default {
         'gradient-text-landing': 'gradientText 6s ease infinite',
         'typing-landing-nexus': 'typing-landing-nexus 3.5s steps(40, end), blink-caret-landing-nexus 0.75s step-end infinite',
         'fadeInScroll': 'fadeInScroll 0.6s forwards',
-        'rotate-cta': 'rotate-cta 20s linear infinite', // Changed from `rotate` to `rotate-cta` to avoid conflict
+        'rotate-cta': 'rotate-cta 20s linear infinite',
   		},
       backgroundImage: {
         'profile-page': 'linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%)',
