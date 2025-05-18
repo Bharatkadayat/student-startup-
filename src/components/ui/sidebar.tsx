@@ -134,7 +134,7 @@ const SidebarProvider = React.forwardRef<
               } as React.CSSProperties
             }
             className={cn(
-              "group/sidebar-wrapper flex flex-col flex-1 w-full", // MODIFIED: Added flex flex-col flex-1, removed has: class
+              "group/sidebar-wrapper flex flex-col flex-1 w-full",
               className
             )}
             ref={ref}
