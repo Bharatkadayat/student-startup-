@@ -11,7 +11,7 @@
 
   body {
     font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-    @apply bg-background text-foreground; /* Default dark theme for most pages */
+    @apply bg-background text-foreground flex flex-col min-h-screen; /* Default dark theme for most pages */
   }
   /* Specific class for profile page body for light theme */
   .profile-page body {
@@ -64,8 +64,12 @@
     --sidebar-ring: var(--ring);
 
     /* Glassmorphism colors for Dashboards (Dark theme default) */
-    --glass: 222 30% 12% / 0.85; /* Darker, less translucent for main panels */
-    --glass-border: 220 15% 30% / 0.7;
+    /* --glass: 255 255 255 / 0.15; /* From user's admin CSS: rgba(255, 255, 255, 0.15) */
+    /* --glass-border: 255 255 255 / 0.2; /* From user's admin CSS: rgba(255, 255, 255, 0.2) */
+
+    /* Original glass for mentor, adjusted for darkness */
+    --glass: 222 30% 12% / 0.75; /* Adjusted opacity */
+    --glass-border: 222 15% 30% / 0.5; /* Adjusted opacity */
 
     /* Status colors for Mentor Dashboard Idea Cards (as per image) */
     --status-mentor-card-pending-bg: 39 100% 50%; /* Orange-ish base for background */
@@ -75,14 +79,15 @@
     --status-mentor-card-feedback-bg: 145 63% 49%; /* Greenish base for background */
     --status-mentor-card-feedback-fg: 145 55% 55%; /* Greenish text */
 
-    /* Specific Idea Card for Mentor Dashboard (even darker) */
+    /* Specific Idea Card for Mentor Dashboard (even darker from image) */
     --mentor-idea-card-bg: 222 25% 9%; /* Very dark, slightly bluer */
     --mentor-idea-card-border: 220 10% 20%;
 
     /* Admin dashboard danger color & role badge colors */
-    --danger-admin: hsl(var(--destructive));
+    --danger-admin: hsl(var(--destructive)); /* Maps to --destructive */
+    --success: hsl(var(--secondary)); /* Maps to --secondary for mentor role badge */
 
-    /* Profile page specific background colors */
+    /* Profile page specific background colors (light theme) */
     --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 */
     --profile-page-bg-end: 220 25% 91%; /* #e2e8f0 */
     --profile-page-text: 222 39% 23%; /* var(--dark) #0f172a for profile page text */
@@ -126,11 +131,20 @@
   .idea-card-mentor-dashboard:hover {
     @apply transform -translate-y-1.5 shadow-2xl; /* Subtle lift */
   }
-  .idea-card-mentor-dashboard .student-card-new-badge::before { /* NEW Badge specific to these cards */
+
+  /* NEW Badge for Mentor idea cards (based on user's student-card.new::before) */
+  .student-card-new-badge::before {
     content: 'NEW';
     background-color: hsl(var(--accent-pink));
-    @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge;
+    @apply absolute top-2.5 right-2.5 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge z-10;
   }
+
+  /* Issues badge for mentor cards */
+   .issues-badge-mentor-card {
+    @apply absolute top-3 left-3 inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-destructive/80 text-destructive-foreground z-10;
+  }
+
+  /* Status badges for Mentor Idea Cards (pill shaped, icon + text) - These are the primary status badges */
   .status-badge-mentor-card {
     @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
   }
@@ -149,8 +163,18 @@
     background-color: hsla(var(--status-mentor-card-feedback-bg) / 0.2);
     color: hsl(var(--status-mentor-card-feedback-fg));
   }
-   .issues-badge-mentor-card {
-    @apply absolute top-3 left-3 inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-destructive/80 text-destructive-foreground;
+  
+  /* Status text for Mentor Dashboard message-like cards (from user's design) */
+  .status-mentor-text {
+    @apply text-xs font-semibold;
+  }
+  .status-mentor-text-pending { /* Orange text with pulse for "Pending Review" / "Under Review" */
+    color: orange; /* Direct color from user's CSS */
+    @apply status-mentor-text animate-pulse;
+  }
+  .status-mentor-text-reviewed { /* Lime/Green text for "Reviewed" */
+    color: lime; /* Direct color from user's CSS */
+    @apply status-mentor-text;
   }
 
 
@@ -167,25 +191,18 @@
     @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
   }
 
-  /* Global NEW badge for cards (used by student dashboard, mentor dashboard needs specific one) */
-  .student-card-new-badge::before {
-    content: 'NEW';
-    background-color: hsl(var(--accent-pink));
-    @apply absolute top-2.5 right-2.5 text-white px-3 py-1.5 rounded-full text-xs font-semibold animate-blink-badge;
-  }
-
   .typing-text-effect {
     border-right-color: hsl(var(--accent));
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing group-hover:animate-blink-caret;
   }
 
-  /* Mentor Dashboard General Message Bubble (inside idea cards if needed, or for other contexts) */
+  /* Mentor Dashboard Message Bubble (inside idea cards from user's design) */
   .message-bubble-mentor {
-    background: rgba(255, 255, 255, 0.1);
-    @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
+    background: rgba(255, 255, 255, 0.1); /* from user's .message-bubble */
+    @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[90%] animate-slideInRight text-sm text-slate-200;
   }
   .message-bubble-mentor.unread {
-    border-left-color: hsl(var(--accent));
+    border-left-color: hsl(var(--accent)); /* from user's .message-bubble.unread */
     @apply border-l-4 animate-wobble;
   }
 
@@ -222,7 +239,10 @@
   .admin-data-table tbody tr td { @apply py-5 px-5 bg-white/5 border-t border-white/10; }
   .admin-data-table tbody tr:hover td { @apply bg-white/10; }
   .admin-data-table tbody tr:hover { @apply transform transition-transform duration-300 ease-out translate-x-[5px]; }
-  .admin-data-table tr { @apply border-b-0; } .admin-data-table thead tr { @apply border-b-0; }
+  /* Ensure ShadCN default row borders don't interfere */
+  .admin-data-table tr { @apply border-b-0; }
+  .admin-data-table thead tr { @apply border-b-0; }
+
 
   /* Admin Action Buttons */
   .action-btn-admin { @apply py-2 px-4 rounded-lg text-sm font-medium cursor-pointer transition-all duration-300 border-none mr-2; }
@@ -287,4 +307,3 @@
   .stat-value-profile { @apply text-3xl font-bold mb-1 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent; }
   .stat-label-profile { @apply text-sm text-slate-500; }
 }
-
