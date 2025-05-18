@@ -31,7 +31,7 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
 );
 
 const MentorDashboardPage = () => {
-  const { currentUser, logout } = useAuth(); 
+  const { currentUser, logout } = useAuth();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [filteredIdeas, setFilteredIdeas] = useState<Idea[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -40,7 +40,7 @@ const MentorDashboardPage = () => {
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true);
+    setHasMounted(true); // Important for client-side only effects
     const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
@@ -55,13 +55,13 @@ const MentorDashboardPage = () => {
 
   const stats = useMemo(() => ({
     pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
-    unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length, 
+    unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length,
     activeStudents: new Set(ideas.map(idea => idea.studentId)).size,
-    responseRate: 87, 
+    responseRate: 87,
   }), [ideas]);
 
   useEffect(() => {
-    const relevantIdeas = mockIdeas.filter(idea => 
+    const relevantIdeas = mockIdeas.filter(idea =>
       idea.status === 'Pending Review' || idea.status === 'Under Review' || idea.status === 'FeedbackProvided'
     ).sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
     setIdeas(relevantIdeas);
@@ -87,13 +87,13 @@ const MentorDashboardPage = () => {
   };
 
   return (
-    <div className="relative flex-1 flex flex-col text-white overflow-hidden"> 
+    <div className="relative flex-1 flex flex-col text-white overflow-hidden">
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="relative z-0 flex-1 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full"> 
+      <div className="relative z-0 flex-1 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full">
         <header className="glass-panel-mentor mb-6 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -109,10 +109,10 @@ const MentorDashboardPage = () => {
                 {getInitials(currentUser.name)}
               </div>
             )}
-            <Button 
-              onClick={logout} 
-              variant="outline" 
-              className="text-white border-white/30 hover:bg-white/20 hover:text-white glass-panel-mentor !p-2.5 !rounded-lg"
+            <Button
+              onClick={logout}
+              variant="ghost" // Use ghost variant as a base
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/30 p-2.5 rounded-lg shadow-md backdrop-blur-sm"
               title="Logout"
             >
               <LogOut className="h-5 w-5" />
@@ -137,10 +137,10 @@ const MentorDashboardPage = () => {
             </div>
           ))}
         </div>
-        
+
         <div className="mb-6 glass-panel-mentor p-4 flex items-center">
             <Search className="h-5 w-5 text-slate-400 mr-3"/>
-            <input 
+            <input
                 type="search"
                 placeholder="Search submissions by title or student..."
                 className="w-full bg-transparent text-white placeholder-slate-400 focus:outline-none text-sm"
@@ -166,15 +166,15 @@ const MentorDashboardPage = () => {
               {filteredIdeas.map((idea) => {
                 const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24;
                 const isPending = idea.status === 'Pending Review' || idea.status === 'Under Review';
-                
+
                 return (
                   <Link key={idea.id} href={`/mentor/review/${idea.id}`} legacyBehavior>
-                    <a 
+                    <a
                        className={cn(
                         "glass-panel-mentor p-5 flex flex-col justify-between hover:!shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:border-accent/70 group animate-fade-in-up",
                         isNew && "student-card-new-badge"
                        )}
-                       style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}} 
+                       style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}}
                     >
                       <div>
                         <div className="flex items-center mb-3">
@@ -195,16 +195,16 @@ const MentorDashboardPage = () => {
                             </p>
                           </div>
                         </div>
-                        
+
                         <h4 className="text-lg font-semibold mb-2 flex items-center text-slate-50">
                           <IdeaIcon title={idea.title} />
                           {idea.title}
                         </h4>
 
-                        <div 
+                        <div
                           className={cn(
                             "message-bubble-mentor text-sm text-slate-200 line-clamp-2",
-                            isPending && "unread" 
+                            isPending && "unread"
                           )}
                         >
                           {idea.description}
@@ -212,7 +212,7 @@ const MentorDashboardPage = () => {
                       </div>
 
                       <div className="mt-4 pt-3 border-t border-glass-border flex justify-between items-center">
-                        <span 
+                        <span
                           className={cn(
                             "status-mentor",
                             isPending ? "status-mentor-pending" : "status-mentor-reviewed"
@@ -235,3 +235,4 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
+
