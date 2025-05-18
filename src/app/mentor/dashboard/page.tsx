@@ -78,7 +78,7 @@ const MentorDashboardPage = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredIdeas.map((idea) => (
-              <Card key={idea.id} className="flex flex-col shadow-lg hover:shadow-xl transition-shadow duration-300">
+              <Card key={idea.id} className="flex flex-col shadow-lg hover:shadow-xl hover:scale-[1.02] transform transition-all duration-300 ease-in-out">
                 <CardHeader>
                   <CardTitle className="text-xl truncate" title={idea.title}>{idea.title}</CardTitle>
                   <div className="text-sm text-muted-foreground space-y-1 mt-1">

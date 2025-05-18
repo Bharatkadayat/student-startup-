@@ -10,7 +10,7 @@ import type { Idea } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle, Eye, Edit3, ListChecks, Hourglass, CheckCircle2, XCircle } from 'lucide-react';
+import { PlusCircle, Eye, Edit3, ListChecks, Hourglass, CheckCircle2, XCircle, Lightbulb } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { format, parseISO } from 'date-fns';
 
@@ -33,7 +33,8 @@ const StudentDashboardPage = () => {
   useEffect(() => {
     if (currentUser) {
       // Simulate fetching ideas for the current student
-      const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id);
+      const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id)
+        .sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime()); // Newest first
       setIdeas(studentIdeas);
       setIsLoading(false);
     }
@@ -66,7 +67,7 @@ const StudentDashboardPage = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {ideas.map((idea) => (
-              <Card key={idea.id} className="flex flex-col shadow-lg hover:shadow-xl transition-shadow duration-300">
+              <Card key={idea.id} className="flex flex-col shadow-lg hover:shadow-xl hover:scale-[1.02] transform transition-all duration-300 ease-in-out">
                 <CardHeader>
                   <CardTitle className="text-xl truncate" title={idea.title}>{idea.title}</CardTitle>
                   <CardDescription>
