@@ -4,9 +4,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
-import AppHeader from '@/components/layout/AppHeader';
-import AppFooter from '@/components/layout/AppFooter';
-import { SidebarProvider } from '@/components/ui/sidebar'; // Added import
+// AppHeader and AppFooter are no longer imported or used
+import { SidebarProvider } from '@/components/ui/sidebar';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -34,12 +33,12 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}
       >
         <AuthProvider>
-          <SidebarProvider> {/* SidebarProvider now wraps AppHeader and main content */}
-            <AppHeader />
+          <SidebarProvider> {/* SidebarProvider remains as DashboardLayout might use its context */}
+            {/* <AppHeader /> was here */}
             <main className="flex-grow">
               {children}
             </main>
-            <AppFooter />
+            {/* <AppFooter /> was here */}
             <Toaster />
           </SidebarProvider>
         </AuthProvider>
