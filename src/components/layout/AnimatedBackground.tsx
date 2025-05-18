@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 interface ShapeProps {
@@ -11,21 +11,20 @@ interface ShapeProps {
   size: number;
   top: string;
   left: string;
-  colorClass: string; // Direct background style string (e.g., 'hsla(var(--primary) / 0.15)')
+  colorClass: string; 
 }
 
-// Memoized Shape component to prevent unnecessary re-renders
 const Shape = React.memo(({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
   <div
     className={cn(
-      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]" // Using animate-float-shapes from Tailwind config
+      "shape absolute rounded-full opacity-30 animate-float-shapes backdrop-blur-[40px]"
     )}
     style={{
       width: `${size}px`,
       height: `${size}px`,
       top,
       left,
-      background: colorClass, // Apply direct background style string
+      background: colorClass,
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
     }}
@@ -43,15 +42,15 @@ const AnimatedBackground = () => {
     const shapeColors = [ 
         'hsla(var(--primary) / 0.15)', 
         'hsla(var(--accent) / 0.15)', 
-        'hsla(var(--accent-pink) / 0.15)', // Ensure --accent-pink is defined in globals.css
-        'hsla(0, 0%, 100%, 0.05)' // Faint white for some shapes
+        'hsla(var(--accent-pink) / 0.15)', 
+        'hsla(0, 0%, 100%, 0.05)' 
     ];
-    const data = Array.from({ length: 12 }).map((_, i) => { // Number of shapes from new design
+    const data = Array.from({ length: 12 }).map((_, i) => {
       return {
         id: i,
         delay: Math.random() * 5,
         duration: Math.random() * 25 + 15, 
-        size: Math.random() * 300 + 100, // Size range from new design
+        size: Math.random() * 300 + 100, 
         top: `${Math.random() * 100}%`,
         left: `${Math.random() * 100}%`,
         colorClass: shapeColors[Math.floor(Math.random() * shapeColors.length)]
