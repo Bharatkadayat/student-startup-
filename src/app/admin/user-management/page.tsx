@@ -27,8 +27,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { BarChart, LineChart, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserEdit, History, LogOut, Search as SearchIcon, Edit3, Trash2 } from 'lucide-react';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, BarChart as ReBarChart, XAxis, YAxis, CartesianGrid, Bar } from '@/components/ui/chart';
+import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2 } from 'lucide-react';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { BarChart, XAxis, YAxis, CartesianGrid, Bar } from 'recharts';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
@@ -124,7 +125,7 @@ const UserManagementPage = () => {
 
   const recentActivity = [
     { id: 1, icon: Lightbulb, action: "New idea submitted", details: '"EcoSort AI" by Alex Chen', time: "2 min ago", color: "text-accent" },
-    { id: 2, icon: UserEdit, action: "User role changed", details: "Dr. Lee promoted to Mentor", time: "15 min ago", color: "text-destructive" },
+    { id: 2, icon: UserCog, action: "User role changed", details: "Dr. Lee promoted to Mentor", time: "15 min ago", color: "text-destructive" },
     { id: 3, icon: MessageSquare, action: "Feedback provided", details: "For 'ConnectU' by Bob", time: "1 hour ago", color: "text-primary" },
   ];
 
@@ -190,7 +191,7 @@ const UserManagementPage = () => {
         
         {/* User Management Table */}
         <div className="glass-panel-mentor col-span-12 lg:col-span-8">
-          <h2 className="text-xl font-semibold mb-4 flex items-center"><UserEdit className="mr-3 w-6 h-6 text-primary" />User Management</h2>
+          <h2 className="text-xl font-semibold mb-4 flex items-center"><UserCog className="mr-3 w-6 h-6 text-primary" />User Management</h2>
           <div className="mb-4 flex flex-col sm:flex-row justify-between items-center gap-2">
             <div className="relative w-full sm:w-auto flex-grow sm:flex-grow-0">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -274,17 +275,17 @@ const UserManagementPage = () => {
 
         {/* System Analytics */}
         <div className="glass-panel-mentor col-span-12 lg:col-span-4">
-          <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChart className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
+          <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
           <div className="h-[300px] w-full relative">
              <ChartContainer config={chartConfig} className="h-full w-full">
-                <ReBarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
+                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => value.slice(0, 3)} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} />
                   <ChartTooltip content={<ChartTooltipContent hideIndicator />} cursorClassName="fill-zinc-800" />
                   <Bar dataKey="ideas" fill="var(--color-ideas)" radius={4} />
                   <Bar dataKey="reviews" fill="var(--color-reviews)" radius={4} />
-                </ReBarChart>
+                </BarChart>
               </ChartContainer>
           </div>
         </div>
@@ -299,7 +300,7 @@ const UserManagementPage = () => {
                             <div className="flex items-center">
                                 <span className={cn("w-2 h-2 rounded-full mr-2", 
                                     activity.icon === Lightbulb ? "bg-accent" :
-                                    activity.icon === UserEdit ? "bg-destructive" : "bg-primary"
+                                    activity.icon === UserCog ? "bg-destructive" : "bg-primary"
                                 )}></span>
                                 <activity.icon className={cn("w-4 h-4 mr-2", activity.color)} />
                                 <span className="font-medium text-slate-200">{activity.action}</span>
@@ -318,3 +319,5 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+    
