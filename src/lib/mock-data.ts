@@ -1,4 +1,4 @@
-import type { User, Idea, Feedback, IdeaStatus, UserRole } from './types';
+import type { User, Idea, Feedback, IdeaStatus, UserRole, Milestone } from './types';
 
 export const mockUsers: User[] = [
   { id: 'user-admin-01', name: 'Admin User', email: 'admin@nexus.com', role: 'admin', password: 'password' },
@@ -9,16 +9,26 @@ export const mockUsers: User[] = [
   { id: 'user-student-03', name: 'Charlie Brown', email: 'charlie@nexus.com', role: 'student', password: 'password' },
 ];
 
+const sampleMilestones: Milestone[] = [
+  { id: 'm1', title: 'Market Research', status: 'Completed', dueDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() },
+  { id: 'm2', title: 'Develop MVP Prototype', status: 'In Progress', dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString() },
+  { id: 'm3', title: 'User Testing Phase 1', status: 'To Do', dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() },
+];
+
 export const mockIdeas: Idea[] = [
   {
     id: 'idea-01',
-    title: 'EcoSort - AI Waste Sorter',
+    title: 'EcoSort - AI Waste Sorter', // Matched image
     description: 'A smart bin that uses AI to automatically sort household waste into recyclables, compost, and landfill. Aims to improve recycling rates and reduce contamination.',
     studentId: 'user-student-01',
     studentName: 'Alice Wonderland',
-    status: 'Pending Review',
-    submissionDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
+    status: 'Pending Review', // Matched image (greenish badge, but text says Pending)
+    submissionDate: new Date('2025-05-17T10:00:00.000Z').toISOString(), // Matched image
     feedbackIds: [],
+    milestones: [
+        { ...sampleMilestones[0] },
+        { ...sampleMilestones[1], status: 'To Do' },
+    ]
   },
   {
     id: 'idea-02',
@@ -27,18 +37,24 @@ export const mockIdeas: Idea[] = [
     studentId: 'user-student-02',
     studentName: 'Bob The Builder',
     status: 'FeedbackProvided',
-    submissionDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days ago
+    submissionDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
     feedbackIds: ['feedback-01'],
+    milestones: sampleMilestones.map(m => ({...m}))
   },
   {
     id: 'idea-03',
-    title: 'StudyBuddy AI - Personalized Learning Paths',
+    title: 'StudyBuddy AI - Personalized Learning Paths', // Matched image
     description: 'An AI tutor that creates personalized learning paths for students based on their learning style, pace, and knowledge gaps. Integrates with existing educational content.',
     studentId: 'user-student-01',
     studentName: 'Alice Wonderland',
-    status: 'Under Review',
-    submissionDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+    status: 'Under Review', // Matched image (teal badge)
+    submissionDate: new Date('2025-05-18T11:00:00.000Z').toISOString(), // Matched image
     feedbackIds: [],
+    milestones: [
+        { ...sampleMilestones[0] },
+        { ...sampleMilestones[1] },
+        { ...sampleMilestones[2] },
+    ]
   },
    {
     id: 'idea-04',
@@ -46,8 +62,22 @@ export const mockIdeas: Idea[] = [
     description: 'A niche online marketplace for artisans to sell unique handmade goods directly to consumers. Focuses on storytelling and connecting buyers with makers.',
     studentId: 'user-student-03',
     studentName: 'Charlie Brown',
-    status: 'Pending Review',
+    status: 'Approved',
     submissionDate: new Date().toISOString(),
+    feedbackIds: ['feedback-02'],
+     milestones: [
+        { id: 'm1-art', title: 'Platform Design', status: 'Completed', dueDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
+        { id: 'm2-art', title: 'Vendor Onboarding Strategy', status: 'In Progress' },
+    ]
+  },
+  {
+    id: 'idea-05',
+    title: 'FoodPrint - Restaurant Waste Reduction',
+    description: 'An app that tracks food waste in restaurants and suggests optimized inventory ordering to reduce costs and environmental impact.',
+    studentId: 'user-student-02',
+    studentName: 'Bob The Builder',
+    status: 'Draft',
+    submissionDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
     feedbackIds: [],
   }
 ];
@@ -55,10 +85,41 @@ export const mockIdeas: Idea[] = [
 export const mockFeedback: Feedback[] = [
   {
     id: 'feedback-01',
-    ideaId: 'idea-02',
+    ideaId: 'idea-02', // ConnectU
     mentorId: 'user-mentor-01',
     mentorName: 'Dr. Elara Vance',
     comments: 'Interesting concept, Bob! The community aspect is strong. Consider the challenges of user acquisition and ensuring trust/safety on the platform. The monetization strategy needs further clarification.',
-    feedbackDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
+    feedbackDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    aiAnalysisCache: {
+      summary: "AI Summary for ConnectU: A promising hyperlocal skill-sharing platform with strong community potential.",
+      strengths: "Strengths: Community focus, addresses local needs, potential for diverse skill exchange.",
+      weaknesses: "Weaknesses: User acquisition, trust & safety mechanisms, clear monetization path needed.",
+      suggestions: "Suggestions: Implement robust verification, explore freemium or commission models, pilot in a small community.",
+      formattedFeedback: "This is a great start! To strengthen ConnectU, focus on building trust among users and explore clear ways the platform can generate revenue. Consider starting with a small, local pilot."
+    }
   },
+  {
+    id: 'feedback-02',
+    ideaId: 'idea-04', // ArtisanConnect
+    mentorId: 'user-mentor-02',
+    mentorName: 'Prof. Kenji Tanaka',
+    comments: 'Charlie, the ArtisanConnect idea has potential. The "storytelling" aspect is a good differentiator. You should focus on a specific niche of handmade goods initially to gain traction. Also, detail your marketing plan.',
+    feedbackDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'feedback-studybuddy',
+    ideaId: 'idea-03', // StudyBuddy AI
+    mentorId: 'user-mentor-01',
+    mentorName: 'Dr. Elara Vance',
+    comments: 'Alice, StudyBuddy AI is a strong concept. The personalization aspect is key. Ensure you address data privacy concerns thoroughly. The technical feasibility of real-time adaptation will be challenging but rewarding if achieved.',
+    feedbackDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'feedback-ecosort',
+    ideaId: 'idea-01', // EcoSort AI
+    mentorId: 'user-mentor-02',
+    mentorName: 'Prof. Kenji Tanaka',
+    comments: 'Alice, the EcoSort AI idea is innovative. Accuracy of AI sorting will be paramount. Consider the cost of the smart bin and the target consumer market carefully. Pilot testing in a controlled environment would be beneficial.',
+    feedbackDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+  }
 ];
