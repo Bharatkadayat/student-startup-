@@ -47,7 +47,7 @@
     /* Landing Page Specific Glass & Variables */
     --glass-landing-bg: 0 0% 100% / 0.1; /* hsla(0, 0%, 100%, 0.1) */
     --glass-landing-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
-    --radius-glass-card: 24px; /* Tailwind: rounded-4xl */
+    --radius-glass-card: 24px; /* Tailwind: rounded-3xl based on prev; HTML has 24px */
     --primary-accent-gradient-landing: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
 
     /* General Dashboard Glass Panels (Mentor, Admin, Student Dashboards) */
@@ -59,8 +59,8 @@
     --glass-login-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
 
     /* Profile Page (Dark Glassy Theme - for the custom profile page design) */
-    --glass-profile-page-bg: 0 0% 100% / 0.1;      /* hsla(0, 0%, 100%, 0.1) */
-    --glass-profile-page-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
+    --glass-profile-page-bg: 0 0% 5% / 0.5;      /* hsla(226, 90%, 5%, 0.5) - Semi-transparent darker */
+    --glass-profile-page-border: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Faint white border */
     --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
 
 
@@ -214,6 +214,11 @@
   .footer-link-landing a:hover {
     @apply text-white translate-x-1 transition-all duration-200 inline-block;
   }
+   .cta-background-pseudo { /* For CTA section on landing page */
+    content: '';
+    @apply absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-[radial-gradient(circle,hsla(0,0%,100%,.1)_0,transparent_70%)] animate-rotate-cta z-0;
+  }
+
 
   /* Mentor Dashboard Specific Card & Badges */
   .idea-card-mentor-dashboard {
@@ -258,9 +263,9 @@
   }
   /* Text-based Status for Mentor Dashboard Idea Cards (message-like view) */
   .status-mentor-text { @apply text-sm font-medium; }
-  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse; }
+  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse-subtle; }
   .status-mentor-text-reviewed { color: lime; @apply status-mentor-text; }
-  .typing-text-effect {
+  .typing-text-effect { /* Used on mentor dashboard student names */
     border-right-color: hsl(var(--accent));
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing;
   }
@@ -295,7 +300,7 @@
   .action-btn-admin-primary:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
   .action-btn-admin-danger { @apply action-btn-admin bg-destructive text-white; }
   .action-btn-admin-danger:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
-  .metric-value-animated::after {
+  .metric-value-animated::after { /* For admin stats */
     content: attr(data-value);
     position: absolute;
     left: 0;
@@ -312,22 +317,18 @@
   .role-mentor { background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); @apply role-badge; }
   .role-admin { background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); @apply role-badge; }
 
-  /* Base Button Style (for profile page design) - Renamed to avoid conflict */
-  .btn-base-profile-page {
-    @apply py-3 px-6 rounded-full font-semibold no-underline transition-all duration-300 ease-linear inline-flex items-center gap-2 border-none cursor-pointer;
-  }
 
-  /* Profile Page Specific Styles (Dark theme as per HTML) */
+  /* Profile Page Specific Styles (Dark theme from user's HTML for this specific profile page) */
   .header-profile-page {
-    @apply py-6 px-8 flex justify-between items-center;
+    @apply py-6 px-8 flex justify-between items-center; /* Used in profile/page.tsx */
   }
-  .logo-profile-page { @apply flex items-center gap-3 no-underline; }
-  .logo-icon-profile-page {
+  .logo-profile-page { @apply flex items-center gap-3 no-underline; } /* Used for header logo in profile */
+  .logo-icon-profile-page { /* For the rocket icon in profile header */
     @apply w-10 h-10 flex items-center justify-center rounded-lg text-white text-xl;
     background: var(--profile-page-gradient); /* Primary to Accent gradient */
     animation: shine 3s infinite;
   }
-  .logo-text-profile-page {
+  .logo-text-profile-page { /* For "Nexus" text in profile header */
     font-size: 1.5rem;
     font-weight: 700;
     background: linear-gradient(to right, hsl(var(--light)), hsl(var(--accent-light)));
@@ -335,19 +336,17 @@
     background-clip: text;
     color: transparent;
   }
-  .btn-profile-page-secondary {
+  .btn-profile-page-secondary { /* For "Back to Dashboard" button */
     @apply btn-base-profile-page text-light hover:bg-white/20 backdrop-blur-sm;
     background: hsla(var(--glass-profile-page-bg));
     border: 1px solid hsla(var(--glass-profile-page-border));
   }
   .profile-container-page { @apply max-w-3xl mx-auto p-8 w-full flex-grow; }
-  .profile-card-page {
+  .profile-card-page { /* Main glass card on profile page */
     background: hsla(var(--glass-profile-page-bg));
     backdrop-filter: blur(16px);
     border-radius: 24px; /* Matches --radius-glass-card */
-    border-width: 1px;
-    border-style: solid;
-    border-color: hsla(var(--glass-profile-page-border));
+    border: 1px solid hsla(var(--glass-profile-page-border));
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
     @apply p-8 transition-all duration-300 ease-in-out;
   }
@@ -366,15 +365,17 @@
   .profile-name-page {
     @apply text-3xl font-bold mb-2 flex items-center gap-4 text-light;
   }
-  .profile-name-input-profile {
+  .profile-name-input-profile { /* Specific for editable name input */
     @apply text-3xl font-bold bg-transparent border-none focus:ring-0 p-0 text-light w-auto;
   }
   .profile-role-page { @apply font-medium mb-4; color: hsl(var(--accent-light)); }
   .profile-bio-page { @apply text-gray leading-relaxed; }
-  .form-label-profile { @apply block mb-2 text-sm font-medium text-gray; }
+  
+  .form-group-profile-page { @apply mb-6 text-left; }
+  .form-label-profile-page { @apply block mb-2 text-sm font-medium text-gray; }
   .form-input-profile-page, .form-textarea-profile-page  {
     @apply w-full p-4 rounded-xl border text-light text-base transition-all duration-300;
-    background-color: rgba(15, 23, 42, 0.3); /* Corresponds to --dark with alpha */
+    background-color: rgba(15, 23, 42, 0.3); /* Corresponds to --dark with alpha for inputs */
     border-color: hsla(var(--glass-profile-page-border));
     backdrop-filter: blur(5px);
   }
@@ -382,43 +383,23 @@
     @apply outline-none ring-2 ring-primary border-primary shadow-[0_0_0_3px_hsla(var(--primary)/0.2)];
   }
   .form-textarea-profile-page { @apply min-h-[120px] resize-y; }
-  .form-group-profile { @apply mb-6 text-left; } /* From login form, reused for profile */
 
   .form-actions-profile-page { @apply flex gap-4 justify-end mt-8; }
-  .btn-profile-page-primary {
+  .btn-base-profile-page { /* Base button for profile page actions */
+    @apply py-3 px-6 rounded-full font-semibold no-underline transition-all duration-300 ease-linear inline-flex items-center gap-2 border-none cursor-pointer;
+  }
+  .btn-profile-page-primary { /* Save Changes button */
     @apply btn-base-profile-page;
     background: var(--profile-page-gradient);
     @apply text-white shadow-md hover:shadow-lg hover:-translate-y-0.5;
   }
-  .btn-profile-page-secondary.cancel {
+  .btn-profile-page-secondary.cancel { /* Cancel button */
      background: hsla(var(--glass-profile-page-bg));
      border: 1px solid hsla(var(--glass-profile-page-border));
      @apply btn-base-profile-page text-light hover:bg-white/20;
   }
-  .social-link-profile {
-    @apply w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out text-gray hover:text-primary;
-    background-color: hsla(var(--glass-profile-page-bg));
-    border: 1px solid hsla(var(--glass-profile-page-border));
-  }
-  .social-link-profile:hover {
-    background-color: hsla(var(--primary) / 0.1);
-    transform: translateY(-2px);
-  }
-  .badge-student-profile-page { @apply bg-primary/20 text-primary px-2.5 py-1 text-xs font-semibold rounded-full; }
-  .badge-mentor-profile-page { @apply bg-success/20 text-success px-2.5 py-1 text-xs font-semibold rounded-full; }
-  .badge-admin-profile-page { @apply bg-destructive/20 text-destructive px-2.5 py-1 text-xs font-semibold rounded-full; }
-  .ideas-grid-profile { @apply grid grid-cols-1 md:grid-cols-2 gap-4 mt-4; }
-  .idea-card-profile {
-    background-color: hsla(var(--glass-profile-page-bg));
-    border: 1px solid hsla(var(--glass-profile-page-border));
-    @apply p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow;
-  }
-  .idea-title-profile { @apply font-semibold text-light flex items-center gap-2 mb-1; }
-  .status-profile-approved { @apply text-xs bg-success/20 text-success px-2 py-0.5 rounded-full; }
-  .status-profile-pending { @apply text-xs bg-warning/20 text-warning px-2 py-0.5 rounded-full; }
 
-
-  /* Student Dashboard Specific Card Border Pulse Animations & Status Badges */
+  /* Student Dashboard Idea Card Status Borders & Pulse */
   .student-dashboard-idea-card-pending { @apply border-l-4 border-yellow-500 animate-border-pulse-yellow; }
   .student-dashboard-idea-card-under-review { @apply border-l-4 border-sky-500 animate-border-pulse-blue; }
   .student-dashboard-idea-card-feedback-provided { @apply border-l-4 border-primary; }
@@ -426,7 +407,7 @@
   .student-dashboard-idea-card-rejected { @apply border-l-4 border-red-500; }
   .student-dashboard-idea-card-draft { @apply border-l-4 border-primary; }
 
-  /* Student Dashboard Status Badges (Glassy Theme - used on Student Dashboard page) */
+  /* Student Dashboard Glassy Status Badges */
   .status-badge-student-glassy {
     @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold;
   }
@@ -460,7 +441,7 @@
       color: hsl(var(--status-student-draft-fg));
       @apply status-badge-student-glassy;
   }
-   .submit-btn-student-dashboard {
+  .submit-btn-student-dashboard { /* For "Create New Idea" on student dash header panel */
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink)));
     @apply inline-flex items-center justify-center py-2 px-5 rounded-lg text-base font-semibold text-white shadow-lg transition-all duration-300 animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl;
   }
@@ -482,7 +463,7 @@
   .logo-container-login { @apply mb-10 relative; }
   .logo-icon-login {
     @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
-    background-image: var(--gradient); /* Primary to Accent gradient */
+    background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
     animation: shine 3s infinite;
   }
   .logo-container-login:hover .logo-icon-login {
@@ -507,7 +488,7 @@
   }
   .btn-login-primary {
     @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out shadow-lg hover:-translate-y-0.5 hover:shadow-xl;
-    background-image: var(--gradient);
+    background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
   }
   .btn-google {
     @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out border;
@@ -538,5 +519,3 @@
       radial-gradient(circle at 80% 70%, hsl(var(--accent)/0.15) 0%, transparent 30%);
   }
 }
-
-    
