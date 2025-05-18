@@ -3,13 +3,22 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockIdeas, mockUsers, mockFeedback } from '@/lib/mock-data'; // Added mockFeedback
+import { mockIdeas, mockUsers, mockFeedback } from '@/lib/mock-data';
 import type { Idea, Feedback as FeedbackType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Plus, Lightbulb, Rocket, Brain, Recycle, Utensils, Loader2, CheckCircle2, Clock, ChevronRight, LogOut, User } from 'lucide-react';
+import { Plus, Lightbulb, Rocket, Brain, Recycle, Utensils, Loader2, CheckCircle2, Clock, ChevronRight, LogOut, User, XCircle, MessageSquare as MessageSquareIcon, UserCircle2, LayoutDashboard } from 'lucide-react';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useRouter } from 'next/navigation';
 
 // Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
@@ -32,36 +41,36 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
 const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
-  let icon = <Clock className="w-5 h-5 mr-1.5" />;
-  let textClass = "status-badge-student-pending";
+  let icon = <Clock className="w-4 h-4 mr-1.5" />; // Adjusted size
+  let badgeClass = "status-badge-student-pending";
 
   switch (status) {
     case 'Pending Review':
-      icon = <Clock className="w-5 h-5 mr-1.5" />;
-      textClass = "status-badge-student-pending";
+      icon = <Clock className="w-4 h-4 mr-1.5" />;
+      badgeClass = "status-badge-student-pending";
       break;
     case 'Under Review':
-      icon = <Loader2 className="w-5 h-5 mr-1.5 animate-spin" />;
-      textClass = "status-badge-student-under-review";
+      icon = <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />;
+      badgeClass = "status-badge-student-under-review";
       break;
     case 'FeedbackProvided':
-      icon = <CheckCircle2 className="w-5 h-5 mr-1.5" />;
-      textClass = "status-badge-student-feedback-provided";
+      icon = <MessageSquareIcon className="w-4 h-4 mr-1.5" />; // Using MessageSquareIcon for feedback
+      badgeClass = "status-badge-student-feedback-provided";
       break;
     case 'Approved':
-      icon = <CheckCircle2 className="w-5 h-5 mr-1.5" />;
-      textClass = "status-badge-student-approved";
+      icon = <CheckCircle2 className="w-4 h-4 mr-1.5" />;
+      badgeClass = "status-badge-student-approved";
       break;
     case 'Rejected':
-      icon = <XCircle className="w-5 h-5 mr-1.5" />;
-      textClass = "status-badge-student-rejected";
+      icon = <XCircle className="w-4 h-4 mr-1.5" />;
+      badgeClass = "status-badge-student-rejected";
       break;
     default:
-      icon = <Clock className="w-5 h-5 mr-1.5" />;
-      textClass = "status-badge-student-pending";
+      icon = <Clock className="w-4 h-4 mr-1.5" />;
+      badgeClass = "status-badge-student-pending";
   }
   return (
-    <span className={cn("status-badge-student", textClass)}>
+    <span className={cn("status-badge-student", badgeClass)}>
       {icon}
       <span>{status}</span>
     </span>
@@ -72,7 +81,7 @@ const IdeaIcon = ({ title }: { title: string }) => {
   const lowerTitle = title.toLowerCase();
   if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-6 w-6 text-accent mr-3" />;
   if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-6 w-6 text-green-400 mr-3" />;
-  if (lowerTitle.includes("connect")) return <Users className="h-6 w-6 text-blue-400 mr-3" />;
+  if (lowerTitle.includes("connect")) return <UsersIcon className="h-6 w-6 text-blue-400 mr-3" />;
   if (lowerTitle.includes("food") || lowerTitle.includes("restaurant")) return <Utensils className="h-6 w-6 text-orange-400 mr-3" />;
   return <Lightbulb className="h-6 w-6 text-yellow-400 mr-3" />;
 };
@@ -80,6 +89,7 @@ const IdeaIcon = ({ title }: { title: string }) => {
 
 const StudentDashboardPage = () => {
   const { currentUser, logout } = useAuth();
+  const router = useRouter();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [particlesData, setParticlesData] = useState<Array<{id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string}>>([]);
@@ -87,11 +97,11 @@ const StudentDashboardPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    const data = Array.from({ length: 20 }).map((_, i) => ({ // Increased particle count
+    const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
       duration: Math.random() * 15 + 10,
-      size: Math.random() * 100 + 50, // Slightly larger particles
+      size: Math.random() * 80 + 40, // Slightly larger particles
       top: `${Math.random() * 100}%`,
       left: `${Math.random() * 100}%`,
       colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-primary/20'][Math.floor(Math.random() * 3)]
@@ -102,6 +112,7 @@ const StudentDashboardPage = () => {
   useEffect(() => {
     if (currentUser) {
       setIsLoading(true);
+      // Simulate fetching data
       setTimeout(() => {
         const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id)
           .sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
@@ -118,20 +129,28 @@ const StudentDashboardPage = () => {
       case 'FeedbackProvided': return 'idea-card-feedback-provided';
       case 'Approved': return 'idea-card-approved';
       case 'Rejected': return 'idea-card-rejected';
-      default: return 'border-transparent';
+      default: return 'border-transparent'; // Or a default border color
     }
   };
 
+  if (!currentUser && !isLoading) { // Handle case where user is not logged in but loading is finished
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+            <p className="text-xl text-white">Please log in to view your dashboard.</p>
+            <Button onClick={() => router.push('/login')} className="mt-4 bg-primary hover:bg-primary/90">Login</Button>
+        </div>
+    );
+  }
+  
   return (
     <div className="relative flex-1 flex flex-col text-white overflow-x-hidden min-h-screen">
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none"> {/* particles container */}
+      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
       <div className="relative z-0 max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-        {/* In-Page Header */}
-        <header className="glass-panel-mentor mb-6 flex justify-between items-center p-4">
+        <header className="glass-panel-mentor mb-8 flex justify-between items-center p-4">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
               <Lightbulb className="w-7 h-7 text-white" />
@@ -142,22 +161,36 @@ const StudentDashboardPage = () => {
           </div>
           <div className="flex items-center gap-3">
             {currentUser && (
-              <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-base md:text-xl font-semibold shadow-md">
-                {getInitials(currentUser.name)}
-              </div>
+               <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-10 w-10 md:h-12 md:h-12 rounded-full p-0">
+                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-base md:text-xl font-semibold shadow-md cursor-pointer">
+                      {getInitials(currentUser.name)}
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 bg-slate-800/90 text-white border-slate-700 backdrop-blur-md" align="end">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{currentUser.name}</p>
+                      <p className="text-xs leading-none text-slate-300">{currentUser.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-slate-700" />
+                  <DropdownMenuItem onClick={() => router.push('/profile')} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <UserCircle2 className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={logout} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
-            <Button 
-              onClick={logout} 
-              variant="outline" 
-              className="text-white border-white/30 hover:bg-white/20 hover:text-white glass-panel-mentor !p-2.5 !rounded-lg"
-              title="Logout"
-            >
-              <LogOut className="h-5 w-5" />
-            </Button>
           </div>
         </header>
 
-        {/* Main Content Section */}
         <div className="glass-panel-mentor p-6">
           <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-100">
             <Rocket className="mr-3 w-7 h-7 text-primary" /> My Startup Ideas ({ideas.length})
@@ -175,7 +208,7 @@ const StudentDashboardPage = () => {
               <p className="text-base text-slate-300 max-w-md mx-auto mb-6">
                 Every groundbreaking venture starts with a spark. Share yours and let us help you nurture it.
               </p>
-              <Button asChild size="lg" className="bg-gradient-to-r from-primary via-accent-pink to-accent hover:shadow-xl text-white text-base px-8 py-3.5 rounded-xl shadow-lg transform hover:-translate-y-0.5 transition-all animate-pulse-subtle">
+              <Button asChild size="lg" className="submit-idea-button-student">
                 <Link href="/student/submit-idea">
                   <Plus className="mr-2 h-5 w-5" /> Create New Idea
                 </Link>
@@ -196,9 +229,9 @@ const StudentDashboardPage = () => {
                     className={cn(
                       "idea-card-base", 
                       getIdeaCardStatusClass(idea.status),
-                      isNew && "student-card-new-badge"
+                      isNew && "student-card-new-badge" // Animated "NEW" badge via CSS
                     )}
-                    style={{animationDelay: `${index * 0.1}s`}} // Staggered animation
+                    style={{animationDelay: `${index * 0.1}s`}}
                   >
                     <Link href={`/student/idea/${idea.id}`} className="block p-5 h-full flex flex-col justify-between group">
                       <div>
@@ -245,7 +278,7 @@ const StudentDashboardPage = () => {
             </div>
           )}
            <div className="mt-10 text-center">
-            <Button asChild size="lg" className="bg-gradient-to-r from-primary via-accent-pink to-accent hover:shadow-xl text-white text-base px-10 py-4 rounded-xl shadow-lg transform hover:-translate-y-1 transition-all animate-pulse-subtle">
+             <Button asChild size="lg" className="submit-idea-button-student">
                 <Link href="/student/submit-idea">
                     <Plus className="mr-2 h-5 w-5" /> Create New Idea
                 </Link>
@@ -258,3 +291,5 @@ const StudentDashboardPage = () => {
 };
 
 export default StudentDashboardPage;
+
+    

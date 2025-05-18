@@ -27,11 +27,20 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2 } from 'lucide-react';
+import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2, LayoutDashboard } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { BarChart, XAxis, YAxis, CartesianGrid, Bar } from 'recharts';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useRouter } from 'next/navigation';
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
 
@@ -54,6 +63,7 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
 
 const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
+  const router = useRouter();
   const [users, setUsers] = useState<User[]>(mockUsers);
   const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
   const [searchTerm, setSearchTerm] = useState('');
@@ -70,7 +80,7 @@ const UserManagementPage = () => {
       size: Math.random() * 100 + 50,
       top: `${Math.random() * 100}%`,
       left: `${Math.random() * 100}%`,
-      colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-destructive/30'][Math.floor(Math.random() * 3)] // Using theme colors for particles
+      colorClass: ['bg-accent/30', 'bg-accent-pink/30', 'bg-destructive/30'][Math.floor(Math.random() * 3)] 
     }));
     setParticlesData(data);
   }, []);
@@ -104,9 +114,9 @@ const UserManagementPage = () => {
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: 87,
-    messages: 256,
-    pendingActions: 19
+    activeIdeas: 87, // Placeholder
+    messages: 256, // Placeholder
+    pendingActions: 19 // Placeholder
   }), [users]);
 
   const chartData = [
@@ -128,7 +138,7 @@ const UserManagementPage = () => {
     { id: 3, icon: MessageSquare, action: "Feedback provided", details: "For 'ConnectU' by Bob", time: "1 hour ago", dotColor: "bg-primary" },
   ];
 
-  if (!hasMounted) {
+  if (!currentUser && !hasMounted && users.length === 0) { // Adjusted loading/auth check
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
         <Shield className="h-16 w-16 animate-pulse text-primary mb-4" />
@@ -136,7 +146,7 @@ const UserManagementPage = () => {
       </div>
     );
   }
-
+  
   return (
     <div className="relative min-h-screen text-white overflow-x-hidden bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
       <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -155,18 +165,33 @@ const UserManagementPage = () => {
           </div>
           <div className="flex items-center gap-3">
             {currentUser && (
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-destructive flex items-center justify-center text-xl font-semibold shadow-md">
-                    {getInitials(currentUser.name)}
-                </div>
+               <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                   <Button variant="ghost" className="relative h-12 w-12 rounded-full p-0">
+                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-destructive flex items-center justify-center text-xl font-semibold shadow-md cursor-pointer">
+                      {getInitials(currentUser.name)}
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 bg-slate-800/90 text-white border-slate-700 backdrop-blur-md" align="end">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{currentUser.name}</p>
+                      <p className="text-xs leading-none text-slate-300">{currentUser.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-slate-700"/>
+                  <DropdownMenuItem onClick={() => router.push('/profile')} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <UserCircle2 className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={logout} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
-             <Button
-              onClick={logout}
-              variant="ghost"
-              className="bg-white/10 hover:bg-white/20 text-white border border-white/30 p-2.5 rounded-lg shadow-md backdrop-blur-sm"
-              title="Logout"
-            >
-              <LogOut className="h-5 w-5" />
-            </Button>
           </div>
         </header>
 
@@ -176,7 +201,7 @@ const UserManagementPage = () => {
           { icon: MessageSquare, title: "Messages", value: stats.messages, change: "64 unread", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "↓3 resolved", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6"> {/* p-6 from glass-panel-mentor */}
+          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6">
             <stat.icon className={cn("w-8 h-8 mb-3", stat.color)} strokeWidth={1.5} />
             <h3 className="text-sm font-medium text-slate-300 mb-1">{stat.title}</h3>
             <div className="stat-value metric-value-animated" data-value={stat.value}>
@@ -229,7 +254,7 @@ const UserManagementPage = () => {
                         {user.role}
                       </span>
                     </TableCell>
-                    <TableCell>{format(new Date(), "MMM dd, yyyy")}</TableCell>
+                    <TableCell>{format(new Date(), "MMM dd, yyyy")}</TableCell> {/* Placeholder date */}
                     <TableCell className="text-right">
                       <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                         <Edit3 className="mr-1 h-3 w-3" /> Edit
@@ -271,7 +296,7 @@ const UserManagementPage = () => {
 
         <div className="glass-panel-mentor col-span-12 lg:col-span-4">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
-          <div className="h-[300px] w-full relative mt-4"> {/* Added mt-4 for spacing from title */}
+          <div className="h-[300px] w-full relative mt-4"> 
              <ChartContainer config={chartConfig} className="h-full w-full">
                 <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
@@ -287,7 +312,7 @@ const UserManagementPage = () => {
 
         <div className="glass-panel-mentor col-span-12">
             <h2 className="text-xl font-semibold mb-4 flex items-center"><History className="mr-3 w-6 h-6 text-accent-pink" />Recent Activity</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"> {/* Used grid for layout */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {recentActivity.map((activity, index) => (
                     <div key={activity.id} className="bg-white/5 p-4 rounded-xl animate-fadeInRow" style={{animationDelay: `${index * 0.1}s`}}>
                         <div className="flex items-center justify-between text-sm mb-1.5">
@@ -298,7 +323,7 @@ const UserManagementPage = () => {
                             </div>
                             <span className="text-xs text-slate-400">{activity.time}</span>
                         </div>
-                        <p className="text-sm text-slate-300 pl-7">{activity.details}</p> {/* Adjusted pl for alignment */}
+                        <p className="text-sm text-slate-300 pl-7">{activity.details}</p>
                     </div>
                 ))}
             </div>
@@ -310,3 +335,5 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+    

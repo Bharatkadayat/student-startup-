@@ -6,10 +6,19 @@ import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
-import { Lightbulb, User, Inbox, MessageSquare, Users, Activity, GraduationCap, Search, Eye, Edit, Brain, Recycle, LogOut } from 'lucide-react';
+import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIcon, Activity, GraduationCap, Search, Eye, Edit, Brain, Recycle, LogOut, UserCircle2, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useRouter } from 'next/navigation';
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
@@ -32,6 +41,7 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
 
 const MentorDashboardPage = () => {
   const { currentUser, logout } = useAuth();
+  const router = useRouter();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [filteredIdeas, setFilteredIdeas] = useState<Idea[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -40,7 +50,7 @@ const MentorDashboardPage = () => {
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
-    setHasMounted(true); // Important for client-side only effects
+    setHasMounted(true); 
     const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
@@ -55,12 +65,13 @@ const MentorDashboardPage = () => {
 
   const stats = useMemo(() => ({
     pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
-    unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length,
+    unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length, // Simplified, ideally real unread count
     activeStudents: new Set(ideas.map(idea => idea.studentId)).size,
-    responseRate: 87,
+    responseRate: 87, // Placeholder
   }), [ideas]);
 
   useEffect(() => {
+    // Simulate fetching data
     const relevantIdeas = mockIdeas.filter(idea =>
       idea.status === 'Pending Review' || idea.status === 'Under Review' || idea.status === 'FeedbackProvided'
     ).sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
@@ -82,19 +93,28 @@ const MentorDashboardPage = () => {
     const lowerTitle = title.toLowerCase();
     if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-5 w-5 mr-2 text-accent" />;
     if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-5 w-5 mr-2 text-green-400" />;
-    if (lowerTitle.includes("connect")) return <Users className="h-5 w-5 mr-2 text-blue-400" />;
+    if (lowerTitle.includes("connect")) return <UsersIcon className="h-5 w-5 mr-2 text-blue-400" />;
     return <Lightbulb className="h-5 w-5 mr-2 text-yellow-400" />;
   };
+
+  if (!currentUser && !isLoading) {
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+            <p className="text-xl text-white">Please log in to view your dashboard.</p>
+            <Button onClick={() => router.push('/login')} className="mt-4 bg-primary hover:bg-primary/90">Login</Button>
+        </div>
+    );
+  }
 
   return (
     <div className="relative flex-1 flex flex-col text-white overflow-hidden">
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
-      <div className="absolute inset-0 -z-10 overflow-hidden">
+      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
       <div className="relative z-0 flex-1 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full">
-        <header className="glass-panel-mentor mb-6 flex justify-between items-center">
+        <header className="glass-panel-mentor mb-8 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
               <Lightbulb className="w-7 h-7 text-white" />
@@ -105,18 +125,33 @@ const MentorDashboardPage = () => {
           </div>
           <div className="flex items-center gap-3">
             {currentUser && (
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-xl font-semibold shadow-md">
-                {getInitials(currentUser.name)}
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                   <Button variant="ghost" className="relative h-12 w-12 rounded-full p-0">
+                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-xl font-semibold shadow-md cursor-pointer">
+                      {getInitials(currentUser.name)}
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 bg-slate-800/90 text-white border-slate-700 backdrop-blur-md" align="end">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{currentUser.name}</p>
+                      <p className="text-xs leading-none text-slate-300">{currentUser.email}</p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-slate-700" />
+                  <DropdownMenuItem onClick={() => router.push('/profile')} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <UserCircle2 className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={logout} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
-            <Button
-              onClick={logout}
-              variant="ghost" // Use ghost variant as a base
-              className="bg-white/10 hover:bg-white/20 text-white border border-white/30 p-2.5 rounded-lg shadow-md backdrop-blur-sm"
-              title="Logout"
-            >
-              <LogOut className="h-5 w-5" />
-            </Button>
           </div>
         </header>
 
@@ -124,7 +159,7 @@ const MentorDashboardPage = () => {
           {[
             { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: "↑2 today", color: "text-accent" },
             { icon: MessageSquare, title: "Unread Ideas", value: stats.unreadMessages, change: "New", color: "text-accent-pink" },
-            { icon: Users, title: "Active Students", value: stats.activeStudents, change: "↔ steady", color: "text-blue-400" },
+            { icon: UsersIcon, title: "Active Students", value: stats.activeStudents, change: "↔ steady", color: "text-blue-400" },
             { icon: Activity, title: "Response Rate", value: `${stats.responseRate}%`, change: "avg", color: "text-green-400" },
           ].map((metric, idx) => (
             <div key={idx} className="glass-panel-mentor flex flex-col items-center text-center p-6">
@@ -172,7 +207,7 @@ const MentorDashboardPage = () => {
                     <a
                        className={cn(
                         "glass-panel-mentor p-5 flex flex-col justify-between hover:!shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:border-accent/70 group animate-fade-in-up",
-                        isNew && "student-card-new-badge"
+                        isNew && "student-card-new-badge" // Uses CSS ::before for the badge
                        )}
                        style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}}
                     >
@@ -236,3 +271,4 @@ const MentorDashboardPage = () => {
 
 export default MentorDashboardPage;
 
+    
