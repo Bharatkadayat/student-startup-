@@ -2,24 +2,17 @@
 "use client";
 
 import { useState } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, FieldValues } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label'; // Although not explicitly used due to custom styling, good to have
 import { useAuth } from '@/context/AuthContext';
 import type { UserRole } from '@/lib/types';
-import { AlertCircle, Loader2, Mail, Briefcase, LogIn } from 'lucide-react'; // Added Mail, Briefcase, LogIn
+import { AlertCircle, Loader2, Mail, Shield, User, Users, Lightbulb, LogIn } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { cn } from '@/lib/utils';
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -27,6 +20,12 @@ const loginSchema = z.object({
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
+
+const roles: { value: UserRole; label: string; icon: React.ElementType }[] = [
+  { value: 'student', label: 'Student', icon: User },
+  { value: 'mentor', label: 'Mentor', icon: Users },
+  { value: 'admin', label: 'Admin', icon: Shield },
+];
 
 const LoginForm = () => {
   const { login } = useAuth();
@@ -37,7 +36,7 @@ const LoginForm = () => {
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
-      role: undefined,
+      role: 'student', // Default to student
     },
   });
 
@@ -52,80 +51,90 @@ const LoginForm = () => {
   };
 
   return (
-    <Card className="w-full max-w-md shadow-2xl border-primary/20 bg-card/90 backdrop-blur-sm">
-      <CardHeader className="text-center">
-        <LogIn className="mx-auto h-12 w-12 text-primary mb-3" />
-        <CardTitle className="text-3xl font-bold text-primary">Welcome Back!</CardTitle>
-        <CardDescription className="text-muted-foreground">
-          Sign in to access your Nexus Incubate dashboard.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {error && (
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Login Failed</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="email" className="flex items-center">
-              <Mail className="mr-2 h-4 w-4 text-muted-foreground" /> Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              {...form.register('email')}
-              className={form.formState.errors.email ? "border-destructive focus-visible:ring-destructive" : "focus-visible:ring-primary"}
-            />
-            {form.formState.errors.email && (
-              <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
-            )}
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="role" className="flex items-center">
-              <Briefcase className="mr-2 h-4 w-4 text-muted-foreground" /> Role
-            </Label>
-            <Controller
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger 
-                    id="role" 
-                    className={form.formState.errors.role ? "border-destructive focus:ring-destructive" : "focus:ring-primary"}
-                  >
-                    <SelectValue placeholder="Select your role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="student">Student</SelectItem>
-                    <SelectItem value="mentor">Mentor</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            {form.formState.errors.role && (
-              <p className="text-sm text-destructive">{form.formState.errors.role.message}</p>
-            )}
-          </div>
+    <div className="w-[420px] bg-[rgba(255,255,255,0.1)] backdrop-blur-xl border border-[rgba(255,255,255,0.15)] rounded-2xl shadow-2xl overflow-hidden p-10 text-white animate-fade-in-up z-10">
+      <div className="text-center mb-10">
+        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <Lightbulb className="w-8 h-8 text-[#6366F1]" />
+        </div>
+        <h1 className="text-3xl font-semibold mb-2">Nexus Incubate</h1>
+        <p className="text-sm opacity-80 font-light">Bringing student ideas to life</p>
+      </div>
 
-          <Button 
-            type="submit" 
-            className="w-full bg-accent text-accent-foreground hover:bg-accent/90 hover:scale-105 transform transition-transform duration-150 ease-in-out focus:ring-2 focus:ring-accent/50 focus:ring-offset-2" 
-            disabled={isLoading}
-          >
-            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Sign In"}
-          </Button>
-        </form>
-      </CardContent>
-      <CardFooter className="text-center text-sm text-muted-foreground justify-center">
-        <p>Don't have an account? Contact admin for access.</p>
-      </CardFooter>
-    </Card>
+      {error && (
+        <Alert variant="destructive" className="mb-6 bg-red-500/30 border-red-500/50 text-white">
+          <AlertCircle className="h-4 w-4 !text-white" />
+          <AlertTitle>Login Failed</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <div className="relative">
+          <label htmlFor="email" className="block mb-2 text-sm font-medium">Email Address</label>
+          <Mail className="absolute left-3.5 top-[47px] transform -translate-y-1/2 h-5 w-5 text-gray-300" />
+          <Input
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            {...form.register('email')}
+            className={cn(
+              "w-full pl-11 pr-4 py-3.5 bg-[rgba(255,255,255,0.1)] border border-[rgba(255,255,255,0.2)] rounded-xl text-sm text-white placeholder-gray-300/70 focus:outline-none focus:border-white focus:bg-[rgba(255,255,255,0.2)] transition-all duration-300",
+              form.formState.errors.email && "border-red-400"
+            )}
+          />
+          {form.formState.errors.email && (
+            <p className="mt-1 text-xs text-red-300">{form.formState.errors.email.message}</p>
+          )}
+        </div>
+        
+        <div>
+          <label className="block mb-3 text-sm font-medium">Select Your Role</label>
+          <Controller
+            control={form.control}
+            name="role"
+            render={({ field }) => (
+              <div className="flex gap-2.5">
+                {roles.map((roleOption) => (
+                  <button
+                    type="button"
+                    key={roleOption.value}
+                    onClick={() => field.onChange(roleOption.value)}
+                    className={cn(
+                      "flex-1 text-center p-3 cursor-pointer bg-[rgba(255,255,255,0.1)] border border-[rgba(255,255,255,0.2)] rounded-lg transition-all duration-300 text-xs font-medium flex flex-col items-center gap-1.5 hover:bg-[rgba(255,255,255,0.2)]",
+                      field.value === roleOption.value && "bg-white text-[#6366F1] border-white shadow-lg"
+                    )}
+                  >
+                    <roleOption.icon className={cn("w-5 h-5 mb-0.5", field.value === roleOption.value ? "text-[#6366F1]" : "text-gray-300" )} />
+                    {roleOption.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          />
+           {form.formState.errors.role && (
+            <p className="mt-1 text-xs text-red-300">{form.formState.errors.role.message}</p>
+          )}
+        </div>
+
+        <Button 
+          type="submit" 
+          className="w-full p-4 bg-white text-[#6366F1] border-none rounded-xl text-base font-semibold cursor-pointer transition-all duration-300 mt-2.5 shadow-md hover:translate-y-[-2px] hover:shadow-xl flex items-center justify-center gap-2 group"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin text-[#6366F1]" />
+          ) : (
+            <>
+              <LogIn className="h-5 w-5 text-[#6366F1] group-hover:scale-110 transition-transform"/> Login
+            </>
+          )}
+        </Button>
+      </form>
+
+      <div className="text-center mt-8 text-xs font-light">
+        <p className="opacity-80">Don't have an account? <a href="#" onClick={(e) => e.preventDefault()} className="text-white font-medium hover:underline">Contact admin</a></p>
+      </div>
+    </div>
   );
 };
 

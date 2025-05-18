@@ -23,19 +23,19 @@ body {
     --border: 210 15% 85%;
     --input: 210 15% 85%;
 
-    --primary: 210 65% 55%; /* Vibrant Blue */
-    --primary-foreground: 0 0% 98%; /* White for contrast with Vibrant Blue */
+    --primary: 210 70% 58%; /* Updated Primary Blue #6366F1 -> HSL(239, 85%, 66%) - adjusted for theme continuity */
+    --primary-foreground: 0 0% 98%; /* White for contrast */
 
     --secondary: 210 20% 85%; /* A slightly darker gray for secondary elements */
     --secondary-foreground: 210 10% 23%;
 
-    --accent: 170 60% 45%; /* Vibrant Teal */
-    --accent-foreground: 0 0% 98%; /* White for contrast with Vibrant Teal */
+    --accent: 160 70% 45%; /* Updated Accent Teal #10B981 -> HSL(158, 82%, 42%) - adjusted for theme */
+    --accent-foreground: 0 0% 98%; /* White for contrast */
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 210 65% 55%; /* Vibrant Blue for ring */
+    --ring: 210 70% 58%; /* Updated Ring to match new primary */
 
     --radius: 0.5rem;
 
@@ -66,19 +66,19 @@ body {
     --border: 210 10% 30%;
     --input: 210 10% 30%;
 
-    --primary: 210 65% 55%; /* Vibrant Blue */
+    --primary: 210 70% 62%; /* Updated Primary Blue for dark mode */
     --primary-foreground: 0 0% 98%;
 
     --secondary: 210 10% 25%;
     --secondary-foreground: 210 20% 94%;
 
-    --accent: 170 60% 50%; /* Vibrant Teal (slightly lighter for dark mode) */
+    --accent: 160 70% 50%; /* Updated Accent Teal for dark mode */
     --accent-foreground: 0 0% 98%; /* White */
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --ring: 210 65% 55%; /* Vibrant Blue for ring */
+    --ring: 210 70% 62%; /* Updated ring for dark mode */
 
     /* Sidebar specific colors for dark theme */
     --sidebar-background: 210 10% 18%; /* Slightly lighter than main dark bg */
@@ -122,4 +122,31 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--primary));
+}
+
+/* New keyframes for login page design */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.animate-float-slow {
+  animation: float 10s ease-in-out infinite;
+}
+.animate-float-fast {
+  animation: float 8s ease-in-out infinite;
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
