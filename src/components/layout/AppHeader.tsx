@@ -16,13 +16,18 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useRouter, usePathname } from 'next/navigation';
 import { useSidebar } from '@/components/ui/sidebar';
-import { cn } from '@/lib/utils'; // Added missing import
+import { cn } from '@/lib/utils';
 
 const AppHeader = () => {
   const { currentUser, logout, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const { toggleSidebar, isMobile } = useSidebar();
+
+  // Conditionally hide header on landing and login pages
+  if (pathname === '/' || pathname === '/login') {
+    return null;
+  }
 
   const getInitials = (name: string = "") => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
@@ -111,7 +116,7 @@ const AppHeader = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-             pathname !== '/login' && (
+             pathname !== '/login' && pathname !== '/' && ( // Ensure login button doesn't show on login/landing page
               <Button asChild variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90">
                 <Link href="/login">Login</Link>
               </Button>
