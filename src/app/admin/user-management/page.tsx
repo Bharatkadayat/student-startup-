@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import DashboardLayout from '@/components/layout/DashboardLayout';
+import DashboardLayout from '@/components/layout/DashboardLayout'; // This will now render without the desktop sidebar panel
 import AuthGuard from '@/components/auth/AuthGuard';
 import { mockUsers } from '@/lib/mock-data';
 import type { User } from '@/lib/types';
@@ -34,7 +34,7 @@ import { useToast } from "@/hooks/use-toast";
 
 
 const UserManagementPage = () => {
-  const [users, setUsers] = useState<User[]>(mockUsers); // Start with mock users
+  const [users, setUsers] = useState<User[]>(mockUsers);
   const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
@@ -50,8 +50,6 @@ const UserManagementPage = () => {
   }, [searchTerm, users]);
 
   const handleDeleteUser = (userId: string) => {
-    // In a real app, this would be an API call.
-    // For mock, filter out the user. This won't persist.
     setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
     toast({
       title: "User Deleted",
@@ -60,7 +58,6 @@ const UserManagementPage = () => {
     });
   };
   
-  // Placeholder for adding/editing users
   const handleAddUser = () => {
     toast({ title: "Feature Coming Soon", description: "Adding new users will be available shortly." });
   };
@@ -71,6 +68,8 @@ const UserManagementPage = () => {
 
   return (
     <AuthGuard allowedRoles={['admin']}>
+      {/* DashboardLayout now renders without a persistent desktop sidebar */}
+      {/* Mobile navigation will be via a Sheet controlled by AppHeader */}
       <DashboardLayout title="User Management">
         <div className="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
           <h2 className="text-2xl font-semibold flex items-center"><Users className="mr-3 h-7 w-7"/>Manage System Users</h2>
@@ -91,7 +90,7 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-        <div className="rounded-lg border shadow-sm overflow-hidden">
+        <div className="rounded-lg border shadow-sm overflow-hidden bg-card"> {/* Added bg-card for better visibility on transparent DashboardLayout */}
           <Table>
             <TableCaption>A list of all users in the Nexus Incubate system.</TableCaption>
             <TableHeader>
@@ -125,7 +124,7 @@ const UserManagementPage = () => {
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="icon" title="Delete User" disabled={user.role === 'admin'}> {/* Prevent deleting admin for demo */}
+                        <Button variant="destructive" size="icon" title="Delete User" disabled={user.role === 'admin'}>
                           <Trash2 className="h-4 w-4" />
                            <span className="sr-only">Delete</span>
                         </Button>
@@ -163,4 +162,3 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
