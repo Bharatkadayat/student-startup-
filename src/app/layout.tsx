@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import AppHeader from '@/components/layout/AppHeader';
 import AppFooter from '@/components/layout/AppFooter';
+import { SidebarProvider } from '@/components/ui/sidebar'; // Added import
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -33,12 +34,14 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen`}
       >
         <AuthProvider>
-          <AppHeader />
-          <main className="flex-grow">
-            {children}
-          </main>
-          <AppFooter />
-          <Toaster />
+          <SidebarProvider> {/* SidebarProvider now wraps AppHeader and main content */}
+            <AppHeader />
+            <main className="flex-grow">
+              {children}
+            </main>
+            <AppFooter />
+            <Toaster />
+          </SidebarProvider>
         </AuthProvider>
       </body>
     </html>

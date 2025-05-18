@@ -15,13 +15,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useRouter, usePathname } from 'next/navigation';
-import { useSidebar } from '@/components/ui/sidebar'; // Import useSidebar
+import { useSidebar } from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils'; // Added missing import
 
 const AppHeader = () => {
   const { currentUser, logout, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleSidebar, isMobile } = useSidebar(); // Get sidebar context
+  const { toggleSidebar, isMobile } = useSidebar();
 
   const getInitials = (name: string = "") => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
@@ -47,28 +48,26 @@ const AppHeader = () => {
   const isDashboardPage = pathname.includes('/student') || pathname.includes('/mentor') || pathname.includes('/admin');
 
   return (
-    // Conditional styling for header based on whether it's part of a dashboard layout
     <header className={cn(
       "sticky top-0 z-40",
-      isDashboardPage ? "bg-transparent py-4 px-6 md:px-10" : "bg-card border-b border-border shadow-sm" 
+      isDashboardPage ? "bg-transparent py-4 px-6 md:px-10" : "bg-card border-b border-border shadow-sm"
     )}>
       <div className={cn(
         "flex justify-between items-center",
-        !isDashboardPage && "container mx-auto px-4 py-3" // Apply container only for non-dashboard pages
+        !isDashboardPage && "container mx-auto px-4 py-3"
       )}>
         {isDashboardPage && isMobile ? (
           <Button variant="ghost" size="icon" onClick={toggleSidebar} className="text-foreground">
             <Menu className="h-6 w-6" />
             <span className="sr-only">Toggle Menu</span>
           </Button>
-        ) : !isDashboardPage ? ( // Show logo link only on non-dashboard pages
+        ) : !isDashboardPage ? (
           <Link href="/" className="text-2xl font-bold text-primary hover:opacity-80 transition-opacity">
             Nexus Incubate
           </Link>
         ) : <div /> /* Empty div to push user profile to the right on desktop dashboard header */}
         
         <nav className="flex items-center gap-2 md:gap-4">
-          {/* Add any other global nav items here if needed */}
           {loading ? (
             <div className="h-10 w-10 rounded-full bg-muted animate-pulse"></div>
           ) : currentUser ? (
