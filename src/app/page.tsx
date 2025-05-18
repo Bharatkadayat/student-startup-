@@ -48,10 +48,10 @@ const LandingPage = () => {
 
     const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
     const duration = 1500; 
-    const frameDuration = 1000 / 60; // Aim for 60 FPS
+    const frameDuration = 1000 / 60; 
     let animationFrameId: number;
 
-    const counters = Object.keys(finalStats).map(keyStr => {
+    Object.keys(finalStats).forEach(keyStr => {
       const key = keyStr as keyof typeof finalStats;
       const targetValue = finalStats[key];
       let currentValue = 0;
@@ -67,10 +67,9 @@ const LandingPage = () => {
           animationFrameId = requestAnimationFrame(animate);
         }
       };
-      animate();
-      return () => cancelAnimationFrame(animationFrameId); // Cleanup
+      requestAnimationFrame(animate);
     });
-
+    
     const featureElements = document.querySelectorAll('.feature-card-landing, .program-card-landing-item');
     const observer = new IntersectionObserver(
       (entries) => {
@@ -104,7 +103,7 @@ const LandingPage = () => {
           const targetElement = document.querySelector(targetId);
           if (targetElement) {
             window.scrollTo({
-              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, // Adjusted for fixed header
+              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, 
               behavior: 'smooth'
             });
           }
@@ -114,11 +113,9 @@ const LandingPage = () => {
 
     return () => {
       featureElements.forEach((card) => observer.unobserve(card));
-      counters.forEach(cleanup => cleanup && cleanup());
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
     };
   }, [hasMounted]);
-
 
   if (!hasMounted) {
     return (
@@ -226,7 +223,7 @@ const LandingPage = () => {
           </div>
           <div className="features-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
             {features.map((feature, index) => (
-              <div key={index} className="glass-card-landing feature-card p-10 opacity-0 transform translate-y-5" style={{ '--i': index } as React.CSSProperties}>
+              <div key={feature.title} className="glass-card-landing feature-card p-10 opacity-0 transform translate-y-5" style={{ '--i': index } as React.CSSProperties}>
                 <div className="feature-icon-landing">
                   <feature.icon className="w-8 h-8" />
                 </div>
@@ -247,7 +244,7 @@ const LandingPage = () => {
           </div>
           <div className="programs-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {programs.map((program, index) => (
-              <div key={index} className="glass-card-landing program-card-landing-item p-10 flex flex-col opacity-0 transform translate-y-5" style={{ '--i': index + features.length } as React.CSSProperties}>
+              <div key={program.title} className="glass-card-landing program-card-landing-item p-10 flex flex-col opacity-0 transform translate-y-5" style={{ '--i': index + features.length } as React.CSSProperties}>
                 <div className="program-duration self-start inline-block bg-white/10 text-accent-light px-4 py-1.5 rounded-full text-xs font-semibold mb-6">{program.duration}</div>
                 <h3 className="feature-title text-2xl font-bold mb-4 text-white">{program.title}</h3>
                 <p className="feature-description text-gray text-base leading-relaxed mb-8">{program.description}</p>
@@ -355,5 +352,3 @@ const LandingPage = () => {
 };
 
 export default LandingPage;
-
-    
