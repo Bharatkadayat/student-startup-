@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { mockIdeas, mockUsers } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
-import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2, ShoppingBag, ClipboardList, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
+import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2, ShoppingBag, ClipboardList, CheckCircle2, Clock, AlertCircle, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -113,9 +113,9 @@ const MentorDashboardPage = () => {
 
   const stats = useMemo(() => ({
     pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
-    unreadIdeas: ideas.filter(idea => idea.status === 'Pending Review').length, // Assuming "unread" means "Pending Review"
+    unreadIdeas: ideas.filter(idea => idea.status === 'Pending Review').length, 
     activeStudents: new Set(ideas.map(idea => idea.studentId)).size,
-    responseRate: 87, // Placeholder
+    responseRate: 87, 
   }), [ideas]);
 
 
@@ -159,7 +159,7 @@ const MentorDashboardPage = () => {
             {currentUser && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-10 w-10 md:h-12 md:w-12 rounded-full p-0">
+                  <Button variant="ghost" className="relative h-10 w-10 md:h-12 md:h-12 rounded-full p-0">
                     <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-accent-pink flex items-center justify-center text-base md:text-xl font-semibold shadow-md cursor-pointer">
                       {getInitials(currentUser.name)}
                     </div>
@@ -232,7 +232,9 @@ const MentorDashboardPage = () => {
              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredIdeas.map((idea) => {
                 const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24 * 3;
-                const hasIssues = idea.title.toLowerCase().includes("connectu"); // Placeholder for demo
+                const hasIssues = idea.title.toLowerCase().includes("connectu"); 
+                const completedMilestones = idea.milestones?.filter(m => m.status === 'Completed').length || 0;
+                const totalMilestones = idea.milestones?.length || 0;
 
                 return (
                   <Link key={idea.id} href={`/mentor/review/${idea.id}`} legacyBehavior>
@@ -260,9 +262,8 @@ const MentorDashboardPage = () => {
                               <span className="typing-text-effect">{idea.studentName || 'Unknown Student'}</span>
                           </div>
                            <div className={cn(
-                              "status-mentor-text text-xs",
-                              (idea.status === 'Pending Review' || idea.status === 'Under Review') && "status-mentor-text-pending",
-                              idea.status === 'FeedbackProvided' && "status-mentor-text-reviewed"
+                              "text-xs",
+                              (idea.status === 'Pending Review' || idea.status === 'Under Review') ? "status-mentor-text-pending" : "status-mentor-text-reviewed"
                             )}>
                               {idea.status}
                             </div>
@@ -276,6 +277,12 @@ const MentorDashboardPage = () => {
                            {idea.description}
                         </div>
                       </div>
+                       {totalMilestones > 0 && (
+                          <div className="text-xs text-slate-300 mt-3 pt-3 border-t border-glass-border/30 flex items-center">
+                            <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" />
+                            Milestones: {completedMilestones}/{totalMilestones} completed
+                          </div>
+                        )}
                     </a>
                   </Link>
                 );
@@ -289,3 +296,4 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
+

@@ -7,7 +7,7 @@ import { mockIdeas, mockUsers, mockFeedback } from '@/lib/mock-data';
 import type { Idea, Feedback as FeedbackType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Plus, Lightbulb, Rocket, Brain, Recycle, Users as UsersIcon, Utensils, Loader2, CheckCircle2, Clock, ChevronRight, LogOut, UserCircle2, LayoutDashboard, MessageSquare as MessageSquareIcon, XCircle } from 'lucide-react';
+import { Plus, Lightbulb, Rocket, Brain, Recycle, Users as UsersIconLucide, Utensils, Loader2, CheckCircle2, Clock, ChevronRight, LogOut, UserCircle2, LayoutDashboard, MessageSquare as MessageSquareIcon, XCircle, ListChecks } from 'lucide-react';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
 import {
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 
-// Particle component for background effect (copied from Mentor Dashboard)
+// Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -55,15 +55,15 @@ const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
       break;
     case 'FeedbackProvided':
       icon = <MessageSquareIcon className="w-4 h-4 mr-1.5" />;
-      badgeClass = "status-badge-student-feedback-provided"; // Updated class
+      badgeClass = "status-badge-student-feedback-provided";
       break;
     case 'Approved':
       icon = <CheckCircle2 className="w-4 h-4 mr-1.5" />;
-      badgeClass = "status-badge-student-approved"; // Updated class
+      badgeClass = "status-badge-student-approved";
       break;
     case 'Rejected':
       icon = <XCircle className="w-4 h-4 mr-1.5" />;
-      badgeClass = "status-badge-student-rejected"; // Updated class
+      badgeClass = "status-badge-student-rejected";
       break;
     default:
       icon = <Clock className="w-4 h-4 mr-1.5" />;
@@ -81,7 +81,7 @@ const IdeaIcon = ({ title }: { title: string }) => {
   const lowerTitle = title.toLowerCase();
   if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-6 w-6 text-accent mr-3" />;
   if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-6 w-6 text-green-400 mr-3" />;
-  if (lowerTitle.includes("connect")) return <UsersIcon className="h-6 w-6 text-blue-400 mr-3" />;
+  if (lowerTitle.includes("connect")) return <UsersIconLucide className="h-6 w-6 text-blue-400 mr-3" />;
   if (lowerTitle.includes("food") || lowerTitle.includes("restaurant")) return <Utensils className="h-6 w-6 text-orange-400 mr-3" />;
   return <Lightbulb className="h-6 w-6 text-yellow-400 mr-3" />;
 };
@@ -133,7 +133,7 @@ const StudentDashboardPage = () => {
     }
   };
 
-  if (!currentUser && !hasMounted) { 
+  if (!currentUser && !hasMounted && !isLoading) { 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
             <p className="text-xl text-white">Please log in to view your dashboard.</p>
@@ -196,9 +196,17 @@ const StudentDashboardPage = () => {
         </header>
 
         <div className="glass-panel-mentor p-6">
-          <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-100">
-            <Rocket className="mr-3 w-7 h-7 text-primary" /> My Startup Ideas ({ideas.length})
-          </h2>
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-2xl font-semibold flex items-center text-slate-100">
+              <Rocket className="mr-3 w-7 h-7 text-primary" /> My Startup Ideas ({ideas.length})
+            </h2>
+            <Button asChild size="lg" className="submit-idea-button-student">
+                <Link href="/student/submit-idea">
+                    <Plus className="mr-2 h-5 w-5" /> Create New Idea
+                </Link>
+            </Button>
+          </div>
+
 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center h-64 text-slate-300">
@@ -226,6 +234,8 @@ const StudentDashboardPage = () => {
                                     ? mockFeedback.find(f => f.id === idea.feedbackIds![idea.feedbackIds!.length -1])
                                     : null;
                 const mentorName = latestFeedback ? mockUsers.find(u => u.id === latestFeedback.mentorId)?.name : "Mentor";
+                const completedMilestones = idea.milestones?.filter(m => m.status === 'Completed').length || 0;
+                const totalMilestones = idea.milestones?.length || 0;
 
                 return (
                   <div 
@@ -258,6 +268,13 @@ const StudentDashboardPage = () => {
                           <IdeaStatusDisplay status={idea.status} />
                         </div>
 
+                        {totalMilestones > 0 && (
+                          <div className="text-xs text-slate-300 mb-3 flex items-center">
+                            <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" />
+                            Milestones: {completedMilestones}/{totalMilestones} completed
+                          </div>
+                        )}
+
                         {idea.status === 'FeedbackProvided' && latestFeedback && (
                           <div className="mentor-feedback-preview">
                             <div className="mentor-feedback-header">
@@ -281,13 +298,15 @@ const StudentDashboardPage = () => {
               })}
             </div>
           )}
-           <div className="mt-10 text-center">
-             <Button asChild size="lg" className="submit-idea-button-student">
-                <Link href="/student/submit-idea">
-                    <Plus className="mr-2 h-5 w-5" /> Create New Idea
-                </Link>
-            </Button>
-           </div>
+           {!(isLoading || ideas.length === 0) && (
+             <div className="mt-10 text-center">
+               <Button asChild size="lg" className="submit-idea-button-student">
+                  <Link href="/student/submit-idea">
+                      <Plus className="mr-2 h-5 w-5" /> Create New Idea
+                  </Link>
+              </Button>
+             </div>
+           )}
         </div>
       </div>
     </div>
@@ -295,3 +314,4 @@ const StudentDashboardPage = () => {
 };
 
 export default StudentDashboardPage;
+
