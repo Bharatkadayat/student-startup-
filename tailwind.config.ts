@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -87,7 +88,7 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(20px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'fade-in-subtle': { // Renamed from 'fadeIn' for clarity
+        'fade-in-subtle': { 
           '0%': { opacity: '0', transform: 'translateY(10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
@@ -130,9 +131,13 @@ export default {
             '0%, 100%': { 'border-left-color': 'hsl(var(--warning))' },
             '50%': { 'border-left-color': 'hsla(var(--warning) / 0.3)' },
         },
-        'border-pulse-blue': { // For Under Review status
+        'border-pulse-blue': {
             '0%, 100%': { 'border-left-color': 'hsl(var(--status-review-fg))' },
             '50%': { 'border-left-color': 'hsla(var(--status-review-fg) / 0.3)' },
+        },
+        'fadeInRow': {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         }
   		},
   		animation: {
@@ -140,8 +145,8 @@ export default {
   			'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in-up': 'fade-in-up 0.5s ease-out forwards', 
         'fade-in-subtle': 'fade-in-subtle 0.8s ease-out forwards',
-        'float-slow': 'float-particles 10s ease-in-out infinite', // Use float-particles definition
-        'float-fast': 'float-particles 8s ease-in-out infinite',  // Use float-particles definition
+        'float-slow': 'float-particles 10s ease-in-out infinite',
+        'float-fast': 'float-particles 8s ease-in-out infinite',
         'float-particles': 'float-particles 15s infinite linear alternate',
         'pulse-subtle': 'pulse-subtle 2s infinite',
         'countUp': 'countUp 1.5s forwards',
@@ -152,6 +157,7 @@ export default {
         'wobble': 'wobble 0.5s ease',
         'border-pulse-yellow': 'border-pulse-yellow 2s infinite',
         'border-pulse-blue': 'border-pulse-blue 2s infinite',
+        'fadeInRow': 'fadeInRow 0.5s ease-out forwards',
   		}
   	}
   },

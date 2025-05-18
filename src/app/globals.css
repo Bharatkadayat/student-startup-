@@ -264,13 +264,10 @@
   .idea-card-pending {
     @apply idea-card-base border-warning animate-border-pulse-yellow;
   }
-  .idea-card-under-review { /* Added for consistency if needed */
+  .idea-card-under-review { 
     @apply idea-card-base border-l-blue-500 animate-border-pulse-blue; /* Assuming blue for review */
   }
-  .idea-card-reviewed, .idea-card-feedback-provided {
-    @apply idea-card-base border-success;
-  }
-   .idea-card-approved {
+  .idea-card-reviewed, .idea-card-feedback-provided, .idea-card-approved {
     @apply idea-card-base border-success;
   }
   .idea-card-rejected {
@@ -313,4 +310,25 @@
   .mentor-avatar-preview {
     @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-gradient-to-br from-accent-pink to-primary text-white;
   }
+
+  /* Admin Dashboard Role Badges */
+  .role-badge {
+    @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
+  }
+  .role-student {
+    @apply role-badge;
+    background-color: hsla(var(--primary) / 0.2);
+    color: hsl(var(--primary));
+  }
+  .role-mentor {
+    @apply role-badge;
+    background-color: hsla(var(--success) / 0.2); /* Using success var for mentor as in example */
+    color: hsl(var(--success));
+  }
+  .role-admin {
+    @apply role-badge;
+    background-color: hsla(var(--destructive) / 0.2);
+    color: hsl(var(--destructive));
+  }
 }
+
