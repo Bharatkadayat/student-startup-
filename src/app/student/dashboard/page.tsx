@@ -8,11 +8,11 @@ import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle, Eye, Loader2, Clock, Brain, Recycle, ChevronRight, Lightbulb, Plus, Users, Search, GraduationCap } from 'lucide-react';
+import { PlusCircle, Eye, Loader2, Clock, Brain, Recycle, ChevronRight, Lightbulb, Plus, Users, Search, GraduationCap, CheckCircle2, XCircle, Hourglass } from 'lucide-react';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
 
-// Particle component for background effect (copied from Mentor Dashboard)
+// Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -30,13 +30,13 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
   />
 );
 
-// Helper to get initials from name (copied from Mentor Dashboard)
+// Helper to get initials from name
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
 
 const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
   let icon = <Hourglass className="w-4 h-4" />;
-  let textClass = "status-badge-pending"; // Default to pending style
+  let textClass = "status-badge-pending";
 
   switch (status) {
     case 'Pending Review':
@@ -71,10 +71,10 @@ const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
 
 const IdeaIcon = ({ title }: { title: string }) => {
   const lowerTitle = title.toLowerCase();
-    if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-6 w-6 mr-3 text-accent" />;
-    if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-6 w-6 mr-3 text-green-400" />;
-    if (lowerTitle.includes("connect")) return <Users className="h-6 w-6 mr-3 text-blue-400" />;
-    return <Lightbulb className="h-6 w-6 mr-3 text-yellow-400" />;
+    if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-6 w-6 text-accent" />;
+    if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-6 w-6 text-green-400" />;
+    if (lowerTitle.includes("connect")) return <Users className="h-6 w-6 text-blue-400" />;
+    return <Lightbulb className="h-6 w-6 text-yellow-400" />;
 };
 
 
@@ -82,10 +82,31 @@ const StudentDashboardPage = () => {
   const { currentUser } = useAuth();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [particlesData, setParticlesData] = useState<Array<{id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string}>>([]);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const data = Array.from({ length: 15 }).map((_, i) => ({
+      id: i,
+      delay: Math.random() * 5,
+      duration: Math.random() * 15 + 10,
+      size: Math.random() * 60 + 30,
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
+    }));
+    setParticlesData(data);
+  }, []);
+
 
   useEffect(() => {
     if (currentUser) {
       setIsLoading(true);
+      // Simulate fetching data
       setTimeout(() => {
         const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id)
           .sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
@@ -95,28 +116,14 @@ const StudentDashboardPage = () => {
     }
   }, [currentUser]);
 
-  const particlesData = useMemo(() => 
-    Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10,
-      size: Math.random() * 60 + 30, // Slightly smaller than mentor dashboard
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
-    })), []);
-
   return (
-    // This component is wrapped by StudentLayout, which includes DashboardLayout
-    // The dark theme and particles are applied to this specific page's content area
-    <div className="relative min-h-full text-white p-0 -m-6 md:-m-10 overflow-hidden"> {/* Override parent padding */}
-      {/* Full-page background gradient & particles */}
+    <div className="relative min-h-full text-white p-0 -m-6 md:-m-10 overflow-hidden">
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="relative z-0 p-6 md:p-10 max-w-screen-2xl mx-auto"> {/* Content padding */}
+      <div className="relative z-0 p-6 md:p-10 max-w-screen-2xl mx-auto">
         
         <div className="mb-8 flex flex-col sm:flex-row justify-between items-center gap-4 glass-panel-mentor p-6">
           <div>
@@ -155,23 +162,23 @@ const StudentDashboardPage = () => {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
               {ideas.map((idea, index) => {
-                const isNew = differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24;
+                const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24;
                 return (
                   <Link key={idea.id} href={`/student/idea/${idea.id}`} legacyBehavior>
                      <a 
                        className={cn(
-                        "glass-panel-mentor p-5 flex flex-col justify-between hover:!shadow-[0_15px_45px_rgba(0,0,0,0.4)] hover:border-accent/70 group",
+                        "glass-panel-mentor p-5 flex flex-col justify-between hover:!shadow-[0_15px_45px_rgba(0,0,0,0.4)] hover:border-accent/70 group animate-fade-in-up",
                         isNew && "student-card-new-badge" 
                        )}
-                       style={{animationDelay: `${index * 0.07}s`}} // Staggered fade in
+                       style={{animationDelay: `${index * 0.07}s`}}
                      >
                         <div>
-                          <div className="flex items-center mb-4">
-                            <div className={cn(
-                                "w-12 h-12 rounded-full flex items-center justify-center text-lg font-semibold mr-4 shrink-0",
-                                "bg-gradient-to-br from-primary to-accent text-white shadow-md"
+                          <div className="flex items-start mb-4">
+                              <div className={cn(
+                                "w-12 h-12 rounded-lg flex items-center justify-center text-lg font-semibold mr-4 shrink-0",
+                                "bg-gradient-to-br from-primary/70 to-accent/70 text-white shadow-md"
                               )}>
                                 <IdeaIcon title={idea.title} />
                               </div>
@@ -192,12 +199,10 @@ const StudentDashboardPage = () => {
 
                         <div className="mt-4 pt-4 border-t border-glass-border flex justify-between items-center">
                           <IdeaStatusDisplay status={idea.status} />
-                          <Button variant="link" asChild className="text-accent hover:text-accent/80 p-0 h-auto font-medium group/details items-center">
-                            <span> {/*  Cannot use Link inside Link directly with legacyBehavior on parent. Using span for placeholder */}
+                           <span className="text-accent hover:text-accent/80 font-medium group-hover:text-accent-pink transition-colors duration-300 flex items-center text-sm">
                               View Details
-                              <ChevronRight className="ml-1.5 h-4 w-4 transition-transform group-hover/details:translate-x-1 duration-200" />
+                              <ChevronRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-1 duration-200" />
                             </span>
-                          </Button>
                         </div>
                       </a>
                   </Link>
@@ -212,6 +217,4 @@ const StudentDashboardPage = () => {
 };
 
 export default StudentDashboardPage;
-
-
     

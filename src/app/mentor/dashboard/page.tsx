@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
-import DashboardLayout from '@/components/layout/DashboardLayout'; // Will still use for sidebar and global structure
+import DashboardLayout from '@/components/layout/DashboardLayout'; 
 import AuthGuard from '@/components/auth/AuthGuard';
 import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { Lightbulb, User, Inbox, MessageSquare, Users, Activity, GraduationCap, Search, Eye, Edit, Brain, Recycle } from 'lucide-react';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
-import Image from 'next/image'; // For placeholder images if needed
+import Image from 'next/image'; 
 
 // Helper to get initials from name
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
@@ -40,14 +40,34 @@ const MentorDashboardPage = () => {
   const [filteredIdeas, setFilteredIdeas] = useState<Idea[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [particlesData, setParticlesData] = useState<Array<{id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string}>>([]);
+  const [hasMounted, setHasMounted] = useState(false);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const data = Array.from({ length: 15 }).map((_, i) => ({
+      id: i,
+      delay: Math.random() * 5,
+      duration: Math.random() * 15 + 10,
+      size: Math.random() * 80 + 40,
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
+    }));
+    setParticlesData(data);
+  }, []);
+
 
   // Placeholder stats
-  const stats = {
+  const stats = useMemo(() => ({
     pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
-    unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length, // Example logic
+    unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length, 
     activeStudents: new Set(ideas.map(idea => idea.studentId)).size,
-    responseRate: 87, // static
-  };
+    responseRate: 87, 
+  }), [ideas]);
 
   useEffect(() => {
     const relevantIdeas = mockIdeas.filter(idea => 
@@ -67,16 +87,6 @@ const MentorDashboardPage = () => {
     setFilteredIdeas(filtered);
   }, [searchTerm, ideas]);
 
-  const particlesData = useMemo(() => 
-    Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10,
-      size: Math.random() * 80 + 40,
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
-    })), []);
 
   const IdeaIcon = ({ title }: { title: string }) => {
     const lowerTitle = title.toLowerCase();
@@ -89,16 +99,14 @@ const MentorDashboardPage = () => {
 
   return (
     <AuthGuard allowedRoles={['mentor']}>
-      <DashboardLayout title="Mentor Dashboard"> {/* This provides the sidebar and AppHeader integration */}
-        <div className="relative min-h-full text-white p-0 -m-6 md:-m-10 overflow-hidden"> {/* Override parent padding */}
-          {/* Full-page background gradient & particles */}
+      <DashboardLayout title="Mentor Dashboard"> 
+        <div className="relative min-h-full text-white p-0 -m-6 md:-m-10 overflow-hidden"> 
           <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
           <div className="absolute inset-0 -z-10 overflow-hidden">
             {particlesData.map(p => <Particle key={p.id} {...p} />)}
           </div>
 
-          <div className="relative z-0 p-6 md:p-10 max-w-screen-2xl mx-auto"> {/* Content padding */}
-            {/* Header */}
+          <div className="relative z-0 p-6 md:p-10 max-w-screen-2xl mx-auto"> 
             <header className="glass-panel-mentor mb-6 flex justify-between items-center">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -115,7 +123,6 @@ const MentorDashboardPage = () => {
               )}
             </header>
 
-            {/* Metrics Section */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               {[
                 { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: "↑2 today", color: "text-accent" },
@@ -134,7 +141,6 @@ const MentorDashboardPage = () => {
               ))}
             </div>
             
-            {/* Search and Filter Bar - Simplified */}
             <div className="mb-6 glass-panel-mentor p-4 flex items-center">
                 <Search className="h-5 w-5 text-slate-400 mr-3"/>
                 <input 
@@ -147,7 +153,6 @@ const MentorDashboardPage = () => {
             </div>
 
 
-            {/* Student Submissions Section */}
             <div className="glass-panel-mentor p-6">
               <h2 className="text-2xl font-semibold mb-6 flex items-center text-slate-100">
                 <GraduationCap className="mr-3 w-7 h-7 text-primary" /> Student Submissions
@@ -163,17 +168,17 @@ const MentorDashboardPage = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {filteredIdeas.map((idea) => {
-                    const isNew = differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24;
+                    const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24;
                     const isPending = idea.status === 'Pending Review' || idea.status === 'Under Review';
                     
                     return (
                       <Link key={idea.id} href={`/mentor/review/${idea.id}`} legacyBehavior>
                         <a 
                            className={cn(
-                            "glass-panel-mentor p-5 flex flex-col justify-between hover:!shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:border-accent/70 group",
-                            isNew && "student-card-new-badge" // For ::before NEW badge
+                            "glass-panel-mentor p-5 flex flex-col justify-between hover:!shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:border-accent/70 group animate-fade-in-up",
+                            isNew && "student-card-new-badge"
                            )}
-                           style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}} // Staggered fade in
+                           style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}} 
                         >
                           <div>
                             <div className="flex items-center mb-3">
@@ -185,8 +190,7 @@ const MentorDashboardPage = () => {
                               </div>
                               <div>
                                 <h3 className="text-base font-semibold text-slate-100 group-hover:text-accent transition-colors">
-                                  {/* Typing effect for student name */}
-                                  <span className="typing-text-effect animate-typing group-hover:animate-blink-caret">
+                                  <span className="typing-text animate-typing group-hover:animate-blink-caret">
                                     {idea.studentName || 'Unknown Student'}
                                   </span>
                                 </h3>
@@ -204,7 +208,7 @@ const MentorDashboardPage = () => {
                             <div 
                               className={cn(
                                 "message-bubble-mentor text-sm text-slate-200 line-clamp-2",
-                                isPending && "unread" // Applies border and wobble animation
+                                isPending && "unread" 
                               )}
                             >
                               {idea.description}
