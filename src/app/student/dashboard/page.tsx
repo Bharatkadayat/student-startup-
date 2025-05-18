@@ -18,10 +18,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge"; // Import ShadCN Badge
+import { Badge } from "@/components/ui/badge";
 import { useRouter } from 'next/navigation';
 
-// Particle component for background effect (similar to Mentor/Admin dashboard)
+// Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -55,9 +55,8 @@ const IdeaIcon = ({ title }: { title: string }) => {
 const getBadgeVariantForStatus = (status: Idea['status']): "default" | "secondary" | "destructive" | "outline" => {
   switch (status) {
     case 'Approved':
-      return 'default'; // Primary color (greenish in current theme)
     case 'FeedbackProvided':
-      return 'default'; // Also use primary for feedback provided
+      return 'default'; // Primary color
     case 'Pending Review':
     case 'Under Review':
       return 'secondary'; // Muted/accent color
@@ -78,11 +77,11 @@ const StudentDashboardPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    const data = Array.from({ length: 15 }).map((_, i) => ({ // Matched particle count with Mentor dashboard
+    const data = Array.from({ length: 15 }).map((_, i) => ({
       id: i,
       delay: Math.random() * 5,
       duration: Math.random() * 15 + 10,
-      size: Math.random() * 80 + 40, // Matched size with Mentor dashboard
+      size: Math.random() * 80 + 40,
       top: `${Math.random() * 100}%`,
       left: `${Math.random() * 100}%`,
       colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
@@ -93,7 +92,6 @@ const StudentDashboardPage = () => {
   useEffect(() => {
     if (currentUser) {
       setIsLoading(true);
-      // Simulate fetching ideas
       setTimeout(() => {
         const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id)
           .sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
@@ -103,7 +101,7 @@ const StudentDashboardPage = () => {
     }
   }, [currentUser]);
 
-  if (!currentUser && !hasMounted && !isLoading) { 
+  if (!currentUser && !hasMounted && !isLoading) {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
             <p className="text-xl text-white">Please log in to view your dashboard.</p>
@@ -111,9 +109,9 @@ const StudentDashboardPage = () => {
         </div>
     );
   }
-  
+
   return (
-    <div className="relative flex-1 flex flex-col text-white overflow-hidden">
+    <div className="relative flex-1 flex flex-col text-white overflow-hidden"> {/* Ensured flex-1 and flex-col */}
       {/* Background and Particles */}
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -121,9 +119,8 @@ const StudentDashboardPage = () => {
       </div>
 
       {/* Main content container */}
-      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full">
+      <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full flex flex-col flex-1"> {/* Added flex flex-col flex-1 */}
         
-        {/* Header Section with Title and Submit Button */}
         <header className="glass-panel-mentor mb-8 flex flex-col sm:flex-row justify-between items-center p-6">
           <div className="flex items-center gap-3 mb-4 sm:mb-0">
             <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-md animate-pulse-subtle">
@@ -174,25 +171,23 @@ const StudentDashboardPage = () => {
           </div>
         </header>
 
-        {/* Ideas Grid Section */}
-        <div className="glass-panel-mentor p-6 rounded-2xl">
+        <div className="glass-panel-mentor p-6 rounded-2xl flex-1 flex flex-col"> {/* Added flex-1 flex flex-col */}
           <h2 className="text-xl md:text-2xl font-semibold mb-6 flex items-center text-slate-100">
              Your Submissions
           </h2>
 
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center h-64 text-slate-300">
+            <div className="flex flex-col items-center justify-center h-64 text-slate-300 flex-1"> {/* Added flex-1 */}
               <Loader2 className="h-16 w-16 animate-spin text-accent mb-4" />
               <p className="text-xl">Loading your visionary ideas...</p>
             </div>
           ) : ideas.length === 0 ? (
-            <div className="text-center py-12 glass-panel-mentor rounded-xl p-6">
+            <div className="text-center py-12 glass-panel-mentor rounded-xl p-6 flex-1 flex flex-col justify-center items-center"> {/* Added flex-1 etc. */}
               <Lightbulb className="mx-auto h-20 w-20 text-primary/70 mb-6 animate-pulse-subtle" />
               <h3 className="text-xl font-semibold mb-2 text-slate-100">No Ideas Yet? Let's Change That!</h3>
               <p className="text-sm text-slate-300 max-w-md mx-auto mb-6">
                 Every groundbreaking venture starts with a spark. Share yours and let us help you nurture it.
               </p>
-              {/* The button here is intentionally kept in the section header */}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
@@ -202,15 +197,15 @@ const StudentDashboardPage = () => {
                 const totalMilestones = idea.milestones?.length || 0;
 
                 return (
-                  <Link 
-                    key={idea.id} 
-                    href={`/student/idea/${idea.id}`} 
+                  <Link
+                    key={idea.id}
+                    href={`/student/idea/${idea.id}`}
                     legacyBehavior
                   >
                     <a
                        className={cn(
-                        "glass-panel-mentor flex flex-col justify-between animate-fade-in-up",
-                        isNew && "student-card-new-badge" // For the ::before pseudo-element
+                        "glass-panel-mentor flex flex-col justify-between animate-fade-in-up hover:!shadow-[0_15px_45px_rgba(0,0,0,0.4)] hover:border-accent/70",
+                        isNew && "student-card-new-badge"
                        )}
                        style={{animationDelay: `${index * 0.07}s`}}
                     >
@@ -244,8 +239,8 @@ const StudentDashboardPage = () => {
                         </Badge>
 
                         {totalMilestones > 0 && (
-                          <div className="text-xs text-slate-400 flex items-center">
-                            <ListChecks className="w-4 h-4 mr-1.5 text-slate-500" />
+                          <div className="text-xs text-slate-300 mt-3 pt-3 border-t border-slate-600/30 flex items-center">
+                            <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" /> {/* Adjusted icon color */}
                             Milestones: {completedMilestones}/{totalMilestones} completed
                           </div>
                         )}
@@ -270,4 +265,3 @@ const StudentDashboardPage = () => {
 };
 
 export default StudentDashboardPage;
-
