@@ -66,6 +66,8 @@ export default {
         'glass-border': 'hsla(var(--glass-border))',
         success: 'hsl(var(--success))',
         warning: 'hsl(var(--warning))',
+        'profile-page-bg-start': 'hsl(var(--profile-page-bg-start))',
+        'profile-page-bg-end': 'hsl(var(--profile-page-bg-end))',
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
@@ -98,6 +100,10 @@ export default {
             '50%': { transform: 'translateY(20px) translateX(-20px) scale(1.1)', opacity: '0.4' },
             '75%': { transform: 'translateY(-40px) translateX(40px) scale(0.9)', opacity: '0.2' },
             '100%': { transform: 'translateY(0) translateX(0) scale(1)', opacity: '0.3' },
+        },
+        'profile-float': { // New animation for profile page particles
+            '0%, 100%': { transform: 'translate(0, 0)' },
+            '50%': { transform: 'translate(50px, -50px)' },
         },
         'pulse-subtle': { 
             '0%, 100%': { transform: 'scale(1)' },
@@ -148,6 +154,7 @@ export default {
         'float-slow': 'float-particles 10s ease-in-out infinite',
         'float-fast': 'float-particles 8s ease-in-out infinite',
         'float-particles': 'float-particles 15s infinite linear alternate',
+        'profile-float': 'profile-float 15s infinite linear alternate', // Added profile float animation
         'pulse-subtle': 'pulse-subtle 2s infinite',
         'countUp': 'countUp 1.5s forwards',
         'blink-badge': 'blink-badge 2s infinite',
@@ -158,7 +165,10 @@ export default {
         'border-pulse-yellow': 'border-pulse-yellow 2s infinite',
         'border-pulse-blue': 'border-pulse-blue 2s infinite',
         'fadeInRow': 'fadeInRow 0.5s ease-out forwards',
-  		}
+  		},
+      backgroundImage: {
+        'profile-page': 'linear-gradient(135deg, hsl(var(--profile-page-bg-start)) 0%, hsl(var(--profile-page-bg-end)) 100%)',
+      }
   	}
   },
   plugins: [require("tailwindcss-animate")],
