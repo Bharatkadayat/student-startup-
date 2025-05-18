@@ -5,60 +5,70 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { mockIdeas, mockFeedback, mockUsers } from '@/lib/mock-data';
-import type { Idea, Feedback as FeedbackType, AIAnalysisOutput } from '@/lib/types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import type { Idea, Feedback as FeedbackType, Milestone } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, Lightbulb, MessageSquare, CalendarDays, User, Brain, CheckSquare, XSquare, ThumbsUp, ThumbsDown, Loader2, Sparkles, ListChecks, MessageCircle, History } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { ArrowLeft, Lightbulb, MessageSquare, CalendarDays, User, Brain, CheckSquare, XSquare, ThumbsUp, ThumbsDown, Loader2, Sparkles, ListChecks, MessageCircle, History, Clock, Plus, Edit2, Trash2 } from 'lucide-react';
+import { format, parseISO, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { useToast } from '@/hooks/use-toast';
+import { DatePicker } from '@/components/ui/date-picker';
+
+const milestoneSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters."),
+  description: z.string().optional(),
+  status: z.enum(['To Do', 'In Progress', 'Completed']),
+  dueDate: z.date().optional(),
+});
+
+type MilestoneFormValues = z.infer<typeof milestoneSchema>;
+
 
 const StudentIdeaDetailPage = () => {
   const params = useParams();
   const ideaId = params.ideaId as string;
   const router = useRouter();
   const { currentUser } = useAuth();
+  const { toast } = useToast();
 
   const [idea, setIdea] = useState<Idea | null>(null);
   const [feedbackList, setFeedbackList] = useState<FeedbackType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMilestoneDialogOpen, setIsMilestoneDialogOpen] = useState(false);
 
-  useEffect(() => {
-    setIsLoading(true);
-    if (ideaId && currentUser) {
-      const foundIdea = mockIdeas.find(i => i.id === ideaId && i.studentId === currentUser.id);
-      if (foundIdea) {
-        setIdea(foundIdea);
-        const relatedFeedback = mockFeedback
-          .filter(f => f.ideaId === ideaId)
-          .map(f => ({
-            ...f,
-            mentorName: mockUsers.find(u => u.id === f.mentorId)?.name || 'Unknown Mentor',
-          }))
-          .sort((a, b) => parseISO(b.feedbackDate).getTime() - parseISO(a.feedbackDate).getTime());
-        setFeedbackList(relatedFeedback);
-      } else {
-        // Idea not found or doesn't belong to the current student
-        router.push('/student/dashboard'); 
-      }
-    }
-    setIsLoading(false);
-  }, [ideaId, currentUser, router]);
+  const milestoneForm = useForm<MilestoneFormValues>({
+    resolver: zodResolver(milestoneSchema),
+    defaultValues: {
+      title: '',
+      description: '',
+      status: 'To Do',
+      dueDate: undefined,
+    },
+  });
 
-  const getStatusBadgeVariant = (status: Idea['status']): "default" | "secondary" | "destructive" | "outline" => {
+   const getStatusBadgeVariant = (status: Idea['status']): "default" | "secondary" | "destructive" | "outline" => {
     switch (status) {
       case 'Approved':
-        return 'default'; // Using 'default' which is primary color
+        return 'default'; 
       case 'Rejected':
         return 'destructive';
       case 'Pending Review':
       case 'Under Review':
-        return 'secondary'; // Muted/grayish for pending/review
+        return 'secondary'; 
       case 'FeedbackProvided':
-        return 'outline'; // Outline style for feedback provided
+        return 'outline'; 
       default:
         return 'secondary';
     }
@@ -75,6 +85,76 @@ const StudentIdeaDetailPage = () => {
     }
   };
 
+  const getMilestoneStatusBadgeVariant = (status: Milestone['status']): "default" | "secondary" | "destructive" | "outline" => {
+    switch (status) {
+      case 'Completed': return 'default'; // Green
+      case 'In Progress': return 'secondary'; // Blue/Gray
+      case 'To Do': return 'outline'; // Light gray/transparent
+      default: return 'outline';
+    }
+  };
+
+
+  useEffect(() => {
+    setIsLoading(true);
+    if (ideaId && currentUser) {
+      const foundIdea = mockIdeas.find(i => i.id === ideaId && i.studentId === currentUser.id);
+      if (foundIdea) {
+        setIdea(foundIdea);
+        const relatedFeedback = mockFeedback
+          .filter(f => f.ideaId === ideaId)
+          .map(f => ({
+            ...f,
+            mentorName: mockUsers.find(u => u.id === f.mentorId)?.name || 'Unknown Mentor',
+          }))
+          .sort((a, b) => parseISO(b.feedbackDate).getTime() - parseISO(a.feedbackDate).getTime());
+        setFeedbackList(relatedFeedback);
+      } else {
+        toast({ title: "Idea not found", description: "The requested idea could not be found or you don't have permission to view it.", variant: "destructive" });
+        router.push('/student/dashboard'); 
+      }
+    }
+    setIsLoading(false);
+  }, [ideaId, currentUser, router, toast]);
+
+  const handleAddMilestone = (data: MilestoneFormValues) => {
+    if (!idea) return;
+    const newMilestone: Milestone = {
+      id: `milestone-${Date.now()}`,
+      title: data.title,
+      description: data.description,
+      status: data.status,
+      dueDate: data.dueDate ? data.dueDate.toISOString() : undefined,
+    };
+    const updatedIdea = {
+      ...idea,
+      milestones: [...(idea.milestones || []), newMilestone],
+    };
+    setIdea(updatedIdea);
+    // Update mockIdeas for persistence in demo
+    const ideaIndex = mockIdeas.findIndex(i => i.id === idea.id);
+    if (ideaIndex !== -1) {
+      mockIdeas[ideaIndex] = updatedIdea;
+    }
+    toast({ title: "Milestone Added", description: `"${data.title}" has been added to your project.` });
+    setIsMilestoneDialogOpen(false);
+    milestoneForm.reset();
+  };
+
+  const handleMilestoneStatusChange = (milestoneId: string, newStatus: Milestone['status']) => {
+    if (!idea || !idea.milestones) return;
+    const updatedMilestones = idea.milestones.map(m => 
+      m.id === milestoneId ? { ...m, status: newStatus } : m
+    );
+    const updatedIdea = { ...idea, milestones: updatedMilestones };
+    setIdea(updatedIdea);
+    const ideaIndex = mockIdeas.findIndex(i => i.id === idea.id);
+    if (ideaIndex !== -1) {
+      mockIdeas[ideaIndex] = updatedIdea;
+    }
+    toast({ title: "Milestone Updated", description: `Status changed to "${newStatus}".` });
+  };
+
 
   if (isLoading || !idea || !currentUser) {
     return (
@@ -85,7 +165,7 @@ const StudentIdeaDetailPage = () => {
   }
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-8 pb-12">
       <Button variant="outline" onClick={() => router.push('/student/dashboard')} className="mb-6 shadow-sm hover:shadow-md transition-shadow">
         <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
       </Button>
@@ -116,6 +196,123 @@ const StudentIdeaDetailPage = () => {
           </p>
         </CardContent>
       </Card>
+
+      {/* Milestones Section */}
+      <Card className="shadow-lg border-border/70">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle className="text-2xl flex items-center text-primary"><ListChecks className="mr-3 h-7 w-7" />Project Milestones</CardTitle>
+          <Dialog open={isMilestoneDialogOpen} onOpenChange={setIsMilestoneDialogOpen}>
+            <DialogTrigger asChild>
+              <Button><Plus className="mr-2 h-4 w-4" /> Add Milestone</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[480px] bg-card">
+              <DialogHeader>
+                <DialogTitle>Add New Milestone</DialogTitle>
+                <DialogDescription>Define a new milestone for your project.</DialogDescription>
+              </DialogHeader>
+              <form onSubmit={milestoneForm.handleSubmit(handleAddMilestone)} className="space-y-4 py-2">
+                <div>
+                  <Label htmlFor="milestone-title">Title</Label>
+                  <Input id="milestone-title" {...milestoneForm.register('title')} placeholder="e.g., Complete Market Research" className="mt-1" />
+                  {milestoneForm.formState.errors.title && <p className="text-sm text-destructive mt-1">{milestoneForm.formState.errors.title.message}</p>}
+                </div>
+                <div>
+                  <Label htmlFor="milestone-description">Description (Optional)</Label>
+                  <Textarea id="milestone-description" {...milestoneForm.register('description')} placeholder="Details about this milestone..." className="mt-1" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="milestone-status">Status</Label>
+                    <Controller
+                      name="status"
+                      control={milestoneForm.control}
+                      render={({ field }) => (
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <SelectTrigger id="milestone-status" className="mt-1">
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="To Do">To Do</SelectItem>
+                            <SelectItem value="In Progress">In Progress</SelectItem>
+                            <SelectItem value="Completed">Completed</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="milestone-dueDate">Due Date (Optional)</Label>
+                    <Controller
+                        name="dueDate"
+                        control={milestoneForm.control}
+                        render={({ field }) => (
+                            <DatePicker
+                                date={field.value}
+                                onDateChange={field.onChange}
+                                triggerClassName="mt-1 w-full"
+                            />
+                        )}
+                    />
+                  </div>
+                </div>
+                <DialogFooter className="pt-4">
+                  <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                  <Button type="submit" disabled={milestoneForm.formState.isSubmitting}>
+                    {milestoneForm.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Add Milestone
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </CardHeader>
+        <CardContent>
+          {(!idea.milestones || idea.milestones.length === 0) ? (
+            <Alert className="bg-muted/50">
+              <ListChecks className="h-5 w-5" />
+              <AlertTitle>No Milestones Yet</AlertTitle>
+              <AlertDescription>
+                Break down your idea into manageable steps by adding milestones.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <div className="space-y-4">
+              {idea.milestones.map(milestone => (
+                <Card key={milestone.id} className="bg-muted/30 p-4 shadow-sm">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h4 className="font-semibold text-lg text-foreground/90">{milestone.title}</h4>
+                      {milestone.description && <p className="text-sm text-muted-foreground mt-1 mb-2">{milestone.description}</p>}
+                      {milestone.dueDate && isValid(parseISO(milestone.dueDate)) && (
+                        <p className="text-xs text-muted-foreground flex items-center"><CalendarDays className="mr-1.5 h-3.5 w-3.5" /> Due: {format(parseISO(milestone.dueDate), "MMM dd, yyyy")}</p>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                        <Badge variant={getMilestoneStatusBadgeVariant(milestone.status)} className="min-w-[100px] justify-center text-xs">
+                            {milestone.status}
+                        </Badge>
+                        <Select 
+                            value={milestone.status}
+                            onValueChange={(newStatus) => handleMilestoneStatusChange(milestone.id, newStatus as Milestone['status'])}
+                        >
+                            <SelectTrigger className="h-8 w-[120px] text-xs bg-card">
+                                <SelectValue placeholder="Change status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="To Do">To Do</SelectItem>
+                                <SelectItem value="In Progress">In Progress</SelectItem>
+                                <SelectItem value="Completed">Completed</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
 
       <Separator className="my-8 border-border/50" />
 
