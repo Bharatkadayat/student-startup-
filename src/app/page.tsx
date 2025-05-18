@@ -7,7 +7,7 @@ import Link from 'next/link';
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col min-h-[calc(100vh-var(--footer-height,0px))]"> {/* Adjusted: AppHeader height is 0 on this page */}
+    <div className="flex flex-col"> {/* Removed min-h calculation */}
       {/* Hero Section */}
       <section className="py-20 md:py-32 bg-gradient-to-br from-primary/10 via-background to-background w-full">
         <div className="container mx-auto px-4 text-center">

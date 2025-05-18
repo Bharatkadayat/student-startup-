@@ -138,16 +138,12 @@ body {
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+  /* Removed: * { @apply border-border; } */
   body {
     @apply bg-background text-foreground;
     min-height: 100vh;
   }
-  main.flex-grow { 
-    flex-grow: 1;
-  }
+  /* Removed: main.flex-grow { flex-grow: 1; } - Tailwind class flex-grow is used directly */
 }
 
 /* Custom scrollbar */
