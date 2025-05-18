@@ -10,16 +10,16 @@ import type { Idea } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle, Eye, Edit3, ListChecks, Hourglass, CheckCircle2, XCircle, Lightbulb, Loader2, MailQuestion, SearchCheck, MessageCircleReply, PartyPopper, ArchiveX } from 'lucide-react';
+import { PlusCircle, Eye, ListChecks, Hourglass, CheckCircle2, XCircle, Lightbulb, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { format, parseISO } from 'date-fns';
-import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils'; // Added import
 
 const IdeaStatusIcon = ({ status }: { status: Idea['status'] }) => {
   switch (status) {
     case 'Pending Review': return <Hourglass className="h-5 w-5 text-yellow-500" />;
     case 'Under Review': return <ListChecks className="h-5 w-5 text-blue-500" />;
-    case 'FeedbackProvided': return <MessageCircleReply className="h-5 w-5 text-purple-500" />;
+    case 'FeedbackProvided': return <CheckCircle2 className="h-5 w-5 text-purple-500" />; // Changed for better visual feedback distinction
     case 'Approved': return <CheckCircle2 className="h-5 w-5 text-green-500" />;
     case 'Rejected': return <XCircle className="h-5 w-5 text-red-500" />;
     default: return <Hourglass className="h-5 w-5 text-gray-500" />;
@@ -28,7 +28,7 @@ const IdeaStatusIcon = ({ status }: { status: Idea['status'] }) => {
 
 const getBadgeVariantForStatus = (status: Idea['status']): "default" | "secondary" | "destructive" | "outline" => {
   switch (status) {
-    case 'Approved': return 'default'; // Will use primary color (often green if theme configured)
+    case 'Approved': return 'default'; 
     case 'Rejected': return 'destructive';
     case 'Pending Review':
     case 'Under Review':
@@ -145,5 +145,3 @@ const StudentDashboardPage = () => {
 };
 
 export default StudentDashboardPage;
-
-    
