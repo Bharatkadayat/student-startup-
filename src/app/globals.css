@@ -11,6 +11,11 @@
 
   body {
     font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+    @apply bg-background text-foreground; /* Default dark theme for most pages */
+  }
+  /* Specific class for profile page body for light theme */
+  .profile-page body {
+    @apply bg-profile-page text-profile-page-text;
   }
 }
 
@@ -31,17 +36,17 @@
     --border: 220 15% 25%; /* Darker Border */
     --input: 220 15% 25%; /* Darker Input Border */
 
-    --primary: 243 90% 66%; /* #6366F1 from user's profile CSS */
+    --primary: 243 90% 66%; /* #6366F1 */
     --primary-foreground: 210 40% 98%;
 
     --secondary: 158 70% 50%; /* Brighter Secondary Green */
     --secondary-foreground: 210 40% 98%;
 
-    --accent: 187 100% 50%; /* #00f2ff from user's profile CSS */
+    --accent: 187 100% 50%; /* #00f2ff */
     --accent-foreground: 225 25% 10%; /* Dark text for contrast on teal */
-    --accent-pink: 336 100% 50%; /* #ff00aa from user's profile CSS */
+    --accent-pink: 336 100% 50%; /* #ff00aa */
 
-    --destructive: 0 84% 60%; /* #EF4444 from user's profile CSS (danger) */
+    --destructive: 0 84% 60%; /* #EF4444 (danger) */
     --destructive-foreground: 0 0% 98%;
 
     --ring: 244 80% 68%;
@@ -49,62 +54,43 @@
     --radius: 0.75rem;
 
     /* Sidebar specific colors for dark theme */
-    --sidebar-background: 222 38% 18%; /* #1E293B dark from user's profile CSS */
-    --sidebar-foreground: 220 20% 90%; /* Light Gray for sidebar text */
+    --sidebar-background: 222 38% 13%; /* Darker: was 18% #161E2B */
+    --sidebar-foreground: 220 20% 90%; 
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: 240 5% 25%; /* Darker accent for sidebar items */
-    --sidebar-accent-foreground: 0 0% 100%; /* White for text on sidebar accent */
+    --sidebar-accent: 240 5% 25%; 
+    --sidebar-accent-foreground: 0 0% 100%; 
     --sidebar-border: 225 20% 25%;
     --sidebar-ring: var(--ring);
 
-    /* Status colors based on user's HTML for Admin Dashboard */
-    --status-review-bg: 158 82% 42% / 0.15; /* Greenish */
-    --status-review-fg: 158 75% 55%;
-    --status-pending-bg: 39 92% 51% / 0.15; /* Orangish */
-    --status-pending-fg: 39 85% 60%;
-    --status-approved-bg: 145 63% 49% / 0.15; /* Another Green */
-    --status-approved-fg: 145 55% 55%;
-    --status-rejected-bg: 0 84% 60% / 0.15; /* Reddish */
-    --status-rejected-fg: 0 75% 65%;
-    --status-feedback-bg: 244 75% 68% / 0.15; /* Primary */
-    --status-feedback-fg: var(--primary);
-
     /* Glassmorphism colors for Dashboards (Dark theme default) */
-    --glass: 255 255 255 / 0.15; /* rgba(255, 255, 255, 0.15) from profile CSS */
-    --glass-border: 255 255 255 / 0.2; /* rgba(255, 255, 255, 0.2) from profile CSS */
+    --glass: 255 255 255 / 0.08; /* More subtle glass effect */
+    --glass-border: 255 255 255 / 0.12;
 
+    /* Status colors based on new dashboard designs */
+    /* For Mentor Dashboard Idea Cards Statuses (as per image) */
+    --status-mentor-card-pending-bg: 39 100% 50% / 0.25; /* Orange-ish */
+    --status-mentor-card-pending-fg: 39 100% 65%;
+    --status-mentor-card-under-review-bg: 187 100% 50% / 0.2; /* Teal-ish */
+    --status-mentor-card-under-review-fg: 187 100% 60%;
+    --status-mentor-card-feedback-bg: 145 63% 49% / 0.2; /* Greenish */
+    --status-mentor-card-feedback-fg: 145 55% 55%;
 
-    /* New status colors for mentor dashboard - dark theme */
-    --status-mentor-pending-bg: 39 100% 50% / 0.25;
-    --status-mentor-pending-fg: 39 100% 65%; /* orange */
-    --status-mentor-reviewed-bg: 120 100% 50% / 0.25;
-    --status-mentor-reviewed-fg: 120 100% 65%; /* lime */
+    /* For Student Dashboard Idea Card Statuses (already defined, review if needed) */
+    --success: 145 58% 41%;    /* #10B981 */
+    --warning: 36 90% 51%;    /* #F59E0B */
 
-    /* Colors for Student Dashboard Design from user HTML - Dark theme */
-    --success: 145 58% 41%;    /* #10B981 from profile CSS */
-    --warning: 36 90% 51%;    /* #F59E0B from profile CSS */
-
-    /* Admin dashboard danger color */
+    /* Admin dashboard danger color & role badge colors */
     --danger-admin: hsl(var(--destructive));
 
     /* Profile page specific background colors */
-    --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 from profile CSS */
-    --profile-page-bg-end: 220 25% 91%; /* #e2e8f0 from profile CSS */
+    --profile-page-bg-start: 220 20% 95%; /* #f1f5f9 */
+    --profile-page-bg-end: 220 25% 91%; /* #e2e8f0 */
     --profile-page-text: 222 39% 23%; /* var(--dark) #0f172a for profile page text */
-  }
 
-  .dark {
-    /* Dark theme overrides - these are already the default for the current global setup */
-  }
-}
-
-@layer base {
-  body {
-    @apply bg-background text-foreground;
-  }
-  .profile-page { /* Specific class for profile page body */
-    @apply bg-profile-page text-profile-page-text;
+    /* Mentor Dashboard Specific Idea Card background (darker, less translucent) */
+    --mentor-idea-card-bg: 222 30% 12% / 0.85; /* Darker, more opaque */
+    --mentor-idea-card-border: 220 15% 30% / 0.7;
   }
 }
 
@@ -114,7 +100,6 @@
 ::-webkit-scrollbar-thumb { background: hsl(var(--primary) / 0.7); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
 
-
 .line-clamp-3 {
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -123,37 +108,7 @@
 }
 
 @layer components {
-  /* General Status Badges (used by Mentor Review page) */
-  .status-badge {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
-  }
-  .status-badge-review {
-    @apply status-badge;
-    background-color: hsla(var(--status-review-bg));
-    color: hsl(var(--status-review-fg));
-  }
-  .status-badge-pending {
-    @apply status-badge;
-    background-color: hsla(var(--status-pending-bg));
-    color: hsl(var(--status-pending-fg));
-  }
-  .status-badge-approved {
-    @apply status-badge;
-    background-color: hsla(var(--status-approved-bg));
-    color: hsl(var(--status-approved-fg));
-  }
-  .status-badge-rejected {
-    @apply status-badge;
-    background-color: hsla(var(--status-rejected-bg));
-    color: hsl(var(--status-rejected-fg));
-  }
-  .status-badge-feedback {
-    @apply status-badge;
-    background-color: hsla(var(--status-feedback-bg));
-    color: hsl(var(--status-feedback-fg));
-  }
-
-  /* Mentor & Student Dashboard Glass Panel Styles */
+  /* Mentor & Student Dashboard Glass Panel Styles (General Panels) */
   .glass-panel-mentor {
     background-color: hsla(var(--glass)); 
     border: 1px solid hsla(var(--glass-border)); 
@@ -162,6 +117,40 @@
   .glass-panel-mentor:hover {
     @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.4)];
   }
+
+  /* MENTOR DASHBOARD - Specific Idea Card style from image */
+  .idea-card-mentor-dashboard {
+    background-color: hsla(var(--mentor-idea-card-bg));
+    border: 1px solid hsla(var(--mentor-idea-card-border));
+    @apply rounded-2xl p-5 shadow-lg transition-all duration-300 ease-out relative overflow-hidden;
+  }
+  .idea-card-mentor-dashboard:hover {
+    @apply transform -translate-y-1.5 shadow-2xl; /* Subtle lift */
+  }
+  .idea-card-mentor-dashboard .student-card-new-badge::before { /* NEW Badge specific to these cards */
+    content: 'NEW';
+    background-color: hsl(var(--accent-pink));
+    @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge;
+  }
+  .status-badge-mentor-card {
+    @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium;
+  }
+  .status-badge-mentor-card-pending { /* Yellowish */
+    @apply status-badge-mentor-card;
+    background-color: hsla(var(--status-mentor-card-pending-bg));
+    color: hsl(var(--status-mentor-card-pending-fg));
+  }
+  .status-badge-mentor-card-under-review { /* Bluish/Tealish */
+     @apply status-badge-mentor-card;
+    background-color: hsla(var(--status-mentor-card-under-review-bg));
+    color: hsl(var(--status-mentor-card-under-review-fg));
+  }
+  .status-badge-mentor-card-feedback { /* Greenish */
+     @apply status-badge-mentor-card;
+    background-color: hsla(var(--status-mentor-card-feedback-bg));
+    color: hsl(var(--status-mentor-card-feedback-fg));
+  }
+
 
   /* Admin Dashboard Stat Card Value Animation */
   .stat-value { 
@@ -176,6 +165,7 @@
     @apply absolute left-0 top-0 text-white w-0 overflow-hidden animate-countUp;
   }
   
+  /* Global NEW badge for cards (used by student dashboard, mentor dashboard needs specific one) */
   .student-card-new-badge::before {
     content: 'NEW';
     background-color: hsl(var(--accent-pink));
@@ -187,7 +177,7 @@
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing group-hover:animate-blink-caret;
   }
 
-  /* Mentor Dashboard Specific Message Bubble */
+  /* Mentor Dashboard General Message Bubble (inside idea cards if needed, or for other contexts) */
   .message-bubble-mentor {
     background: rgba(255, 255, 255, 0.1);
     @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[80%] animate-slideInRight;
@@ -196,37 +186,22 @@
     border-left-color: hsl(var(--accent));
     @apply border-l-4 animate-wobble;
   }
-
-  /* Mentor Dashboard Status Indicators */
-  .status-mentor {
-    @apply inline-block px-3 py-1.5 rounded-full text-xs font-semibold;
-  }
-  .status-mentor-pending {
-    @apply status-mentor animate-pulse-subtle;
-    background-color: hsla(var(--status-mentor-pending-bg));
-    color: hsl(var(--status-mentor-pending-fg));
-  }
-  .status-mentor-reviewed {
-    @apply status-mentor;
-    background-color: hsla(var(--status-mentor-reviewed-bg));
-    color: hsl(var(--status-mentor-reviewed-fg));
-  }
-
+  
   /* Student Dashboard - Idea Card Status Borders & Badges */
-  .idea-card-base { /* For student dashboard dark theme cards */
+  .idea-card-base { 
     @apply glass-panel-mentor relative overflow-hidden transition-all duration-300 ease-out border-l-4;
   }
   .idea-card-base:hover {
     @apply -translate-y-2 rotate-[2deg] shadow-[0_15px_35px_rgba(0,0,0,0.4)];
   }
   .idea-card-pending { @apply idea-card-base animate-border-pulse-yellow; border-left-color: hsl(var(--warning)); }
-  .idea-card-under-review { @apply idea-card-base animate-border-pulse-blue; border-left-color: hsl(var(--status-review-fg)); }
+  .idea-card-under-review { @apply idea-card-base animate-border-pulse-blue; border-left-color: hsl(var(--accent)); } /* Changed from status-review-fg */
   .idea-card-reviewed, .idea-card-feedback-provided, .idea-card-approved { @apply idea-card-base; border-left-color: hsl(var(--success)); }
   .idea-card-rejected { @apply idea-card-base; border-left-color: hsl(var(--destructive)); }
 
   .status-badge-student { @apply inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold; }
   .status-badge-student-pending { @apply status-badge-student; background-color: hsla(var(--warning) / 0.2); color: hsl(var(--warning)); }
-  .status-badge-student-under-review { @apply status-badge-student; background-color: hsla(var(--status-review-fg) / 0.2); color: hsl(var(--status-review-fg)); }
+  .status-badge-student-under-review { @apply status-badge-student; background-color: hsla(var(--accent) / 0.2); color: hsl(var(--accent)); } /* Changed */
   .status-badge-student-reviewed, .status-badge-student-feedback-provided, .status-badge-student-approved { @apply status-badge-student; background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); }
   .status-badge-student-rejected { @apply status-badge-student; background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
 
@@ -300,11 +275,10 @@
   .idea-title-profile { @apply font-semibold mb-1 flex items-center text-slate-700; }
   .idea-title-profile svg { @apply mr-2 text-primary; }
   .idea-status-profile { @apply inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-full mt-2; }
-  .status-pending-profile { @apply bg-yellow-100 text-yellow-700; } /* Corresponds to --warning */
-  .status-approved-profile { @apply bg-green-100 text-green-700; } /* Corresponds to --success */
-  .status-reviewed-profile { @apply bg-blue-100 text-blue-700; } /* Example for reviewed */
+  .status-pending-profile { @apply bg-yellow-100 text-yellow-700; } 
+  .status-approved-profile { @apply bg-green-100 text-green-700; } 
+  .status-reviewed-profile { @apply bg-blue-100 text-blue-700; } 
   .status-rejected-profile { @apply bg-red-100 text-red-700; }
-
 
   .stats-grid-profile { @apply grid sm:grid-cols-2 md:grid-cols-3 gap-6; }
   .stat-card-profile { @apply bg-white text-slate-800 rounded-xl p-6 shadow-md text-center; }

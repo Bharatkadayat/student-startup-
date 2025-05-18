@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
-import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIcon, Activity, GraduationCap, Search, Eye, Edit, Brain, Recycle, LogOut, UserCircle2, LayoutDashboard } from 'lucide-react';
+import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2 } from 'lucide-react'; // Renamed Users to UsersIconLucide
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -22,6 +22,7 @@ import { useRouter } from 'next/navigation';
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
+// Particle component for background effect
 const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
   <div
     className={cn(
@@ -62,23 +63,22 @@ const MentorDashboardPage = () => {
     }));
     setParticlesData(data);
   }, []);
-
-  const stats = useMemo(() => ({
-    pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
-    unreadMessages: ideas.filter(idea => idea.status === 'Pending Review').length, // Simplified, ideally real unread count
-    activeStudents: new Set(ideas.map(idea => idea.studentId)).size,
-    responseRate: 87, // Placeholder
-  }), [ideas]);
-
+  
   useEffect(() => {
     // Simulate fetching data
-    const relevantIdeas = mockIdeas.filter(idea =>
-      idea.status === 'Pending Review' || idea.status === 'Under Review' || idea.status === 'FeedbackProvided'
-    ).sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
+    const relevantIdeas = mockIdeas.sort((a,b) => parseISO(b.submissionDate).getTime() - parseISO(a.submissionDate).getTime());
     setIdeas(relevantIdeas);
     setFilteredIdeas(relevantIdeas);
     setIsLoading(false);
   }, []);
+
+  const stats = useMemo(() => ({
+    pendingReviews: ideas.filter(idea => idea.status === 'Pending Review' || idea.status === 'Under Review').length,
+    unreadIdeas: ideas.filter(idea => idea.status === 'Pending Review').length, // Simplified, ideally real unread count
+    activeStudents: new Set(ideas.map(idea => idea.studentId)).size,
+    responseRate: 87, // Placeholder
+  }), [ideas]);
+
 
   useEffect(() => {
     const lowerSearchTerm = searchTerm.toLowerCase();
@@ -93,9 +93,32 @@ const MentorDashboardPage = () => {
     const lowerTitle = title.toLowerCase();
     if (lowerTitle.includes("ai") || lowerTitle.includes("buddy") || lowerTitle.includes("learning")) return <Brain className="h-5 w-5 mr-2 text-accent" />;
     if (lowerTitle.includes("eco") || lowerTitle.includes("sort") || lowerTitle.includes("waste")) return <Recycle className="h-5 w-5 mr-2 text-green-400" />;
-    if (lowerTitle.includes("connect")) return <UsersIcon className="h-5 w-5 mr-2 text-blue-400" />;
+    if (lowerTitle.includes("connect")) return <UsersIconLucide className="h-5 w-5 mr-2 text-blue-400" />;
     return <Lightbulb className="h-5 w-5 mr-2 text-yellow-400" />;
   };
+
+  const StatusBadge = ({ status }: { status: Idea['status'] }) => {
+    let badgeClass = "status-badge-mentor-card-pending";
+    let icon = <Inbox className="mr-1.5 h-3 w-3" />;
+
+    if (status === 'Pending Review') {
+      badgeClass = "status-badge-mentor-card-pending";
+      icon = <Inbox className="mr-1.5 h-3 w-3" />;
+    } else if (status === 'Under Review') {
+      badgeClass = "status-badge-mentor-card-under-review";
+      icon = <MessageSquare className="mr-1.5 h-3 w-3" />;
+    } else if (status === 'FeedbackProvided') {
+      badgeClass = "status-badge-mentor-card-feedback";
+      icon = <GraduationCap className="mr-1.5 h-3 w-3" />;
+    }
+
+    return (
+      <span className={cn("status-badge-mentor-card", badgeClass)}>
+        {icon} {status}
+      </span>
+    );
+  };
+
 
   if (!currentUser && !isLoading) {
     return (
@@ -113,14 +136,14 @@ const MentorDashboardPage = () => {
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="relative z-0 flex-1 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full">
-        <header className="glass-panel-mentor mb-8 flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
+      <div className="relative z-0 flex-1 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-[1400px] mx-auto w-full">
+        <header className="glass-panel-mentor mb-6 grid-cols-12 flex justify-between items-center">
+          <div className="logo flex items-center gap-4">
+            <div className="logo-icon w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
               <Lightbulb className="w-7 h-7 text-white" />
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-white via-accent to-primary bg-clip-text text-transparent">
-              Nexus Mentor
+            <h1 className="logo-text text-3xl font-bold bg-gradient-to-r from-white via-accent to-primary bg-clip-text text-transparent">
+              Nexus
             </h1>
           </div>
           <div className="flex items-center gap-3">
@@ -154,16 +177,17 @@ const MentorDashboardPage = () => {
             )}
           </div>
         </header>
-
+        
+        {/* Metrics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
-            { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: "↑2 today", color: "text-accent" },
-            { icon: MessageSquare, title: "Unread Ideas", value: stats.unreadMessages, change: "New", color: "text-accent-pink" },
-            { icon: UsersIcon, title: "Active Students", value: stats.activeStudents, change: "↔ steady", color: "text-blue-400" },
-            { icon: Activity, title: "Response Rate", value: `${stats.responseRate}%`, change: "avg", color: "text-green-400" },
+            { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: `${stats.pendingReviews > 0 ? '↑' : ''}2 today`, color: "text-accent" },
+            { icon: MessageSquare, title: "Unread Ideas", value: stats.unreadIdeas, change: "New", color: "text-accent-pink" },
+            { icon: UsersIconLucide, title: "Active Students", value: stats.activeStudents, change: "↔ steady", color: "text-white" },
+            { icon: Activity, title: "Response Rate", value: `${stats.responseRate}%`, change: "avg", color: "text-accent" },
           ].map((metric, idx) => (
             <div key={idx} className="glass-panel-mentor flex flex-col items-center text-center p-6">
-              <metric.icon className={cn("w-10 h-10 mb-3", metric.color)} strokeWidth={1.5}/>
+              <metric.icon className={cn("w-8 h-8 mb-2", metric.color)} strokeWidth={1.5}/>
               <h3 className="text-sm font-medium text-slate-300 mb-1">{metric.title}</h3>
               <div className="text-4xl font-bold relative metric-value-animated my-1" data-value={metric.value}>
                 {metric.value}
@@ -173,7 +197,7 @@ const MentorDashboardPage = () => {
           ))}
         </div>
 
-        <div className="mb-6 glass-panel-mentor p-4 flex items-center">
+        <div className="glass-panel-mentor mb-6 p-4 flex items-center">
             <Search className="h-5 w-5 text-slate-400 mr-3"/>
             <input
                 type="search"
@@ -200,30 +224,27 @@ const MentorDashboardPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredIdeas.map((idea) => {
                 const isNew = hasMounted && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24;
-                const isPending = idea.status === 'Pending Review' || idea.status === 'Under Review';
-
+                
                 return (
                   <Link key={idea.id} href={`/mentor/review/${idea.id}`} legacyBehavior>
                     <a
                        className={cn(
-                        "glass-panel-mentor p-5 flex flex-col justify-between hover:!shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:border-accent/70 group animate-fade-in-up",
-                        isNew && "student-card-new-badge" // Uses CSS ::before for the badge
+                        "idea-card-mentor-dashboard group", // Use the new specific class
+                        isNew && "student-card-new-badge" 
                        )}
                        style={{animationDelay: `${(filteredIdeas.indexOf(idea) % 6) * 0.07}s`}}
                     >
                       <div>
                         <div className="flex items-center mb-3">
-                          <div className={cn(
-                            "w-12 h-12 rounded-full flex items-center justify-center text-lg font-semibold mr-4 shrink-0",
+                           <div className={cn(
+                            "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold mr-3 shrink-0",
                             "bg-gradient-to-br from-primary to-accent-pink text-white shadow-md"
                           )}>
                             {getInitials(idea.studentName)}
                           </div>
                           <div>
                             <h3 className="text-base font-semibold text-slate-100 group-hover:text-accent transition-colors">
-                              <span className="typing-text animate-typing group-hover:animate-blink-caret">
                                 {idea.studentName || 'Unknown Student'}
-                              </span>
                             </h3>
                             <p className="text-xs text-slate-400">
                               Submitted: {format(parseISO(idea.submissionDate), "MMM dd, yyyy")}
@@ -236,26 +257,14 @@ const MentorDashboardPage = () => {
                           {idea.title}
                         </h4>
 
-                        <div
-                          className={cn(
-                            "message-bubble-mentor text-sm text-slate-200 line-clamp-2",
-                            isPending && "unread"
-                          )}
-                        >
+                        <p className="text-sm text-slate-300 line-clamp-3 mb-3">
                           {idea.description}
-                        </div>
+                        </p>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-glass-border flex justify-between items-center">
-                        <span
-                          className={cn(
-                            "status-mentor",
-                            isPending ? "status-mentor-pending" : "status-mentor-reviewed"
-                          )}
-                        >
-                          {idea.status}
-                        </span>
-                         <Eye className="w-5 h-5 text-slate-400 group-hover:text-accent transition-colors" />
+                      <div className="mt-auto pt-3 border-t border-white/10 flex justify-between items-center">
+                        <StatusBadge status={idea.status} />
+                        <Eye className="w-5 h-5 text-slate-400 group-hover:text-accent transition-colors" />
                       </div>
                     </a>
                   </Link>
@@ -270,5 +279,3 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
-
-    
