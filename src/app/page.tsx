@@ -1,100 +1,180 @@
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Lightbulb, Users, Cpu, BarChart3 } from 'lucide-react';
-import Image from 'next/image';
+"use client";
+
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Atom, Rocket, PlayCircle, Users, Brain, Network } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface FeatureCardProps {
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  index: number;
+}
+
+const FeatureCard: React.FC<FeatureCardProps> = ({ icon: Icon, title, description, index }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => {
+      if (cardRef.current) {
+        observer.unobserve(cardRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div
+      ref={cardRef}
+      className={cn(
+        "glass-card-landing feature-card-landing",
+        isVisible ? "animate-fadeInScroll" : "opacity-0 translate-y-5"
+      )}
+      style={{ animationDelay: `${index * 0.1}s` }}
+    >
+      <div className="feature-icon-landing">
+        <Icon className="w-8 h-8" />
+      </div>
+      <h3 className="text-xl font-bold mb-4 text-white">{title}</h3>
+      <p className="text-gray-400 text-base leading-relaxed">{description}</p>
+    </div>
+  );
+};
+
 
 export default function LandingPage() {
-  return (
-    <div className="flex flex-col"> {/* Removed min-h calculation */}
-      {/* Hero Section */}
-      <section className="py-20 md:py-32 bg-gradient-to-br from-primary/10 via-background to-background w-full">
-        <div className="container mx-auto px-4 text-center">
-          <Image 
-            src="https://placehold.co/180x60.png?text=NexusLogo" 
-            alt="Nexus Incubate Logo" 
-            width={180} 
-            height={60} 
-            className="mx-auto mb-8 rounded"
-            data-ai-hint="logo brand"
-          />
-          <h1 className="text-4xl md:text-6xl font-bold text-primary mb-6">
-            Welcome to Nexus Incubate
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-10">
-            Your Ideas, Our Guidance, Future Success. <br />
-            Transforming innovative student concepts into thriving startups.
-          </p>
-          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 text-lg px-8 py-6 shadow-lg hover:shadow-xl transition-shadow">
-            <Link href="/login">Get Started</Link>
-          </Button>
-        </div>
-      </section>
+  const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
+  const [typingText, setTypingText] = useState('');
+  const fullSubtitle = "Nexus provides student entrepreneurs with the tools, mentorship, and community to launch successful startups.";
 
-      {/* Features Section */}
-      <section className="py-16 bg-background w-full">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-semibold text-center mb-12">Why Choose Nexus Incubate?</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <CardHeader className="items-center text-center">
-                <div className="p-3 bg-primary/10 rounded-full mb-3">
-                  <Lightbulb className="h-10 w-10 text-primary" />
-                </div>
-                <CardTitle>Idea Submission</CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-muted-foreground">Easily submit your groundbreaking startup ideas through our streamlined platform.</p>
-              </CardContent>
-            </Card>
-            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <CardHeader className="items-center text-center">
-                <div className="p-3 bg-accent/10 rounded-full mb-3">
-                  <Users className="h-10 w-10 text-accent" />
-                </div>
-                <CardTitle>Expert Mentorship</CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-muted-foreground">Receive invaluable feedback and guidance from experienced industry mentors.</p>
-              </CardContent>
-            </Card>
-            <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <CardHeader className="items-center text-center">
-                <div className="p-3 bg-secondary/20 rounded-full mb-3">
-                 <Cpu className="h-10 w-10 text-secondary-foreground" />
-                </div>
-                <CardTitle>AI-Powered Analysis</CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-muted-foreground">Leverage cutting-edge AI for initial insights and analysis of your idea's potential.</p>
-              </CardContent>
-            </Card>
-             <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <CardHeader className="items-center text-center">
-                <div className="p-3 bg-primary/20 rounded-full mb-3">
-                 <BarChart3 className="h-10 w-10 text-primary" />
-                </div>
-                <CardTitle>Structured Growth</CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-muted-foreground">Follow a structured pathway to develop your concept from idea to viable business.</p>
-              </CardContent>
-            </Card>
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsHeaderScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    let i = 0;
+    if (typingText.length < fullSubtitle.length) {
+      const timer = setInterval(() => {
+        setTypingText(fullSubtitle.substring(0, i + 1));
+        i++;
+        if (i === fullSubtitle.length) {
+          clearInterval(timer);
+           // Optionally hide caret after typing is done by removing border
+          const subtitleElement = document.querySelector('.typing-text-landing .border-r-2');
+          if (subtitleElement) {
+            setTimeout(() => {
+              subtitleElement.classList.remove('border-r-2');
+              subtitleElement.classList.remove('animate-blink-caret-landing');
+              subtitleElement.classList.add('border-r-0');
+            }, 750); // Delay to match blink-caret animation cycle
+          }
+        }
+      }, 50); // Adjust typing speed
+      return () => clearInterval(timer);
+    }
+  }, [fullSubtitle, typingText.length]);
+
+
+  const features = [
+    { icon: Users, title: "Expert Mentorship", description: "Get guidance from successful founders and industry experts who help you navigate challenges." },
+    { icon: Brain, title: "Workshops & Resources", description: "Access our library of workshops and resources to build your entrepreneurial skills." },
+    { icon: Network, title: "Powerful Network", description: "Connect with investors, co-founders, and alumni who can help accelerate your growth." },
+  ];
+
+  return (
+    <div className="flex flex-col bg-darker text-light"> {/* Ensures body bg is from here */}
+      
+      {/* Header */}
+      <header className={cn("header-landing", isHeaderScrolled && "scrolled")}>
+        <div className="container mx-auto px-6 flex justify-between items-center">
+          <Link href="/" className="flex items-center gap-3 text-decoration-none">
+            <div className="logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient rounded-xl text-white text-xl transition-transform duration-400 ease-out-cubic group-hover:rotate-15 group-hover:scale-110">
+              <Atom size={24} />
+            </div>
+            <span className="text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus</span>
+          </Link>
+          <nav>
+            <ul className="nav-links-landing list-none flex items-center gap-6">
+              <li><Link href="#" className="nav-link-landing text-light opacity-80 hover:opacity-100 font-medium transition-opacity">Home</Link></li>
+              <li><Link href="#features" className="nav-link-landing text-light opacity-80 hover:opacity-100 font-medium transition-opacity">Features</Link></li>
+              <li><Link href="#" className="nav-link-landing text-light opacity-80 hover:opacity-100 font-medium transition-opacity">Startups</Link></li>
+              <li><Link href="#" className="nav-link-landing text-light opacity-80 hover:opacity-100 font-medium transition-opacity">Mentors</Link></li>
+              <li>
+                <Button asChild variant="ghost" className="btn-secondary-landing text-light rounded-full backdrop-blur-md hover:bg-white/20 py-2 px-5">
+                  <Link href="/login">Join Now</Link>
+                </Button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="hero min-h-screen flex items-center pt-24 relative">
+        <div className="container mx-auto px-6">
+          <div className="max-w-3xl relative z-10">
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-tight mb-6">
+              <span className="text-gradient-landing">Transform</span> Your Ideas Into Reality
+            </h1>
+            <p className="text-xl md:text-2xl text-gray-400 mb-10 leading-relaxed">
+              <span className="typing-text-effect min-h-[3em] md:min-h-[2em]">{typingText}</span>
+            </p>
+            <div className="flex flex-col sm:flex-row gap-6">
+              <Button asChild size="lg" className="btn-primary bg-primary-accent-gradient text-white rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 hover:scale-105 transition-all duration-300 py-4 px-8 text-lg">
+                <Link href="/login">
+                  <Rocket className="mr-2 h-5 w-5" /> Apply Now
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="btn-secondary-landing text-white rounded-full backdrop-blur-md border border-white/20 hover:bg-white/20 hover:-translate-y-1 transition-all duration-300 py-4 px-8 text-lg">
+                <Link href="#">
+                  <PlayCircle className="mr-2 h-5 w-5" /> Watch Demo
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Call to Action Section */}
-      <section className="py-20 bg-muted/50 w-full">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-semibold mb-6">Ready to Ignite Your Idea?</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-            Join a community of innovators and take the first step towards building the future.
-          </p>
-          <Button asChild size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-10 py-6 shadow-lg hover:shadow-xl transition-shadow">
-            <Link href="/login">Submit Your Idea Now</Link>
-          </Button>
+      {/* Features Section */}
+      <section className="features py-32 relative" id="features">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl md:text-5xl font-extrabold mb-8 text-center">
+            <span className="text-gradient-landing">Why Choose Nexus?</span>
+          </h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
+            {features.map((feature, i) => (
+              <FeatureCard 
+                key={feature.title}
+                icon={feature.icon}
+                title={feature.title}
+                description={feature.description}
+                index={i}
+              />
+            ))}
+          </div>
         </div>
       </section>
     </div>

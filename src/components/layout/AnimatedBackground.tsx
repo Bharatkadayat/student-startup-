@@ -4,11 +4,20 @@
 import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
-// Particle component definition
-const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
+interface ShapeProps {
+  id: number;
+  delay: number;
+  duration: number;
+  size: number;
+  top: string;
+  left: string;
+  colorClass: string;
+}
+
+const Shape = ({ delay, duration, size, top, left, colorClass }: ShapeProps) => (
   <div
     className={cn(
-      "absolute rounded-full animate-float-particles opacity-30",
+      "absolute rounded-full animate-float-shapes opacity-30", // Updated animation name
       colorClass
     )}
     style={{
@@ -18,35 +27,49 @@ const Particle = ({ delay, duration, size, top, left, colorClass }: { delay: num
       left,
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
+      backdropFilter: 'blur(40px)', // Added blur from new design
     }}
   />
 );
 
 const AnimatedBackground = () => {
-  const [particlesData, setParticlesData] = useState<Array<{ id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string }>>([]);
+  const [shapesData, setShapesData] = useState<ShapeProps[]>([]);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
-    const data = Array.from({ length: 15 }).map((_, i) => ({ // Number of particles
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10, // Slower, larger movements
-      size: Math.random() * 80 + 40,    // Particle sizes
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      colorClass: ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'][Math.floor(Math.random() * 3)]
-    }));
-    setParticlesData(data);
+    const data = Array.from({ length: 12 }).map((_, i) => { // Number of shapes
+      const colors = [
+        'bg-primary/10', // Adjusted to be more subtle based on new design's rgba
+        'bg-accent/10',
+        'bg-rose-500/10', // Added a reddish tone from new design
+        'bg-teal-500/10'  // Added a teal tone
+      ];
+      return {
+        id: i,
+        delay: Math.random() * 5,
+        duration: Math.random() * 25 + 15, // Duration for float animation
+        size: Math.random() * 300 + 100,    // Shape sizes
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 100}%`,
+        colorClass: colors[Math.floor(Math.random() * colors.length)]
+      };
+    });
+    setShapesData(data);
   }, []);
 
   return (
-    <>
-      <div className="fixed inset-0 -z-20 bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]" />
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        {hasMounted && particlesData.map(p => <Particle key={p.id} {...p} />)}
+    <div className="bg-animation fixed inset-0 -z-20 overflow-hidden">
+      {/* Radial gradient background layer */}
+      <div className="gradient-bg absolute w-[200%] h-[200%] 
+                      bg-[radial-gradient(circle_at_20%_30%,theme(colors.primary/0.15)_0%,transparent_30%),radial-gradient(circle_at_80%_70%,theme(colors.accent/0.15)_0%,transparent_30%)]
+                      animate-gradient-flow" />
+      
+      {/* Floating shapes layer */}
+      <div className="floating-shapes absolute w-full h-full">
+        {hasMounted && shapesData.map(shape => <Shape key={shape.id} {...shape} />)}
       </div>
-    </>
+    </div>
   );
 };
 

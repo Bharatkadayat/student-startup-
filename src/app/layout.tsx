@@ -5,8 +5,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
-// import AppHeader from '@/components/layout/AppHeader'; // AppHeader removed
-import AnimatedBackground from '@/components/layout/AnimatedBackground'; // Import the new component
+import AnimatedBackground from '@/components/layout/AnimatedBackground';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -30,17 +29,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen relative`}
       >
-        <AnimatedBackground /> {/* Add the animated background globally */}
+        <AnimatedBackground /> {/* Global animated background */}
         <AuthProvider>
-          <SidebarProvider> {/* SidebarProvider now wraps AppHeader and main content */}
-            {/* <AppHeader />  AppHeader component removed */}
+          <SidebarProvider>
+            {/* AppHeader and AppFooter are removed globally as per user request */}
             <main className="flex-grow z-10"> {/* Add z-10 to ensure main content is above background */}
               {children}
             </main>
-            {/* <AppFooter />  Footer component removed */}
             <Toaster />
           </SidebarProvider>
         </AuthProvider>
