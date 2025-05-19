@@ -12,7 +12,7 @@
   body {
     font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif; /* Fallback font stack */
     @apply text-light flex flex-col min-h-screen relative;
-    /* bg-darker is applied by AnimatedBackground or specific page wrappers */
+    /* REMOVED: @apply bg-darker; Ensure body is transparent to let AnimatedBackground show */
   }
 }
 
@@ -31,17 +31,22 @@
     --accent-light: 337 87% 64%; /* #f472b6 (Pinkish light for gradients on Landing) */
     --accent-foreground: 210 40% 98%; /* For text on accent bg */
 
-    --accent-teal: 174 100% 40%;  /* Old --accent, now teal can be used specifically */
+    --accent-teal: 174 100% 40%;  /* Old --accent, can be used specifically */
     --accent-pink: 336 95% 63%; /* Explicitly defining the pink accent used in designs */
 
     --dark: 222 39% 11%;   /* #0f172a - General dark panel backgrounds */
-    --darker: 226 90% 5%;  /* #020617 - Used by AnimatedBackground and default body */
+    --darker: 226 90% 5%;  /* #020617 - Used by AnimatedBackground */
     --light: 210 40% 98%;  /* #f8fafc - General light text */
     --gray: 215 28% 66%;   /* #94a3b8 - Muted text */
 
     /* Glass Panel Base (light translucent for dashboards) */
     --glass-panel-bg: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Lighter glass */
     --glass-panel-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
+    
+    /* Admin Panel Darker Glass */
+    --admin-panel-bg: 222 39% 18%; /* Darker slate for admin panels */
+    --admin-panel-border: 215 20% 35%; /* Darker border for admin panels */
+
 
     /* Landing Page Specific Glass & Variables */
     --glass-landing-bg: 0 0% 100% / 0.1; /* hsla(0, 0%, 100%, 0.1) */
@@ -121,10 +126,10 @@
     --status-student-approved-fg-h: 145; --status-student-approved-fg-s: 63%; --status-student-approved-fg-l: 42%;
 
     --status-student-rejected-bg-h: 0; --status-student-rejected-bg-s: 84%; --status-student-rejected-bg-l: 60%; /* Destructive Red */
-    --status-student-rejected-fg-h: 0; --status-student-rejected-fg-s: 84%; --status-student-rejected-fg-l: 60%;
+    --status-student-rejected-fg-h: 0; --status-student-rejected-fg-s: 84%; --status-student-rejected-bg-l: 60%;
 
     --status-student-draft-bg-h: 215; --status-student-draft-bg-s: 28%; --status-student-draft-bg-l: 66%; /* Gray */
-    --status-student-draft-fg-h: 215; --status-student-draft-fg-s: 28%; --status-student-draft-fg-l: 66%;
+    --status-student-draft-fg-h: 215; --status-student-draft-fg-s: 28%; --status-student-draft-bg-l: 66%;
   }
 }
 
@@ -462,7 +467,7 @@
   .logo-container-login { @apply mb-10 relative; }
   .logo-icon-login {
     @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
-    background: var(--gradient); /* Uses --primary and --accent (pinkish) */
+    background: var(--profile-page-gradient); /* Uses --primary and --accent (pinkish) */
     animation: shine 3s infinite;
   }
   .logo-container-login:hover .logo-icon-login {
@@ -487,7 +492,7 @@
   }
   .btn-login-primary {
     @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out shadow-lg hover:-translate-y-0.5 hover:shadow-xl;
-    background-image: var(--gradient); /* Uses --primary and --accent (pinkish) */
+    background-image: var(--profile-page-gradient); /* Uses --primary and --accent (pinkish) */
   }
   .btn-login-google {
     @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out border;
@@ -511,9 +516,9 @@
 
   /* New Dashboard Sidebar styles */
   .sidebar-nexus {
-    background-color: hsla(var(--sidebar-background));
+    background-color: hsla(var(--sidebar-bg, var(--glass))); /* Use sidebar-bg, fallback to glass */
     backdrop-filter: blur(16px);
-    border-right: 1px solid hsl(var(--sidebar-border));
+    border-right: 1px solid hsla(var(--sidebar-border, var(--glass-border)));
     @apply w-[280px] h-screen p-6 flex flex-col fixed top-0 left-0 z-50 transition-all duration-300 ease-in-out;
   }
   .sidebar-nexus.collapsed {
@@ -545,7 +550,7 @@
 
   .user-profile-sidebar {
     @apply flex items-center gap-3 mb-8 pb-6 border-b;
-    border-bottom-color: hsl(var(--sidebar-border));
+    border-bottom-color: hsla(var(--sidebar-border, var(--glass-border)));
   }
   .user-avatar-sidebar {
     @apply w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0;
@@ -572,15 +577,17 @@
     @apply list-none mb-8 p-0;
   }
   .nav-item-sidebar {
-    @apply flex items-center gap-3 py-3 px-4 rounded-lg mb-2 cursor-pointer transition-all duration-300 text-sidebar-foreground no-underline;
+    @apply flex items-center gap-3 py-3 px-4 rounded-lg mb-2 cursor-pointer transition-all duration-300 no-underline;
+    color: hsla(var(--sidebar-foreground), 0.8);
+    font-weight: 500;
   }
   .nav-item-sidebar:hover {
-    background: hsla(var(--sidebar-accent-bg));
-    color: hsl(var(--sidebar-accent-text));
+    background: hsla(var(--sidebar-accent-bg), 0.1); /* Softer hover */
+    color: hsl(var(--sidebar-foreground));
   }
   .nav-item-sidebar.active {
     background: var(--profile-page-gradient); /* Uses --primary and --accent (pinkish) */
-    color: hsl(var(--sidebar-accent-text));
+    color: hsl(var(--sidebar-foreground));
     @apply shadow-lg;
   }
   .nav-item-sidebar .lucide {
@@ -622,3 +629,4 @@
       radial-gradient(circle at 80% 70%, hsl(var(--accent)/0.15) 0%, transparent 30%);
   }
 }
+
