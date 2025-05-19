@@ -118,8 +118,9 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   indicator?: "line" | "dot" | "dashed";
   nameKey?: string;
   labelKey?: string;
-  labelClassName?: string; // Added this as it was used in original logic
-  color?: string; // Added this as it was used in original logic
+  labelClassName?: string;
+  color?: string;
+  cursorClassName?: string; // Add cursorClassName here so it can be destructured
 };
 
 
@@ -142,13 +143,12 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
-      config, // Destructure the config prop
-      ...props // Pass rest of the props to the div
+      config,
+      cursorClassName, // Destructure cursorClassName
+      ...rest // Use ...rest for remaining props
     },
     ref
   ) => {
-    // Removed: const { config } = useChart() - config is now a prop
-
     const tooltipLabel = React.useMemo(() => {
       if (hideLabel || !payload?.length) {
         return null
@@ -156,7 +156,6 @@ const ChartTooltipContent = React.forwardRef<
 
       const [item] = payload
       const key = `${labelKey || item.dataKey || item.name || "value"}`
-      // Use the passed-in config prop for getPayloadConfigFromPayload
       const itemConfig = getPayloadConfigFromPayload(config, item, key)
       const value =
         !labelKey && typeof label === "string"
@@ -182,7 +181,7 @@ const ChartTooltipContent = React.forwardRef<
       payload,
       hideLabel,
       labelClassName,
-      config, // Add config to dependency array
+      config,
       labelKey,
     ])
 
@@ -199,13 +198,12 @@ const ChartTooltipContent = React.forwardRef<
           "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
           className
         )}
-        {...props} // Spread remaining props here
+        {...rest} // Spread remaining props here
       >
         {!nestLabel ? tooltipLabel : null}
         <div className="grid gap-1.5">
           {payload.map((item, index) => {
             const key = `${nameKey || item.name || item.dataKey || "value"}`
-            // Use the passed-in config prop
             const itemConfig = getPayloadConfigFromPayload(config, item, key)
             const indicatorColor = color || item.payload.fill || item.color
 
@@ -289,7 +287,7 @@ const ChartLegendContent = React.forwardRef<
     { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey },
     ref
   ) => {
-    const { config } = useChart() // This useChart() should still work fine as ChartLegendContent is a direct child
+    const { config } = useChart() 
 
     if (!payload?.length) {
       return null
@@ -381,7 +379,5 @@ export {
   ChartLegend,
   ChartLegendContent,
   ChartStyle,
-  useChart, // Export useChart if other components might need it
+  useChart,
 }
-
-    
