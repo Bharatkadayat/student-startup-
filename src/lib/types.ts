@@ -28,7 +28,7 @@ export interface Milestone {
 }
 
 export interface Idea {
-  id: string;
+  id:string;
   title: string;
   description: string;
   studentId: string; // User ID of the student who submitted
@@ -56,4 +56,16 @@ export interface Feedback {
   comments: string;
   feedbackDate: string; // ISO date string
   aiAnalysisCache?: AIAnalysisOutput; // Optional: to store AI analysis if used
+}
+
+export type ActivityLogType = 'idea_submission' | 'feedback_provided' | 'user_role_changed' | 'user_added';
+
+export interface ActivityLogEntry {
+  id: string;
+  type: ActivityLogType;
+  timestamp: string; // ISO date string
+  description: string; // e.g., "Alice Wonderland submitted 'EcoSort AI'"
+  relatedId?: string; // ID of the related entity (e.g., ideaId, userId)
+  actorName?: string; // Name of the user who performed the action
+  targetName?: string; // Name of the target (e.g., idea title, user name being acted upon)
 }

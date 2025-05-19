@@ -3,8 +3,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockUsers } from '@/lib/mock-data';
-import type { User, UserRole } from '@/lib/types';
+import { mockUsers, mockActivityLog } from '@/lib/mock-data';
+import type { User, UserRole, ActivityLogEntry } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -53,7 +53,7 @@ import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { BarChart, XAxis, YAxis, CartesianGrid, Bar } from 'recharts';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,10 +64,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 
-// Particle component is now globally available via AnimatedBackground in RootLayout
-
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
-
 
 const addUserFormSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -82,11 +79,12 @@ type AddUserFormValues = z.infer<typeof addUserFormSchema>;
 const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
-  const [users, setUsers] = useState<User[]>(mockUsers);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
+  const [users, setUsers] = useState<User[]>([]);
+  const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
-  const [hasMounted, setHasMounted] = useState(false); // For client-side only rendering of particles
+  const [hasMounted, setHasMounted] = useState(false);
   const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
 
   const addUserForm = useForm<AddUserFormValues>({
@@ -99,6 +97,8 @@ const UserManagementPage = () => {
   });
 
   useEffect(() => {
+    setUsers(mockUsers);
+    setActivityLog(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     setHasMounted(true);
   }, []);
 
@@ -119,9 +119,27 @@ const UserManagementPage = () => {
       name: data.name,
       email: data.email,
       role: data.role as UserRole,
-      password: 'password123', // Default password for mock data
+      password: 'password123', 
     };
-    setUsers(prevUsers => [...prevUsers, newUser]);
+    const updatedUsers = [...users, newUser];
+    setUsers(updatedUsers);
+    mockUsers.push(newUser); // Update the global mock array
+
+    // Add to activity log
+    if (currentUser) {
+        const newActivity: ActivityLogEntry = {
+            id: `activity-${Date.now()}`,
+            type: 'user_added',
+            timestamp: new Date().toISOString(),
+            description: `${currentUser.name || 'Admin'} added new user "${newUser.name}" as ${newUser.role}`,
+            relatedId: newUser.id,
+            actorName: currentUser.name,
+            targetName: newUser.name,
+        };
+        mockActivityLog.unshift(newActivity);
+        setActivityLog(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
+    }
+
     toast({
       title: "User Added Successfully",
       description: `${newUser.name} has been added as a ${newUser.role}.`,
@@ -132,10 +150,18 @@ const UserManagementPage = () => {
 
   const handleDeleteUser = (userId: string) => {
     const userToDelete = users.find(user => user.id === userId);
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
+    const updatedUsers = users.filter(user => user.id !== userId);
+    setUsers(updatedUsers);
+    
+    // Update mockUsers global array
+    const userIndex = mockUsers.findIndex(u => u.id === userId);
+    if (userIndex !== -1) {
+        mockUsers.splice(userIndex, 1);
+    }
+
     toast({
       title: "User Access Revoked",
-      description: `Access for ${userToDelete?.name || `user ${userId}`} has been revoked (simulated).`,
+      description: `Access for ${userToDelete?.name || `user ${userId}`} has been revoked.`,
       variant: "destructive"
     });
   };
@@ -143,12 +169,37 @@ const UserManagementPage = () => {
   const handleEditUser = (userId: string) => {
     toast({ title: "Feature Coming Soon", description: `Editing user ${userId} will be available shortly.` });
   };
+  
+  const handleActivityClick = (activity: ActivityLogEntry) => {
+    let toastTitle = "Activity Detail";
+    let toastDescription = activity.description;
+
+    if (activity.type === 'idea_submission' && activity.relatedId) {
+      toastTitle = "Idea Submitted";
+      toastDescription = `${activity.actorName} submitted "${activity.targetName}". Idea ID: ${activity.relatedId}`;
+    } else if (activity.type === 'feedback_provided' && activity.relatedId) {
+      toastTitle = "Feedback Provided";
+      toastDescription = `${activity.actorName} provided feedback for "${activity.targetName}". Idea ID: ${activity.relatedId}`;
+    } else if (activity.type === 'user_added' && activity.relatedId) {
+        toastTitle = "User Added";
+        toastDescription = `User "${activity.targetName}" (ID: ${activity.relatedId}) was added by ${activity.actorName}.`;
+    } else if (activity.type === 'user_role_changed') {
+        toastTitle = "User Role Changed";
+        toastDescription = `${activity.description}`;
+    }
+    
+    toast({
+      title: toastTitle,
+      description: toastDescription,
+      duration: 5000,
+    });
+  };
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: 87, 
-    messages: 256, 
-    pendingActions: 19 
+    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
+    messages: mockFeedback.length, // Using feedback length as a proxy for messages
+    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
   }), [users]);
 
   const chartData = [
@@ -164,11 +215,6 @@ const UserManagementPage = () => {
     reviews: { label: "Mentor Reviews", color: "hsl(var(--accent-pink))" },
   } satisfies React.ComponentProps<typeof ChartContainer>["config"];
 
-  const recentActivity = [
-    { id: 1, icon: Lightbulb, action: "New idea submitted", details: '"EcoSort AI" by Alex Chen', time: "2 min ago", dotColor: "bg-accent" },
-    { id: 2, icon: UserCog, action: "User role changed", details: "Dr. Lee promoted to Mentor", time: "15 min ago", dotColor: "bg-destructive" },
-    { id: 3, icon: MessageSquare, action: "Feedback provided", details: "For 'ConnectU' by Bob", time: "1 hour ago", dotColor: "bg-primary" },
-  ];
 
   if (!currentUser && !hasMounted && users.length === 0) { 
     return (
@@ -180,10 +226,8 @@ const UserManagementPage = () => {
   }
   
   return (
-    // Outermost div is transparent, relying on global AnimatedBackground from RootLayout
-    <div className="relative text-white">
-      {/* Main content container - this will have padding and max-width */}
-      <div className="max-w-[1800px] mx-auto p-8 grid grid-cols-12 gap-6">
+    <div className="relative text-white flex-1 flex flex-col">
+      <div className="max-w-[1800px] mx-auto p-8 grid grid-cols-12 gap-6 w-full">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -228,8 +272,8 @@ const UserManagementPage = () => {
         {[
           { icon: UsersIcon, title: "Total Users", value: stats.totalUsers, change: "↑12 this week", color: "text-accent" },
           { icon: Lightbulb, title: "Active Ideas", value: stats.activeIdeas, change: "↑23% growth", color: "text-accent-pink" },
-          { icon: MessageSquare, title: "Messages", value: stats.messages, change: "64 unread", color: "text-white" },
-          { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "↓3 resolved", color: "text-destructive" },
+          { icon: MessageSquare, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
+          { icon: ClipboardCheck, title: "Pending Reviews", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
           <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6">
             <stat.icon className={cn("w-8 h-8 mb-3", stat.color)} strokeWidth={1.5} />
@@ -363,7 +407,7 @@ const UserManagementPage = () => {
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button className="action-btn-admin-danger" disabled={user.role === 'admin' && currentUser?.id !== user.id}>
+                            <Button className="action-btn-admin-danger" disabled={(user.role === 'admin' && currentUser?.id !== user.id) || (user.role === 'admin' && users.filter(u => u.role === 'admin').length <=1)}>
                               <Trash2 className="mr-1 h-3 w-3" /> Revoke
                             </Button>
                           </AlertDialogTrigger>
@@ -415,19 +459,46 @@ const UserManagementPage = () => {
         <div className="glass-panel-mentor col-span-12">
             <h2 className="text-xl font-semibold mb-4 flex items-center"><History className="mr-3 w-6 h-6 text-accent-pink" />Recent Activity</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                {recentActivity.map((activity, index) => (
-                    <div key={activity.id} className="bg-white/5 p-4 rounded-xl animate-fadeInRow" style={{animationDelay: `${index * 0.1}s`}}>
-                        <div className="flex items-center justify-between text-sm mb-1.5">
-                            <div className="flex items-center">
-                                <span className={cn("w-2.5 h-2.5 rounded-full mr-3", activity.dotColor)}></span>
-                                <activity.icon className={cn("w-4 h-4 mr-2", activity.icon === Lightbulb ? "text-accent" : activity.icon === UserCog ? "text-destructive" : "text-primary")} />
-                                <span className="font-medium text-slate-200">{activity.action}</span>
+                {activityLog.length > 0 ? activityLog.map((activity, index) => {
+                    let IconComponent = Lightbulb;
+                    let iconColor = "text-accent";
+                    let dotColor = "bg-accent";
+
+                    if (activity.type === 'feedback_provided') {
+                        IconComponent = MessageSquare;
+                        iconColor = "text-primary";
+                        dotColor = "bg-primary";
+                    } else if (activity.type === 'user_role_changed') {
+                        IconComponent = UserCog;
+                        iconColor = "text-destructive";
+                        dotColor = "bg-destructive";
+                    } else if (activity.type === 'user_added') {
+                        IconComponent = UsersIcon;
+                        iconColor = "text-green-400"; // Example for user added
+                        dotColor = "bg-green-400";
+                    }
+
+                    return (
+                        <div 
+                            key={activity.id} 
+                            className="bg-white/5 p-4 rounded-xl animate-fadeInRow cursor-pointer hover:bg-white/10 transition-colors" 
+                            style={{animationDelay: `${index * 0.1}s`}}
+                            onClick={() => handleActivityClick(activity)}
+                        >
+                            <div className="flex items-center justify-between text-sm mb-1.5">
+                                <div className="flex items-center">
+                                    <span className={cn("w-2.5 h-2.5 rounded-full mr-3", dotColor)}></span>
+                                    <IconComponent className={cn("w-4 h-4 mr-2", iconColor)} />
+                                    <span className="font-medium text-slate-200 capitalize">{activity.type.replace(/_/g, ' ')}</span>
+                                </div>
+                                <span className="text-xs text-slate-400">{format(parseISO(activity.timestamp), "MMM dd, HH:mm")}</span>
                             </div>
-                            <span className="text-xs text-slate-400">{activity.time}</span>
+                            <p className="text-sm text-slate-300 pl-7 line-clamp-2">{activity.description}</p>
                         </div>
-                        <p className="text-sm text-slate-300 pl-7">{activity.details}</p>
-                    </div>
-                ))}
+                    );
+                }) : (
+                  <p className="text-slate-400 text-center col-span-full py-4">No recent activity to display.</p>
+                )}
             </div>
         </div>
       </div>

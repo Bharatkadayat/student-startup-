@@ -11,8 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockIdeas } from '@/lib/mock-data'; 
-import type { Idea } from '@/lib/types';
+import { mockIdeas, mockActivityLog } from '@/lib/mock-data'; 
+import type { Idea, ActivityLogEntry } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { Lightbulb, Send, Loader2 } from 'lucide-react';
@@ -48,7 +48,7 @@ const SubmitIdeaPage = () => {
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     const newIdea: Idea = {
-      id: `idea-${Date.now()}`,
+      id: `idea-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       title: data.title,
       description: data.description,
       studentId: currentUser.id,
@@ -56,9 +56,22 @@ const SubmitIdeaPage = () => {
       status: 'Pending Review',
       submissionDate: new Date().toISOString(),
       feedbackIds: [],
+      milestones: [],
     };
 
-    mockIdeas.push(newIdea); 
+    mockIdeas.unshift(newIdea); 
+
+    // Add to activity log
+    const newActivity: ActivityLogEntry = {
+      id: `activity-${Date.now()}`,
+      type: 'idea_submission',
+      timestamp: new Date().toISOString(),
+      description: `${currentUser.name || 'Student'} submitted a new idea: "${newIdea.title}"`,
+      relatedId: newIdea.id,
+      actorName: currentUser.name,
+      targetName: newIdea.title,
+    };
+    mockActivityLog.unshift(newActivity);
     
     setIsSubmitting(false);
     toast({
@@ -68,10 +81,9 @@ const SubmitIdeaPage = () => {
     router.push('/student/dashboard');
   };
 
-  // AuthGuard and specific layout (without DashboardLayout's sidebar) are handled by src/app/student/submit-idea/layout.tsx
   return (
     <div className="max-w-2xl mx-auto animate-fade-in-up"> 
-      <Card className="shadow-xl border-border/70">
+      <Card className="shadow-xl border-border/70 bg-card/80 backdrop-blur-sm">
         <CardHeader className="text-center">
           <Lightbulb className="mx-auto h-16 w-16 text-primary mb-3" />
           <CardTitle className="text-3xl font-bold text-foreground">Share Your Vision</CardTitle>
