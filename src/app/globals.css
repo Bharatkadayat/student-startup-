@@ -59,8 +59,8 @@
     --glass-login-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
 
     /* Profile Page (Dark Glassy Theme - for the custom profile page design) */
-    --glass-profile-bg: 226 90% 5% / 0.5;      /* hsla(226, 90%, 5%, 0.5) - Semi-transparent darker for cards */
-    --glass-profile-border: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Faint white border for cards */
+    --glass-profile-page-bg: 226 90% 5% / 0.5;      /* hsla(226, 90%, 5%, 0.5) - Semi-transparent darker for cards */
+    --glass-profile-page-border: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Faint white border for cards */
     --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); /* Gradient for buttons/accents */
 
 
@@ -86,13 +86,12 @@
 
     --radius: 0.75rem;
 
-    /* Sidebar colors (for DashboardLayout mobile Sheet & NewDashboardSidebar) */
-    --sidebar-bg: 222 38% 13%; /* #172033 - Used for NewDashboardSidebar */
-    --sidebar-fg: 220 20% 90%; /* #e0e3e8 */
-    --sidebar-accent-bg: 240 5% 25%; /* #3d3f45 - for hover/active item background */
-    --sidebar-accent-fg: 0 0% 100%; /* white text on hover/active */
+    /* Sidebar colors (for NewDashboardSidebar & mobile Sheet) */
+    --sidebar-background: 222 38% 13%; /* #172033 - Base for NewDashboardSidebar */
+    --sidebar-foreground: 220 20% 90%; /* #e0e3e8 */
+    --sidebar-accent-background: 240 5% 25%; /* #3d3f45 - for hover/active item background */
+    --sidebar-accent-foreground: 0 0% 100%; /* white text on hover/active */
     --sidebar-border-color: 225 20% 25%; /* #333740 */
-    --sidebar-ring-color: hsl(var(--ring)); /* For focus rings if needed */
 
 
     /* Status colors for Mentor Dashboard idea cards */
@@ -228,9 +227,8 @@
     @apply rounded-2xl p-5 shadow-lg transition-all duration-300 ease-out relative overflow-hidden;
   }
   .student-card { /* Applied to Link around idea-card-mentor-dashboard */
-      transition-property: all;
-      transition-duration: 400ms;
-      transition-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
+      @apply transition-all duration-300;
+      transition-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.1);
   }
   .student-card:hover {
       @apply transform -translate-y-2 shadow-2xl rotate-[-1deg];
@@ -289,7 +287,7 @@
   }
 
   /* Admin Dashboard Table and Button Styles */
-  .admin-data-table thead th { @apply text-left font-semibold py-3 px-5 text-accent; }
+  .admin-data-table thead th { color: hsl(var(--accent-pink)); @apply text-left font-semibold py-3 px-5; }
   .admin-data-table tbody tr td { background-color: rgba(255, 255, 255, 0.05); border-top: 1px solid rgba(255, 255, 255, 0.1); @apply py-5 px-5; }
   .admin-data-table tbody tr:hover td { background-color: rgba(255, 255, 255, 0.1); }
   .admin-data-table tbody tr:hover { @apply transform transition-transform duration-300 ease-out translate-x-[5px]; }
@@ -302,13 +300,13 @@
   .action-btn-admin-danger { @apply action-btn-admin bg-destructive text-white; }
   .action-btn-admin-danger:hover { @apply -translate-y-0.5 shadow-[0_5px_15px_rgba(0,0,0,0.3)] brightness-90; }
   
-  .metric-value-animated { @apply text-3xl font-bold relative my-1 text-white; } /* Base for admin stats */
-  .metric-value-animated::after { 
+  .stat-value.metric-value-animated { @apply text-3xl font-bold relative my-1 text-white; }
+  .stat-value.metric-value-animated::after { 
     content: attr(data-value);
     position: absolute;
     left: 0;
     top: 0;
-    color: white;
+    color: white; /* Ensure this contrasts with the linear gradient for the text */
     width: 0;
     overflow: hidden;
     animation: countUp 1.5s forwards;
@@ -322,7 +320,7 @@
   .role-admin { background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); @apply role-badge; }
 
 
-  /* Profile Page Specific Styles (Dark theme) */
+  /* Profile Page Specific Styles (Dark theme from user HTML) */
   .header-profile-page {
     @apply py-6 px-8 flex justify-between items-center; /* Used in profile/page.tsx */
   }
@@ -343,10 +341,10 @@
 
   .profile-container-page { @apply max-w-3xl mx-auto p-8 w-full flex-grow; }
   .profile-card-page { /* Main glass card on profile page */
-    background: hsla(var(--glass-profile-bg));
+    background: hsla(var(--glass-profile-page-bg)); /* Darker glass */
     backdrop-filter: blur(16px);
     border-radius: 24px; /* Matches --radius-glass-card */
-    border: 1px solid hsla(var(--glass-profile-border));
+    border: 1px solid hsla(var(--glass-profile-page-border));
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
     @apply p-8 transition-all duration-300 ease-in-out;
   }
@@ -375,8 +373,8 @@
   .form-label-profile-page { @apply block mb-2 text-sm font-medium text-gray; }
   .form-input-profile-page, .form-textarea-profile-page  {
     @apply w-full p-4 rounded-xl border text-light text-base transition-all duration-300;
-    background-color: rgba(15, 23, 42, 0.3); /* Corresponds to --dark with alpha for inputs */
-    border-color: hsla(var(--glass-profile-border));
+    background-color: hsla(222, 39%, 11%, 0.3); /* --dark with alpha */
+    border-color: hsla(var(--glass-profile-page-border));
     backdrop-filter: blur(5px);
   }
   .form-input-profile-page:focus, .form-textarea-profile-page:focus {
@@ -396,12 +394,12 @@
   }
   .btn-profile-page-secondary { /* For "Back to Dashboard" button */
     @apply btn-base-profile-page text-light hover:bg-white/20 backdrop-blur-sm;
-    background: hsla(var(--glass-profile-bg));
-    border: 1px solid hsla(var(--glass-profile-border));
+    background: hsla(var(--glass-profile-page-bg));
+    border: 1px solid hsla(var(--glass-profile-page-border));
   }
   .btn-profile-page-secondary.cancel { /* Cancel button */
-     background: hsla(var(--glass-profile-bg));
-     border: 1px solid hsla(var(--glass-profile-border));
+     background: hsla(var(--glass-profile-page-bg));
+     border: 1px solid hsla(var(--glass-profile-page-border));
      @apply btn-base-profile-page text-light hover:bg-white/20;
   }
 
@@ -470,6 +468,7 @@
   .logo-icon-login {
     @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
     background-image: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    animation: shine 3s infinite;
   }
   .logo-icon-login::before { /* Shine effect for login logo */
     content: '';
@@ -566,7 +565,7 @@
   }
   .logo-icon-sidebar { /* Matches provided HTML's .logo-icon */
     @apply w-10 h-10 flex items-center justify-center rounded-xl text-white text-xl flex-shrink-0;
-    background: var(--gradient); /* Uses --gradient: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); */
+    background: var(--profile-page-gradient); /* Using profile page gradient, as --gradient is not explicitly defined alone */
   }
   .logo-text-sidebar { /* Matches provided HTML's .logo-text */
     @apply text-xl font-bold whitespace-nowrap;
@@ -582,7 +581,7 @@
   }
   .user-avatar-sidebar { /* Matches provided HTML's .user-avatar */
     @apply w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0;
-    background: var(--gradient);
+    background: var(--profile-page-gradient); /* Using profile page gradient */
   }
   .user-info-sidebar { /* Matches provided HTML's .user-info */
     @apply flex-1 min-w-0 overflow-hidden;
@@ -612,7 +611,7 @@
     @apply text-white;
   }
   .nav-item-sidebar.active {
-    background: var(--gradient);
+    background: var(--profile-page-gradient); /* Using profile page gradient */
     @apply text-white shadow-lg;
   }
   .nav-item-sidebar .lucide { /* Lucide icon specific adjustments */
@@ -621,7 +620,7 @@
 
   .toggle-btn-sidebar { /* Matches provided HTML's .toggle-btn */
     @apply absolute right-[-12px] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white cursor-pointer shadow-md border-none z-10;
-    background: var(--gradient);
+    background: var(--profile-page-gradient); /* Using profile page gradient */
   }
   .toggle-btn-sidebar .lucide { /* Lucide icon specific adjustments */
     @apply transition-transform duration-300 ease-in-out;
@@ -632,7 +631,7 @@
   
   .mobile-menu-btn-nexus { /* Matches provided HTML's .mobile-menu-btn */
      @apply md:hidden fixed top-4 left-4 z-[90] w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer shadow-lg border-none;
-     background: var(--gradient);
+     background: var(--profile-page-gradient); /* Using profile page gradient */
   }
 
   /* This class will be applied to the <main> tag in DashboardLayout */
