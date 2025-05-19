@@ -120,7 +120,8 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   labelKey?: string;
   labelClassName?: string;
   color?: string;
-  cursorClassName?: string; // Add cursorClassName here so it can be destructured
+  cursorClassName?: string; 
+  accessibilityLayer?: boolean; // Added accessibilityLayer prop
 };
 
 
@@ -143,8 +144,9 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
-      config,
-      cursorClassName, // Destructure cursorClassName
+      config, // Use config from props
+      cursorClassName, // Destructure cursorClassName to prevent spreading
+      accessibilityLayer, // Destructure accessibilityLayer to prevent spreading
       ...rest // Use ...rest for remaining props
     },
     ref
