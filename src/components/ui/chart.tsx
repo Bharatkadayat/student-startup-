@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -102,16 +103,29 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip
 
+// Define a more specific props type for ChartTooltipContent
+type ChartTooltipContentProps = React.ComponentProps<"div"> & {
+  config: ChartConfig; // Make config a required prop
+  // Props that Recharts' Tooltip content function/element receives
+  active?: boolean;
+  payload?: any[]; // Consider using a more specific type from Recharts if available
+  label?: string | number;
+  formatter?: (value: any, name: string, item: any, index: number, payload: any[]) => React.ReactNode;
+  labelFormatter?: (label: string | number, payload: any[]) => React.ReactNode;
+  // Original custom props from shadcn/ui
+  hideLabel?: boolean;
+  hideIndicator?: boolean;
+  indicator?: "line" | "dot" | "dashed";
+  nameKey?: string;
+  labelKey?: string;
+  labelClassName?: string; // Added this as it was used in original logic
+  color?: string; // Added this as it was used in original logic
+};
+
+
 const ChartTooltipContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
-    React.ComponentProps<"div"> & {
-      hideLabel?: boolean
-      hideIndicator?: boolean
-      indicator?: "line" | "dot" | "dashed"
-      nameKey?: string
-      labelKey?: string
-    }
+  ChartTooltipContentProps
 >(
   (
     {
@@ -128,10 +142,12 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
+      config, // Destructure the config prop
+      ...props // Pass rest of the props to the div
     },
     ref
   ) => {
-    const { config } = useChart()
+    // Removed: const { config } = useChart() - config is now a prop
 
     const tooltipLabel = React.useMemo(() => {
       if (hideLabel || !payload?.length) {
@@ -140,6 +156,7 @@ const ChartTooltipContent = React.forwardRef<
 
       const [item] = payload
       const key = `${labelKey || item.dataKey || item.name || "value"}`
+      // Use the passed-in config prop for getPayloadConfigFromPayload
       const itemConfig = getPayloadConfigFromPayload(config, item, key)
       const value =
         !labelKey && typeof label === "string"
@@ -165,7 +182,7 @@ const ChartTooltipContent = React.forwardRef<
       payload,
       hideLabel,
       labelClassName,
-      config,
+      config, // Add config to dependency array
       labelKey,
     ])
 
@@ -182,11 +199,13 @@ const ChartTooltipContent = React.forwardRef<
           "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
           className
         )}
+        {...props} // Spread remaining props here
       >
         {!nestLabel ? tooltipLabel : null}
         <div className="grid gap-1.5">
           {payload.map((item, index) => {
             const key = `${nameKey || item.name || item.dataKey || "value"}`
+            // Use the passed-in config prop
             const itemConfig = getPayloadConfigFromPayload(config, item, key)
             const indicatorColor = color || item.payload.fill || item.color
 
@@ -270,7 +289,7 @@ const ChartLegendContent = React.forwardRef<
     { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey },
     ref
   ) => {
-    const { config } = useChart()
+    const { config } = useChart() // This useChart() should still work fine as ChartLegendContent is a direct child
 
     if (!payload?.length) {
       return null
@@ -362,4 +381,7 @@ export {
   ChartLegend,
   ChartLegendContent,
   ChartStyle,
+  useChart, // Export useChart if other components might need it
 }
+
+    

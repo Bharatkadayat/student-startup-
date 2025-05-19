@@ -3,8 +3,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockUsers, mockActivityLog, mockIdeas, mockFeedback } from '@/lib/mock-data';
-import type { User, UserRole, ActivityLogEntry } from '@/lib/types';
+import { mockUsers, mockActivityLog, mockIdeas, mockFeedback } from '@/lib/mock-data'; // Added mockIdeas and mockFeedback
+import type { User, UserRole, ActivityLogEntry, Idea } from '@/lib/types';
 import {
   Table,
   TableBody,
@@ -125,6 +125,7 @@ const UserManagementPage = () => {
 
     // Initial data load for users and activity
     setUsers(mockUsers);
+    // Sort and slice mockActivityLog when setting initial state
     setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
   }, []);
 
@@ -159,7 +160,6 @@ const UserManagementPage = () => {
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
     
-    // Update mockUsers array (for persistence in demo across app)
     const userExists = mockUsers.find(u => u.id === newUser.id);
     if (!userExists) {
       mockUsers.push(newUser);
@@ -175,8 +175,8 @@ const UserManagementPage = () => {
             actorName: currentUser.name,
             targetName: newUser.name,
         };
-        // Prepend to mockActivityLog and update local state
         mockActivityLog.unshift(newActivity); 
+        // Update local state after modifying mockActivityLog
         setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     }
 
@@ -218,7 +218,7 @@ const UserManagementPage = () => {
       toastTitle = "Idea Submitted";
       toastDescription = `${activity.actorName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
     } else if (activity.type === 'feedback_provided' && activity.relatedId) {
-      const idea = mockIdeas.find(i => i.id === activity.relatedId);
+      const idea = mockIdeas.find(i => i.id === activity.relatedId); // Assuming feedback is related to an idea
       toastTitle = "Feedback Provided";
       toastDescription = `${activity.actorName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
     } else if (activity.type === 'user_added' && activity.relatedId) {
@@ -239,7 +239,7 @@ const UserManagementPage = () => {
   const stats = useMemo(() => ({
     totalUsers: users.length,
     activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
-    messages: mockFeedback.length,
+    messages: mockFeedback.length, // Using feedback length as a proxy for messages
     pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
   }), [users]);
 
@@ -489,16 +489,18 @@ const UserManagementPage = () => {
         <div className="glass-panel-mentor col-span-12 lg:col-span-4">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
           <div className="h-[300px] w-full relative mt-4">
-            <ResponsiveContainer width="100%" height="100%">
+            <ChartContainer config={chartConfig}>
+              <ResponsiveContainer width="100%" height="100%">
                 <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => value.slice(0, 3)} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} />
-                  <ChartTooltip content={<ChartTooltipContent hideIndicator />} cursorClassName="fill-zinc-800" />
+                  <ChartTooltip content={<ChartTooltipContent config={chartConfig} hideIndicator />} cursorClassName="fill-zinc-800" />
                   <Bar dataKey="ideas" fill="var(--color-ideas)" radius={4} />
                   <Bar dataKey="reviews" fill="var(--color-reviews)" radius={4} />
                 </BarChart>
               </ResponsiveContainer>
+            </ChartContainer>
           </div>
         </div>
 
@@ -553,6 +555,5 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
 
     
