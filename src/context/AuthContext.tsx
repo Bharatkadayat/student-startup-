@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     } catch (error) {
       console.error("Error loading user from localStorage:", error);
-      localStorage.removeItem('currentUser');
+      localStorage.removeItem('currentUser'); // Also clear if parsing fails
     }
     setLoading(false); // Ensure loading is set to false after initial check
   }, []); // Empty dependency array ensures this runs once on mount
@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             router.push('/mentor/dashboard');
             break;
           case 'admin':
-            router.push('/admin/user-management'); // Corrected redirect for admin
+            router.push('/admin/user-management');
             break;
           default:
             router.push('/'); 
@@ -107,3 +107,4 @@ export const useAuth = (): AuthContextType => {
   }
   return context;
 };
+
