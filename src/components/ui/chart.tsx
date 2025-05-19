@@ -132,6 +132,7 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   isAnimationActive?: boolean;
   itemStyle?: React.CSSProperties; 
   labelStyle?: React.CSSProperties;
+  reverseDirection?: boolean;
 };
 
 
@@ -167,6 +168,7 @@ const ChartTooltipContent = React.forwardRef<
       isAnimationActive,
       itemStyle,
       labelStyle,
+      reverseDirection,
       ...rest
     },
     ref
@@ -195,7 +197,7 @@ const ChartTooltipContent = React.forwardRef<
       if (labelFormatter) {
         return (
           <div className={cn("font-medium", labelClassName)}>
-            {labelFormatter(label, payload)} 
+            {labelFormatter(label as string | number, payload)} 
           </div>
         )
       }
