@@ -131,6 +131,7 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   filterNull?: boolean;
   isAnimationActive?: boolean;
   itemStyle?: React.CSSProperties; 
+  labelStyle?: React.CSSProperties;
 };
 
 
@@ -165,6 +166,7 @@ const ChartTooltipContent = React.forwardRef<
       filterNull,
       isAnimationActive,
       itemStyle,
+      labelStyle,
       ...rest
     },
     ref
