@@ -24,8 +24,10 @@
     --primary-dark: 242 78% 61%; /* #4f46e5 */
     --primary-foreground: 210 40% 98%; /* For text on primary bg */
 
-    --accent: 336 95% 63%;  /* #ec4899 - Pinkish Accent - Used by Landing page & Dashboards */
-    --accent-light: 337 87% 64%; /* #f472b6 (Pinkish light for gradients on Landing) */
+    --accent: 187 100% 45%; /* #00E0F2 - Teal/Cyan Accent - Used by dashboards */
+    --accent-light: 187 100% 55%; /* Lighter teal for gradients */
+    --accent-pink: 336 95% 63%;  /* #ec4899 - Pinkish Accent - Used by Landing page & Dashboards */
+    --accent-pink-light: 337 87% 64%; /* #f472b6 (Pinkish light for gradients on Landing) */
     --accent-foreground: 210 40% 98%; /* For text on accent bg */
     
     --dark: 222 39% 11%;   /* #0f172a - General dark panel backgrounds */
@@ -46,7 +48,7 @@
     --glass-landing-bg: 0 0% 100% / 0.1; /* hsla(0, 0%, 100%, 0.1) */
     --glass-landing-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
     --radius-glass-card: 24px; /* For .glass-card-landing */
-    --primary-accent-gradient-landing: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    --primary-accent-gradient-landing: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent-pink)) 100%);
 
     /* Login Page Specific Glass */
     --glass-login-bg: 0 0% 100% / 0.1; /* hsla(0, 0%, 100%, 0.1) */
@@ -55,7 +57,7 @@
     /* Profile Page Specific Styles (Dark Theme Profile on Global Animated BG) */
     --glass-profile-page-bg: 0 0% 100% / 0.05; /* Darker, more solid glass for profile card - very faint white */
     --glass-profile-page-border: 0 0% 100% / 0.15; /* Fainter white border */
-    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent-pink)) 100%);
 
 
     --muted: 220 14% 20%;
@@ -70,7 +72,7 @@
     --border: 220 15% 25%;
     --input: 220 15% 25%;
 
-    --secondary: 174 100% 40%; /* OLD accent, now landing page accent */
+    --secondary: 174 100% 40%; /* OLD accent, now main accent is --accent (teal/cyan) */
     --secondary-foreground: 210 40% 98%;
 
     --destructive: 0 84% 60%; /* #EF4444 - red/danger color */
@@ -81,8 +83,8 @@
     --radius: 0.75rem;
 
     /* Sidebar colors (for NewDashboardSidebar & mobile Sheet) */
-    --sidebar-background: hsla(var(--glass-landing-bg)); 
-    --sidebar-border-color: hsla(var(--glass-landing-border));
+    --sidebar-background: hsla(var(--dark) / 0.7); 
+    --sidebar-border-color: hsla(var(--glass-panel-border)); /* Using lighter glass border for sidebar */
     --sidebar-text-color: hsl(var(--light));
     --sidebar-accent-background: hsla(var(--primary) / 0.1); 
     --sidebar-accent-foreground: hsl(var(--light)); 
@@ -106,20 +108,13 @@
     --warning: 38 92% 50%; /* #f59e0b - Amber/Orange */
     --info: 200 100% 50%; /* A generic blue/info color */
 
-    /* Student Dashboard Status Badges (Glassy Theme - used for detailed idea page & student dashboard) */
-    --status-student-pending-bg-h: var(--warning-h, 38); --status-student-pending-bg-s: var(--warning-s, 92%); --status-student-pending-bg-l: var(--warning-l, 50%);
-    --status-student-under-review-bg-h: var(--accent-h, 187); --status-student-under-review-bg-s: var(--accent-s, 100%); --status-student-under-review-bg-l: var(--accent-l, 50%);
-    --status-student-feedback-bg-h: var(--primary-h, 239); --status-student-feedback-bg-s: var(--primary-s, 82%); --status-student-feedback-bg-l: var(--primary-l, 67%);
-    --status-student-approved-bg-h: var(--success-h, 145); --status-student-approved-bg-s: var(--success-s, 63%); --status-student-approved-bg-l: var(--success-l, 42%);
-    --status-student-rejected-bg-h: var(--destructive-h, 0); --status-student-rejected-bg-s: var(--destructive-s, 84%); --status-student-rejected-bg-l: var(--destructive-l, 60%);
-    --status-student-draft-bg-h: var(--gray-h, 215); --status-student-draft-bg-s: var(--gray-s, 28%); --status-student-draft-bg-l: var(--gray-l, 66%);
-
-    --status-student-pending-fg-h: var(--warning-h, 38); --status-student-pending-fg-s: var(--warning-s, 92%); --status-student-pending-fg-l: var(--warning-l, 50%);
-    --status-student-under-review-fg-h: var(--accent-h, 187); --status-student-under-review-fg-s: var(--accent-s, 100%); --status-student-under-review-fg-l: var(--accent-l, 50%);
-    --status-student-feedback-fg-h: var(--primary-h, 239); --status-student-feedback-fg-s: var(--primary-s, 82%); --status-student-feedback-fg-l: var(--primary-l, 67%);
-    --status-student-approved-fg-h: var(--success-h, 145); --status-student-approved-fg-s: var(--success-s, 63%); --status-student-approved-fg-l: var(--success-l, 42%);
-    --status-student-rejected-fg-h: var(--destructive-h, 0); --status-student-rejected-fg-s: var(--destructive-s, 84%); --status-student-rejected-fg-l: var(--destructive-l, 60%);
-    --status-student-draft-fg-h: var(--gray-h, 215); --status-student-draft-fg-s: var(--gray-s, 28%); --status-student-draft-fg-l: var(--gray-l, 66%);
+    /* Student Dashboard Status Badges HSL components */
+    --status-student-pending-h: var(--warning-h, 38); --status-student-pending-s: var(--warning-s, 92%); --status-student-pending-l: var(--warning-l, 50%);
+    --status-student-under-review-h: var(--accent-h, 187); --status-student-under-review-s: var(--accent-s, 100%); --status-student-under-review-l: var(--accent-l, 50%);
+    --status-student-feedback-h: var(--primary-h, 239); --status-student-feedback-s: var(--primary-s, 82%); --status-student-feedback-l: var(--primary-l, 67%);
+    --status-student-approved-h: var(--success-h, 145); --status-student-approved-s: var(--success-s, 63%); --status-student-approved-l: var(--success-l, 42%);
+    --status-student-rejected-h: var(--destructive-h, 0); --status-student-rejected-s: var(--destructive-s, 84%); --status-student-rejected-l: var(--destructive-l, 60%);
+    --status-student-draft-h: var(--gray-h, 215); --status-student-draft-s: var(--gray-s, 28%); --status-student-draft-l: var(--gray-l, 66%);
   }
 }
 
@@ -234,7 +229,7 @@
   }
   .idea-card-mentor-dashboard.student-card-new-badge::before {
     content: 'NEW';
-    background-color: hsl(var(--accent-pink)); /* Changed to accent-pink */
+    background-color: hsl(var(--accent-pink)); 
     @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge z-10; 
   }
   .issues-badge-mentor-card {
@@ -282,7 +277,7 @@
     @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[90%] animate-slideInRight text-sm text-slate-200;
   }
   .message-bubble-mentor.unread {
-    border-left: 3px solid hsl(var(--accent-pink)); /* Using accent-pink */
+    border-left: 3px solid hsl(var(--accent-pink)); 
     @apply animate-wobble;
   }
 
@@ -292,13 +287,13 @@
     @apply flex items-center;
   }
   .mentor-avatar-student {
-     @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-gradient-to-br from-accent-pink to-primary text-white; /* Matched new gradient */
+     @apply w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-gradient-to-br from-accent-pink to-primary text-white; 
   }
 
   /* Profile Page Styles (Dark Theme Profile on Global Animated BG) */
   .header-profile-page {
     @apply py-6 px-8 flex justify-between items-center sticky top-0 z-20 backdrop-blur-md; 
-    background-color: hsla(var(--darker), 0.8);
+    background-color: hsla(var(--darker) / 0.8);
   }
   .logo-profile-page { @apply flex items-center gap-3 no-underline; }
   .logo-icon-profile-page {
@@ -415,40 +410,40 @@
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium;
   }
   .status-badge-student-glassy-pending { 
-    background-color: hsla(var(--status-student-pending-bg-h), var(--status-student-pending-bg-s), var(--status-student-pending-bg-l), 0.2); 
-    color: hsl(var(--status-student-pending-fg-h), var(--status-student-pending-fg-s), var(--status-student-pending-fg-l));
+    background-color: hsla(var(--status-student-pending-h), var(--status-student-pending-s), var(--status-student-pending-l), 0.2); 
+    color: hsl(var(--status-student-pending-h), var(--status-student-pending-s), var(--status-student-pending-l));
     @apply status-badge-student-glassy;
   }
   .status-badge-student-glassy-under-review { 
-    background-color: hsla(var(--status-student-under-review-bg-h), var(--status-student-under-review-bg-s), var(--status-student-under-review-bg-l), 0.2);
-    color: hsl(var(--status-student-under-review-fg-h), var(--status-student-under-review-fg-s), var(--status-student-under-review-fg-l));
+    background-color: hsla(var(--status-student-under-review-h), var(--status-student-under-review-s), var(--status-student-under-review-l), 0.2);
+    color: hsl(var(--status-student-under-review-h), var(--status-student-under-review-s), var(--status-student-under-review-l));
     @apply status-badge-student-glassy;
   }
   .status-badge-student-glassy-feedback { 
-    background-color: hsla(var(--status-student-feedback-bg-h), var(--status-student-feedback-bg-s), var(--status-student-feedback-bg-l), 0.2);
-    color: hsl(var(--status-student-feedback-fg-h), var(--status-student-feedback-fg-s), var(--status-student-feedback-fg-l));
+    background-color: hsla(var(--status-student-feedback-h), var(--status-student-feedback-s), var(--status-student-feedback-l), 0.2);
+    color: hsl(var(--status-student-feedback-h), var(--status-student-feedback-s), var(--status-student-feedback-l));
     @apply status-badge-student-glassy;
   }
   .status-badge-student-glassy-approved { 
-    background-color: hsla(var(--status-student-approved-bg-h), var(--status-student-approved-bg-s), var(--status-student-approved-bg-l), 0.2);
-    color: hsl(var(--status-student-approved-fg-h), var(--status-student-approved-fg-s), var(--status-student-approved-fg-l));
+    background-color: hsla(var(--status-student-approved-h), var(--status-student-approved-s), var(--status-student-approved-l), 0.2);
+    color: hsl(var(--status-student-approved-h), var(--status-student-approved-s), var(--status-student-approved-l));
     @apply status-badge-student-glassy;
   }
   .status-badge-student-glassy-rejected { 
-    background-color: hsla(var(--status-student-rejected-bg-h), var(--status-student-rejected-bg-s), var(--status-student-rejected-bg-l), 0.2);
-    color: hsl(var(--status-student-rejected-fg-h), var(--status-student-rejected-fg-s), var(--status-student-rejected-fg-l));
+    background-color: hsla(var(--status-student-rejected-h), var(--status-student-rejected-s), var(--status-student-rejected-l), 0.2);
+    color: hsl(var(--status-student-rejected-h), var(--status-student-rejected-s), var(--status-student-rejected-l));
     @apply status-badge-student-glassy;
   }
   .status-badge-student-glassy-draft { 
-    background-color: hsla(var(--status-student-draft-bg-h), var(--status-student-draft-bg-s), var(--status-student-draft-bg-l), 0.2);
-    color: hsl(var(--status-student-draft-fg-h), var(--status-student-draft-fg-s), var(--status-student-draft-fg-l));
+    background-color: hsla(var(--status-student-draft-h), var(--status-student-draft-s), var(--status-student-draft-l), 0.2);
+    color: hsl(var(--status-student-draft-h), var(--status-student-draft-s), var(--status-student-draft-l));
     @apply status-badge-student-glassy;
   }
 
   /* Submit Button for Student Dashboard (Create New Idea) */
   .submit-btn-student-dashboard {
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink)));
-    @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 group animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl;
+    @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl;
   }
    .submit-btn-student-dashboard .lucide { @apply transition-transform duration-300; }
    .submit-btn-student-dashboard:hover .lucide { @apply rotate-90; }
@@ -646,26 +641,26 @@
 
   /* Admin Dashboard Specific Styles */
   /* Admin Panel Styling - Darker, more solid glass */
-  .admin-panel-dark { /* Renamed for clarity for Admin Dashboard panels */
+  .glass-panel-admin-page { /* Used for Admin Dashboard panels */
     background-color: hsl(var(--admin-panel-bg));
     border: 1px solid hsl(var(--admin-panel-border));
     @apply rounded-3xl p-6 backdrop-blur-sm shadow-2xl flex flex-col col-span-12 transition-all duration-300 ease-out;
   }
-  .admin-panel-dark:hover {
+  .glass-panel-admin-page:hover {
     transform: translateY(-2px); 
     box-shadow: 0 10px 35px rgba(0,0,0,0.35);
   }
   
   .admin-stat-card { /* Specific for admin stat cards if they differ from general glass panels */
-    @apply admin-panel-dark items-center text-center p-3 sm:col-span-6 lg:col-span-3; /* Use p-3 as per latest request */
+    @apply glass-panel-admin-page items-center text-center p-3 sm:col-span-6 lg:col-span-3; /* Use p-3 as per latest request */
   }
 
   .admin-header-panel {
-    @apply admin-panel-dark sm:flex-row justify-between items-center;
+    @apply glass-panel-admin-page sm:flex-row justify-between items-center;
   }
 
   .admin-main-panel { /* For user management, analytics etc */
-    @apply admin-panel-dark;
+    @apply glass-panel-admin-page;
   }
   
   /* Admin Table */
@@ -674,12 +669,12 @@
     @apply py-3 px-5 text-left font-semibold;
   }
   .admin-data-table tbody tr td {
-    background-color: rgba(255, 255, 255, 0.05); 
-    border-top: 1px solid rgba(255, 255, 255, 0.1); 
+    background-color: hsl(var(--muted) / 0.4); 
+    border-top: 1px solid hsl(var(--border) / 0.7); 
     @apply py-5 px-5 text-sm text-slate-200;
   }
   .admin-data-table tbody tr:hover td {
-    background-color: rgba(255, 255, 255, 0.1);
+    background-color: hsl(var(--muted) / 0.6);
   }
   .admin-data-table tbody tr:hover {
     transform: translateX(5px);
@@ -750,5 +745,4 @@
       radial-gradient(circle at 20% 30%, hsl(var(--primary)/0.15) 0%, transparent 30%),
       radial-gradient(circle at 80% 70%, hsl(var(--accent)/0.15) 0%, transparent 30%);
   }
-} 
-please make this code as it is in the global.css, and then let me knoe for the another changes
+} this is the full code of global.css, i have update this, please check and apply to whole projrect
