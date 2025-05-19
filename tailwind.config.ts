@@ -55,6 +55,12 @@ export default {
         gray: 'hsl(var(--gray))',
         success: 'hsl(var(--success))',
         warning: 'hsl(var(--warning))',
+        // Profile page specific, potentially for its own light theme if activated
+        'profile-page-bg-start': 'hsl(var(--profile-page-bg-start))',
+        'profile-page-bg-end': 'hsl(var(--profile-page-bg-end))',
+        'profile-page-text': 'hsl(var(--profile-page-text))',
+        'glass-profile-page-bg': 'hsla(var(--glass-profile-page-bg))',
+        'glass-profile-page-border': 'hsla(var(--glass-profile-page-border))',
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
@@ -94,9 +100,13 @@ export default {
             '50%': { transform: 'translate(10vw, 5vh) rotate(0deg)' },
             '75%': { transform: 'translate(5vw, -5vh) rotate(-10deg)' },
         },
+         'float-particles': { // For admin dashboard & similar
+            '0%, 100%': { transform: 'translateY(0) translateX(0) scale(1)', opacity: '0.3' },
+            '50%': { transform: 'translateY(-20px) translateX(10px) scale(1.05)', opacity: '0.5' },
+        },
         'pulse-subtle': { 
-            '0%, 100%': { transform: 'scale(1)' },
-            '50%': { transform: 'scale(1.05)' },
+            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+            '50%': { transform: 'scale(1.05)', opacity: '0.9' },
         },
         'countUp': { 
             to: { width: '100%' }
@@ -146,7 +156,7 @@ export default {
             from: { transform: 'rotate(0deg)' },
             to: { transform: 'rotate(360deg)' }
         },
-        'shine': { // Added for login page logo
+        'shine': { 
           '0%': { transform: 'translateX(-100%) rotate(30deg)' },
           '100%': { transform: 'translateX(100%) rotate(30deg)' },
         }
@@ -158,6 +168,7 @@ export default {
         'fade-in-subtle': 'fade-in-subtle 0.8s ease-out forwards',
         'gradient-flow': 'gradientFlow 20s ease infinite alternate', 
         'float-shapes': 'float-shapes 15s infinite linear', 
+        'float-particles': 'float-particles 20s infinite ease-in-out',
         'pulse-subtle': 'pulse-subtle 2s infinite',
         'countUp': 'countUp 1.5s forwards',
         'blink-badge': 'blink-badge 2s infinite',
@@ -166,17 +177,17 @@ export default {
         'border-pulse-yellow': 'border-pulse-yellow 2s infinite',
         'border-pulse-blue': 'border-pulse-blue 2s infinite', 
         'fadeInRow': 'fadeInRow 0.5s ease-out forwards',
-        'gradient-text-landing': 'gradientText 6s ease infinite',
+        'gradientText': 'gradientText 6s ease infinite',
         'typing-landing-nexus': 'typing-landing-nexus 3.5s steps(40, end), blink-caret-landing-nexus 0.75s step-end infinite',
         'fadeInScroll': 'fadeInScroll 0.6s forwards',
         'rotate-cta': 'rotate-cta 20s linear infinite',
-        'logo-shine': 'shine 3s infinite', // Added for login page logo
+        'shine': 'shine 3s infinite', 
   		},
       backgroundImage: {
         'primary-accent-gradient-landing': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)',
-        'login-btn-gradient': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)', // Reusing for login button
+        'login-btn-gradient': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)',
+        'profile-page-gradient': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)', // For profile page elements
       }
   	}
   },
-  plugins: [require("tailwindcss-animate")],
-} satisfies Config;
+  

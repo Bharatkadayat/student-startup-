@@ -19,7 +19,4 @@ export default function ProfilePageLayout({
         full structure including its own header.
         The global AnimatedBackground from RootLayout will be visible.
       */}
-      {children}
-    </AuthGuard>
-  );
-}
+      

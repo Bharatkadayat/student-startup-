@@ -10,7 +10,7 @@
   }
 
   body {
-    @apply bg-darker text-light flex flex-col min-h-screen relative;
+    @apply text-light flex flex-col min-h-screen relative; /* bg-darker removed to let AnimatedBackground show */
     font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif; /* Fallback font stack */
   }
 
@@ -32,7 +32,6 @@
     --accent-foreground: 210 40% 98%; /* Text on accent backgrounds */
 
     /* Secondary Accent - Teal/Cyan, used for specific dashboard elements or secondary highlights */
-    /* For Admin Table Headers & Mentor Dashboard Elements */
     --accent-teal: 187 100% 45%; /* #00E0F2 - This is the --accent from user's admin dashboard CSS */
     --accent-teal-h: 187; --accent-teal-s: 100%; --accent-teal-l: 45%;
     --accent-teal-light: 187 100% 55%; /* Lighter teal for gradients or highlights */
@@ -146,7 +145,7 @@
     --mentor-idea-card-bg: 222 25% 9%; /* #0e131f - Darker than general glass */
     --mentor-idea-card-border: 220 10% 20%; /* #2d313a - Darker border */
 
-    /* Admin Dashboard specific panel styling (if different from .glass-panel-mentor) */
+    /* Admin Dashboard specific panel styling */
     --admin-panel-bg: 222 39% 18%; /* Example: #1e293b with opacity */
     --admin-panel-border: 215 20% 35%; /* Example: #4a5568 with opacity */
   }
@@ -174,17 +173,16 @@
     @apply rounded-3xl p-6 backdrop-blur-md shadow-2xl transition-all duration-300 ease-out;
   }
   .glass-panel-mentor:hover {
-    transform: translateY(-5px); 
-    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    @apply -translate-y-1 shadow-[0_12px_40px_rgba(0,0,0,0.3)];
   }
 
   /* Landing Page Specific Styles */
   .glass-card-landing {
-    background: hsla(var(--glass-panel-bg)); /* Use general glass for landing page too */
+    background: hsla(var(--glass)); /* Using updated --glass: 0 0% 100% / 0.1; */
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-radius: var(--radius-glass-card);
-    border: 1px solid hsla(var(--glass-panel-border));
+    border-radius: var(--radius-glass-card); /* 24px */
+    border: 1px solid hsla(var(--glass-border)); /* 0 0% 100% / 0.2 */
     @apply p-10 shadow-lg transition-all duration-300 ease-out;
   }
   .glass-card-landing:hover {
@@ -270,7 +268,7 @@
       transform: translateY(-8px) rotateX(5deg); 
       box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3); 
   }
-  .idea-card-mentor-dashboard.student-card-new-badge::before {
+  .student-card-new-badge::before {
     content: 'NEW';
     background-color: hsl(var(--accent-pink)); 
     @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge z-10; 
@@ -322,9 +320,7 @@
     border-left-width: 3px;
     border-left-style: solid;
     border-left-color: hsl(var(--accent)); 
-    animation-name: wobble; 
-    animation-duration: 0.5s;
-    animation-timing-function: ease;
+    @apply animate-wobble;
   }
 
   /* Mentor Feedback Preview on Student Idea Detail Page */
@@ -490,13 +486,13 @@
   /* Submit Button for Student Dashboard (Create New Idea in header) */
   .submit-btn-student-dashboard { 
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink)));
-    @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl;
+    @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 group animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl;
   }
-   .submit-btn-student-dashboard .lucide { 
+  .submit-btn-student-dashboard .lucide { 
       transition-property: transform; 
       transition-duration: 300ms;
    }
-   .submit-btn-student-dashboard:hover .lucide { 
+  .submit-btn-student-dashboard:hover .lucide { 
       transform: rotate(90deg); 
    }
 
@@ -720,7 +716,7 @@
   
   /* Admin Table */
   .admin-data-table thead th {
-    color: hsl(var(--accent)); /* Accent from :root - cyan/teal */
+    color: hsl(var(--accent-pink)); /* Changed from --accent to --accent-pink for admin table */
     @apply py-3 px-5 text-left font-semibold;
   }
   .admin-data-table tbody tr td {
