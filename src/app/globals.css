@@ -11,7 +11,7 @@
 
   body {
     font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif; /* Fallback font stack */
-    @apply text-light flex flex-col min-h-screen relative bg-darker; /* Default to light text, main layout handles bg */
+    @apply text-light flex flex-col min-h-screen relative bg-darker;
   }
 
   :root {
@@ -85,11 +85,11 @@
     --radius: 0.75rem;
 
     /* Sidebar colors (for NewDashboardSidebar & mobile Sheet) */
-    --sidebar-bg: 222 30% 12%; /* Darker than glass panels, e.g. slate-800/95 */
-    --sidebar-fg: hsl(var(--light));
+    --sidebar-background: 222 30% 12%; /* Darker than glass panels, e.g. slate-800/95 */
+    --sidebar-foreground: hsl(var(--light));
     --sidebar-border-color: 215 20% 25%; /* Darker border for sidebar */
-    --sidebar-accent-bg: hsla(var(--primary) / 0.1); /* Accent for hover/active */
-    --sidebar-accent-text: hsl(var(--light)); /* Text color on accent */
+    --sidebar-accent-background: hsla(var(--primary) / 0.1); /* Accent for hover/active */
+    --sidebar-accent-foreground: hsl(var(--light)); /* Text color on accent */
 
 
     /* Status colors for Mentor Dashboard idea cards */
@@ -149,10 +149,12 @@
   .glass-panel-mentor {
     background-color: hsla(var(--glass-panel-bg));
     border: 1px solid hsla(var(--glass-panel-border));
-    @apply rounded-3xl p-6 backdrop-blur-md shadow-lg transition-all duration-300 ease-out;
+    @apply rounded-3xl p-6 backdrop-blur-md shadow-2xl transition-all duration-300 ease-out;
+    /* Matched box-shadow more closely and ensured hover transform */
   }
   .glass-panel-mentor:hover {
-    @apply transform -translate-y-1 shadow-xl; /* Adjusted from -translate-y-px */
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
   }
 
   /* Landing Page Styles */
@@ -179,8 +181,8 @@
   }
   .header-landing {
     @apply fixed top-0 left-0 w-full py-8 z-[1000] transition-all;
-    transition-duration: 400ms; /* from user's CSS 0.4s */
-    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); /* from user's CSS */
+    transition-duration: 400ms; 
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); 
   }
   .header-landing.scrolled {
     background: hsla(var(--darker) / 0.8);
@@ -303,8 +305,9 @@
   }
   .logo-profile-page { @apply flex items-center gap-3 no-underline; }
   .logo-icon-profile-page {
-    @apply w-10 h-10 flex items-center justify-center rounded-lg text-white text-xl animate-shine;
+    @apply w-10 h-10 flex items-center justify-center rounded-lg text-white text-xl;
     background: var(--profile-page-gradient);
+    animation: shine 3s infinite;
   }
   .logo-text-profile-page {
     font-size: 1.5rem;
@@ -464,8 +467,9 @@
   }
   .logo-container-login { @apply mb-10 relative; }
   .logo-icon-login {
-    @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden animate-shine;
+    @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
     background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+    animation: shine 3s infinite;
   }
   .logo-container-login:hover .logo-icon-login {
     transform: rotateY(180deg) scale(1.1);
@@ -513,7 +517,7 @@
 
   /* New Dashboard Sidebar styles */
   .sidebar-nexus {
-    background-color: hsla(var(--sidebar-bg)); 
+    background-color: hsla(var(--sidebar-background)); 
     backdrop-filter: blur(16px);
     border-right: 1px solid hsla(var(--sidebar-border-color));
     @apply w-[280px] h-screen p-6 flex flex-col fixed top-0 left-0 z-50 transition-all duration-300 ease-in-out;
@@ -558,7 +562,7 @@
   }
   .user-name-sidebar {
     @apply font-semibold mb-0.5 whitespace-nowrap overflow-hidden text-ellipsis text-sm;
-    color: hsl(var(--sidebar-fg));
+    color: hsl(var(--sidebar-foreground));
   }
   .user-role-sidebar {
     @apply text-xs whitespace-nowrap overflow-hidden text-ellipsis;
@@ -576,16 +580,16 @@
   }
   .nav-item-sidebar {
     @apply flex items-center gap-3 py-3 px-4 rounded-lg mb-2 cursor-pointer transition-all duration-300 no-underline;
-    color: hsla(var(--sidebar-fg), 0.8);
+    color: hsla(var(--sidebar-foreground), 0.8);
     font-weight: 500;
   }
   .nav-item-sidebar:hover {
-    background: hsla(var(--sidebar-accent-bg)); 
-    color: hsl(var(--sidebar-accent-text));
+    background: hsla(var(--sidebar-accent-background)); 
+    color: hsl(var(--sidebar-accent-foreground));
   }
   .nav-item-sidebar.active {
     background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
-    color: hsl(var(--sidebar-accent-text));
+    color: hsl(var(--sidebar-accent-foreground));
     @apply shadow-lg;
   }
   .nav-item-sidebar .lucide {
@@ -634,6 +638,79 @@
       margin-left: 80px; /* Collapsed sidebar width */
     }
   }
+
+  /* Admin Dashboard Specific Styles from Image */
+  .admin-dashboard-header-panel {
+    @apply glass-panel-mentor col-span-12 flex justify-between items-center;
+  }
+  .admin-dashboard-stat-card {
+    @apply glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-4; /* Reduced padding */
+  }
+  .admin-dashboard-main-panel {
+    @apply glass-panel-mentor col-span-12 p-6;
+  }
+  
+  /* Admin Table (from image) */
+  .admin-data-table thead th {
+    color: hsl(var(--accent)); /* Bright cyan/teal */
+    @apply py-3 px-5 text-left font-semibold;
+  }
+  .admin-data-table tbody tr td {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    @apply py-5 px-5 text-sm text-slate-200;
+  }
+  .admin-data-table tbody tr:hover td {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+  .admin-data-table tbody tr:hover {
+    transform: translateX(5px);
+    @apply transition-transform duration-300 ease-out;
+  }
+
+  /* Role Badges (Admin Page Specific) */
+  .role-badge {
+    @apply inline-block py-1 px-3 rounded-full text-xs font-semibold;
+  }
+  .role-student {
+    background-color: hsla(var(--primary), 0.2);
+    color: hsl(var(--primary));
+  }
+  .role-mentor {
+    background-color: hsla(var(--success), 0.2);
+    color: hsl(var(--success));
+  }
+  .role-admin {
+    background-color: hsla(var(--destructive), 0.2);
+    color: hsl(var(--destructive));
+  }
+
+  /* Action Buttons (Admin Page Specific) */
+  .action-btn-admin {
+    @apply py-1.5 px-3 rounded-md text-xs font-medium transition-all duration-300 border-none mr-2;
+  }
+  .action-btn-admin-primary {
+    @apply action-btn-admin;
+    background-color: hsl(var(--primary));
+    color: white;
+  }
+  .action-btn-admin-primary:hover {
+    @apply bg-primary/80 -translate-y-px shadow-md;
+  }
+  .action-btn-admin-danger {
+    @apply action-btn-admin;
+    background-color: hsl(var(--destructive));
+    color: white;
+  }
+  .action-btn-admin-danger:hover {
+    @apply bg-destructive/80 -translate-y-px shadow-md;
+  }
+
+  .admin-activity-item {
+    background-color: rgba(255,255,255,0.05);
+    @apply p-4 rounded-xl;
+  }
+
 }
 
 /* This is for the AnimatedBackground component */
