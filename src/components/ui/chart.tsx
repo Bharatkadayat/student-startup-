@@ -119,7 +119,6 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   nameKey?: string;
   labelKey?: string;
   labelClassName?: string;
-  color?: string;
   // Recharts-specific props that might be passed down
   cursorClassName?: string;
   accessibilityLayer?: boolean;
@@ -127,7 +126,8 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   animationDuration?: number | string;
   animationEasing?: string;
   contentStyle?: React.CSSProperties;
-  cursor?: boolean | React.ReactElement | object; // Added cursor prop
+  cursor?: boolean | React.ReactElement | object;
+  cursorStyle?: React.CSSProperties;
 };
 
 
@@ -147,7 +147,6 @@ const ChartTooltipContent = React.forwardRef<
       labelFormatter,
       labelClassName,
       formatter,
-      color,
       nameKey,
       labelKey,
       config,
@@ -158,7 +157,8 @@ const ChartTooltipContent = React.forwardRef<
       animationDuration,
       animationEasing,
       contentStyle,
-      cursor, // Destructure cursor
+      cursor,
+      cursorStyle,
       ...rest
     },
     ref
@@ -171,15 +171,23 @@ const ChartTooltipContent = React.forwardRef<
       const [item] = payload
       const key = `${labelKey || item.dataKey || item.name || "value"}`
       const itemConfig = getPayloadConfigFromPayload(config, item, key)
-      const value =
+      let value =
         !labelKey && typeof label === "string"
           ? config[label as keyof typeof config]?.label || label
           : itemConfig?.label
 
+      // If labelKey is "name" from Recharts payload, use that directly for XAxis label
+      if (labelKey === 'name' && item.payload && typeof item.payload.name === 'string') {
+        value = item.payload.name;
+      } else if (labelKey && item.payload && item.payload[labelKey]) {
+         value = item.payload[labelKey];
+      }
+
+
       if (labelFormatter) {
         return (
           <div className={cn("font-medium", labelClassName)}>
-            {labelFormatter(value, payload)}
+            {labelFormatter(label, payload)} 
           </div>
         )
       }
@@ -219,7 +227,7 @@ const ChartTooltipContent = React.forwardRef<
           {payload.map((item, index) => {
             const key = `${nameKey || item.name || item.dataKey || "value"}`
             const itemConfig = getPayloadConfigFromPayload(config, item, key)
-            const indicatorColor = color || item.payload.fill || item.color
+            const indicatorColor = itemConfig?.color || item.payload.fill || item.color
 
             return (
               <div
