@@ -64,6 +64,24 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 
+// Particle component specific for this page's design
+const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: number; delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
+  <div
+    className="absolute rounded-full animate-float-particles"
+    style={{
+      width: `${size}px`,
+      height: `${size}px`,
+      top,
+      left,
+      background: color,
+      animationDelay: `${delay}s`,
+      animationDuration: `${duration}s`,
+      zIndex: -1, // Ensure particles are behind content
+    }}
+  />
+));
+Particle.displayName = 'Particle';
+
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
 
 const addUserFormSchema = z.object({
@@ -75,25 +93,6 @@ const addUserFormSchema = z.object({
 });
 
 type AddUserFormValues = z.infer<typeof addUserFormSchema>;
-
-// Particle component specific for this page's design
-const Particle = React.memo(({ delay, duration, size, top, left, color }: { delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
-  <div
-    className="absolute rounded-full animate-float-particles" 
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      top,
-      left,
-      background: color, 
-      animationDelay: `${delay}s`,
-      animationDuration: `${duration}s`,
-      zIndex: -1, 
-    }}
-  />
-));
-Particle.displayName = 'Particle';
-
 
 const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
@@ -110,7 +109,7 @@ const UserManagementPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    // Particle data generation for this page
+    // Admin-specific particle colors
     const adminParticleColors = ['rgba(0, 242, 255, 0.3)', 'rgba(255, 0, 170, 0.3)', 'rgba(239, 68, 68, 0.3)'];
     const data = Array.from({ length: 20 }).map((_, i) => ({
       id: i,
@@ -153,11 +152,11 @@ const UserManagementPage = () => {
       name: data.name,
       email: data.email,
       role: data.role as UserRole,
-      password: 'password123', 
+      password: 'password123',
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
-    
+
     const userExists = mockUsers.find(u => u.id === newUser.id);
     if (!userExists) {
       mockUsers.push(newUser);
@@ -173,8 +172,8 @@ const UserManagementPage = () => {
             actorName: currentUser.name,
             targetName: newUser.name,
         };
-        mockActivityLog.unshift(newActivity); 
-        setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
+        mockActivityLog.unshift(newActivity);
+        setActivityLogState([...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     }
 
     toast({
@@ -189,7 +188,7 @@ const UserManagementPage = () => {
     const userToDelete = users.find(user => user.id === userId);
     const updatedUsers = users.filter(user => user.id !== userId);
     setUsers(updatedUsers);
-    
+
     const userIndexInMock = mockUsers.findIndex(u => u.id === userId);
     if (userIndexInMock !== -1) {
         mockUsers.splice(userIndexInMock, 1);
@@ -205,7 +204,7 @@ const UserManagementPage = () => {
   const handleEditUser = (userId: string) => {
     toast({ title: "Feature Coming Soon", description: `Editing user ${userId} will be available shortly.` });
   };
-  
+
   const handleActivityClick = (activity: ActivityLogEntry) => {
     let toastTitle = "Activity Detail";
     let toastDescription = activity.description;
@@ -215,7 +214,7 @@ const UserManagementPage = () => {
       toastTitle = "Idea Submitted";
       toastDescription = `${activity.actorName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
     } else if (activity.type === 'feedback_provided' && activity.relatedId) {
-      const idea = mockIdeas.find(i => i.id === activity.relatedId); 
+      const idea = mockIdeas.find(i => i.id === activity.relatedId);
       toastTitle = "Feedback Provided";
       toastDescription = `${activity.actorName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
     } else if (activity.type === 'user_added' && activity.relatedId) {
@@ -225,7 +224,7 @@ const UserManagementPage = () => {
         toastTitle = "User Role Changed";
         toastDescription = `${activity.description}`;
     }
-    
+
     toast({
       title: toastTitle,
       description: toastDescription,
@@ -235,9 +234,9 @@ const UserManagementPage = () => {
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
+    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length,
     messages: mockFeedback.length,
-    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
+    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length
   }), [users]);
 
   const chartData = [
@@ -261,12 +260,11 @@ const UserManagementPage = () => {
       </div>
     );
   }
-  
+
   return (
     <div className="relative min-h-screen bg-[#0f0c29] text-white flex flex-col overflow-hidden">
-      {/* Page-specific Particles */}
       <div className="absolute inset-0 -z-10">
-        {particlesData.map(p => <Particle key={p.id} delay={p.delay} duration={p.duration} size={p.size} top={p.top} left={p.left} color={p.color} />)}
+        {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
       <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full z-0">
@@ -317,16 +315,16 @@ const UserManagementPage = () => {
           { icon: MessageSquare, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div key={idx} className="admin-dashboard-stat-card col-span-12 sm:col-span-6 lg:col-span-3">
-            <stat.icon className={cn("w-7 h-7 mb-2", stat.color)} strokeWidth={1.5} />
+          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-4">
+            <stat.icon className={cn("w-6 h-6 mb-1.5", stat.color)} strokeWidth={1.5} />
             <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
-            <div className="text-2xl stat-value metric-value-animated" data-value={stat.value}>
+            <div className="text-2xl stat-value metric-value-animated my-0.5" data-value={stat.value}>
               {stat.value}
             </div>
             <p className="text-[10px] text-slate-400 mt-0.5">{stat.change}</p>
           </div>
         ))}
-        
+
         <div className="admin-dashboard-main-panel col-span-12 lg:col-span-8">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><UserCog className="mr-3 w-6 h-6 text-primary" />User Management</h2>
           <div className="mb-4 flex flex-col sm:flex-row justify-between items-center gap-2">
@@ -487,7 +485,7 @@ const UserManagementPage = () => {
           <div className="h-[300px] w-full relative mt-4">
             <ChartContainer config={chartConfig}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 10, left: 0, bottom: 5 }}>
+                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 20, left: 10, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => value.slice(0, 3)} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} />
@@ -505,27 +503,27 @@ const UserManagementPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {activityLogState.length > 0 ? activityLogState.map((activity, index) => {
                     let IconComponent = Lightbulb;
-                    let iconColor = "text-accent";
+                    let iconColor = "text-accent"; // Default to cyan/teal
                     let dotColor = "bg-accent";
 
                     if (activity.type === 'feedback_provided') {
                         IconComponent = MessageSquare;
-                        iconColor = "text-primary";
+                        iconColor = "text-primary"; // Purple/Blue
                         dotColor = "bg-primary";
                     } else if (activity.type === 'user_role_changed') {
                         IconComponent = UserCog;
-                        iconColor = "text-destructive";
+                        iconColor = "text-destructive"; // Red
                         dotColor = "bg-destructive";
                     } else if (activity.type === 'user_added') {
                         IconComponent = UsersIcon;
-                        iconColor = "text-green-400";
+                        iconColor = "text-green-400"; // Green
                         dotColor = "bg-green-400";
                     }
 
                     return (
-                        <div 
-                            key={activity.id} 
-                            className="bg-white/5 p-4 rounded-xl animate-fadeInRow cursor-pointer hover:bg-white/10 transition-colors" 
+                        <div
+                            key={activity.id}
+                            className="bg-white/5 p-4 rounded-xl animate-fadeInRow cursor-pointer hover:bg-white/10 transition-colors"
                             style={{animationDelay: `${index * 0.1}s`}}
                             onClick={() => handleActivityClick(activity)}
                         >
@@ -551,3 +549,5 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+    
