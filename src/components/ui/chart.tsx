@@ -121,12 +121,13 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   labelClassName?: string;
   color?: string;
   // Recharts-specific props that might be passed down
-  cursorClassName?: string; 
+  cursorClassName?: string;
   accessibilityLayer?: boolean;
-  allowEscapeViewBox?: boolean; 
+  allowEscapeViewBox?: boolean;
   animationDuration?: number | string;
   animationEasing?: string;
   contentStyle?: React.CSSProperties;
+  cursor?: boolean | React.ReactElement | object; // Added cursor prop
 };
 
 
@@ -149,15 +150,16 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
-      config, 
+      config,
       // Destructure Recharts-specific props to avoid spreading them to the div
-      cursorClassName, 
+      cursorClassName,
       accessibilityLayer,
-      allowEscapeViewBox, 
+      allowEscapeViewBox,
       animationDuration,
       animationEasing,
       contentStyle,
-      ...rest 
+      cursor, // Destructure cursor
+      ...rest
     },
     ref
   ) => {
@@ -210,7 +212,7 @@ const ChartTooltipContent = React.forwardRef<
           "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
           className
         )}
-        {...rest} 
+        {...rest}
       >
         {!nestLabel ? tooltipLabel : null}
         <div className="grid gap-1.5">
@@ -299,7 +301,7 @@ const ChartLegendContent = React.forwardRef<
     { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey },
     ref
   ) => {
-    const { config } = useChart() 
+    const { config } = useChart()
 
     if (!payload?.length) {
       return null
