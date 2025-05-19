@@ -121,7 +121,8 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   labelClassName?: string;
   color?: string;
   cursorClassName?: string; 
-  accessibilityLayer?: boolean; // Added accessibilityLayer prop
+  accessibilityLayer?: boolean;
+  allowEscapeViewBox?: boolean; // Added allowEscapeViewBox prop
 };
 
 
@@ -144,10 +145,11 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
-      config, // Use config from props
-      cursorClassName, // Destructure cursorClassName to prevent spreading
-      accessibilityLayer, // Destructure accessibilityLayer to prevent spreading
-      ...rest // Use ...rest for remaining props
+      config, 
+      cursorClassName, 
+      accessibilityLayer,
+      allowEscapeViewBox, // Destructure allowEscapeViewBox
+      ...rest 
     },
     ref
   ) => {
@@ -200,7 +202,7 @@ const ChartTooltipContent = React.forwardRef<
           "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
           className
         )}
-        {...rest} // Spread remaining props here
+        {...rest} 
       >
         {!nestLabel ? tooltipLabel : null}
         <div className="grid gap-1.5">
