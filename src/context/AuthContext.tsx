@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { User, UserRole } from '@/lib/types';
@@ -71,7 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             router.push('/mentor/dashboard');
             break;
           case 'admin':
-            router.push('/admin/user-management');
+            router.push('/'); // Redirect admin to landing page
             break;
           default:
             router.push('/'); 
@@ -108,4 +107,3 @@ export const useAuth = (): AuthContextType => {
   }
   return context;
 };
-    

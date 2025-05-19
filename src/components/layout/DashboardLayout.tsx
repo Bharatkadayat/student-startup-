@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { ReactNode } from 'react';
@@ -10,10 +9,9 @@ import { Lightbulb, Users, FileText, MessageSquare, Briefcase, Menu, Home, Setti
 import type { UserRole } from '@/lib/types';
 import {
   SidebarInset,
-  useSidebar, // Import useSidebar hook
-} from '@/components/ui/sidebar'; // Sidebar visual component is no longer directly used here for desktop
-import { AppHeader } from './AppHeader'; // Corrected import name
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet'; // Import Sheet components
+  useSidebar, 
+} from '@/components/ui/sidebar'; 
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet'; 
 import { Button } from '@/components/ui/button';
 
 interface NavItem {
@@ -24,7 +22,7 @@ interface NavItem {
   badgeCount?: number;
 }
 
-// These items will now populate the mobile Sheet menu
+// Admin links removed
 const primaryNavItems: NavItem[] = [
   // Student
   { href: '/student/dashboard', label: 'My Ideas', icon: Lightbulb, roles: ['student'] },
@@ -32,8 +30,6 @@ const primaryNavItems: NavItem[] = [
   // Mentor
   { href: '/mentor/dashboard', label: 'Dashboard', icon: Home, roles: ['mentor'] },
   { href: '/mentor/review', label: 'Review Ideas', icon: MessageSquare, roles: ['mentor'] },
-  // Admin
-  { href: '/admin/user-management', label: 'Manage Users', icon: Users, roles: ['admin'] },
 ];
 
 const FloatingShapes = () => (
@@ -49,9 +45,9 @@ const FloatingShapes = () => (
 
 
 const DashboardLayout = ({ children, title = "Dashboard" }: { children: ReactNode; title?: string; }) => {
-  const { currentUser, logout: authLogout, loading } = useAuth(); // Renamed logout to authLogout
+  const { currentUser, logout: authLogout, loading } = useAuth(); 
   const pathname = usePathname();
-  const { openMobile, setOpenMobile, isMobile } = useSidebar(); // Get sidebar context for mobile toggle
+  const { openMobile, setOpenMobile } = useSidebar(); 
 
   if (loading) {
     return (
@@ -63,8 +59,6 @@ const DashboardLayout = ({ children, title = "Dashboard" }: { children: ReactNod
   }
 
   if (!currentUser) {
-    // This case should ideally be handled by AuthGuard in the specific layout files
-    // For safety, redirect or show access denied.
     return <div className="flex justify-center items-center h-screen text-destructive bg-background">Access Denied. Please log in.</div>;
   }
 
@@ -73,7 +67,7 @@ const DashboardLayout = ({ children, title = "Dashboard" }: { children: ReactNod
   const isFullBleedPage = pathname === '/mentor/dashboard' || pathname === '/student/dashboard';
 
   return (
-    <div className="flex flex-col min-h-screen"> {/* Changed from grid to flex-col */}
+    <div className="flex flex-col min-h-screen"> 
       {/* Mobile navigation Sheet */}
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetContent side="left" className="w-[280px] bg-sidebar text-sidebar-foreground p-0">
@@ -82,7 +76,7 @@ const DashboardLayout = ({ children, title = "Dashboard" }: { children: ReactNod
               <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center mr-3">
                 <Lightbulb className="text-white w-5 h-5" />
               </div>
-              <span className="text-xl font-semibold text-white">Nexus Incubate</span>
+              <span className="text-xl font-semibold text-white">Nexus Launchpad</span>
             </div>
           </SheetHeader>
           <nav className="flex-grow p-[15px] overflow-y-auto">
@@ -120,11 +114,10 @@ const DashboardLayout = ({ children, title = "Dashboard" }: { children: ReactNod
         </SheetContent>
       </Sheet>
       
-      {/* Main content area, no persistent desktop sidebar panel */}
       <SidebarInset 
         className={cn(
-          "flex-1 overflow-hidden text-foreground", // Removed bg-background to allow pages to set their own
-          !isFullBleedPage && "bg-background" // Apply default bg only if not full-bleed
+          "flex-1 overflow-hidden text-foreground", 
+          !isFullBleedPage && "bg-background" 
         )}
       >
         <main className={cn(
@@ -132,7 +125,7 @@ const DashboardLayout = ({ children, title = "Dashboard" }: { children: ReactNod
           isFullBleedPage ? "p-0" : "px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4" 
         )}>
           {!isFullBleedPage && <FloatingShapes />}
-          <div className={cn(isFullBleedPage ? "h-full" : "relative z-10")}>
+          <div className={cn(isFullBleedPage ? "h-full flex flex-col" : "relative z-10")}> {/* Ensure full-bleed pages can manage their height */}
             {children}
           </div>
         </main>
