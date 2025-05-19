@@ -120,10 +120,12 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   labelKey?: string;
   labelClassName?: string;
   color?: string;
+  // Recharts-specific props that might be passed down
   cursorClassName?: string; 
   accessibilityLayer?: boolean;
   allowEscapeViewBox?: boolean; 
   animationDuration?: number | string;
+  animationEasing?: string;
 };
 
 
@@ -147,10 +149,12 @@ const ChartTooltipContent = React.forwardRef<
       nameKey,
       labelKey,
       config, 
+      // Destructure Recharts-specific props to avoid spreading them to the div
       cursorClassName, 
       accessibilityLayer,
       allowEscapeViewBox, 
       animationDuration,
+      animationEasing,
       ...rest 
     },
     ref
@@ -277,7 +281,7 @@ const ChartTooltipContent = React.forwardRef<
     )
   }
 )
-ChartTooltipContent.displayName = "ChartTooltip"
+ChartTooltipContent.displayName = "ChartTooltipContent" // Corrected display name
 
 const ChartLegend = RechartsPrimitive.Legend
 
