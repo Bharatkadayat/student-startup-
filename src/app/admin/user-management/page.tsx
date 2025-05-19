@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockUsers, mockActivityLog, mockIdeas, mockFeedback } from '@/lib/mock-data'; // Added mockIdeas and mockFeedback
+import { mockUsers, mockActivityLog, mockIdeas, mockFeedback } from '@/lib/mock-data';
 import type { User, UserRole, ActivityLogEntry, Idea } from '@/lib/types';
 import {
   Table,
@@ -320,13 +320,13 @@ const UserManagementPage = () => {
           { icon: MessageSquare, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6">
-            <stat.icon className={cn("w-8 h-8 mb-3", stat.color)} strokeWidth={1.5} />
-            <h3 className="text-sm font-medium text-slate-300 mb-1">{stat.title}</h3>
-            <div className="text-3xl stat-value metric-value-animated" data-value={stat.value}>
+          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-4">
+            <stat.icon className={cn("w-7 h-7 mb-2", stat.color)} strokeWidth={1.5} />
+            <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
+            <div className="text-2xl stat-value metric-value-animated" data-value={stat.value}>
               {stat.value}
             </div>
-            <p className="text-xs text-slate-400 mt-1">{stat.change}</p>
+            <p className="text-[10px] text-slate-400 mt-0.5">{stat.change}</p>
           </div>
         ))}
         
@@ -491,7 +491,7 @@ const UserManagementPage = () => {
           <div className="h-[300px] w-full relative mt-4">
             <ChartContainer config={chartConfig}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
+                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 10, left: 0, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => value.slice(0, 3)} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} />
@@ -555,5 +555,7 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+    
 
     
