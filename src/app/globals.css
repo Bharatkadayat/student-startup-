@@ -1,7 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
+ 
 @layer base {
   html, body {
     padding: 0;
@@ -432,7 +432,7 @@
   
   .submit-btn-student-dashboard { 
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink))); 
-    @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 group animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl; 
+    @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl; 
   }
   .submit-btn-student-dashboard .lucide { @apply transition-transform duration-300 group-hover:rotate-90; }
 
