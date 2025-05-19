@@ -133,6 +133,7 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   itemStyle?: React.CSSProperties; 
   labelStyle?: React.CSSProperties;
   reverseDirection?: boolean;
+  useTranslate3d?: boolean;
 };
 
 
@@ -169,6 +170,7 @@ const ChartTooltipContent = React.forwardRef<
       itemStyle,
       labelStyle,
       reverseDirection,
+      useTranslate3d,
       ...rest
     },
     ref
