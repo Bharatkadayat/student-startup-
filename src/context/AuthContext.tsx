@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { User, UserRole } from '@/lib/types';
@@ -53,9 +54,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } catch (error) {
         console.error("Error saving user to localStorage:", error);
       }
-      setLoading(false); // Set loading false after successful login attempt
+      setLoading(false); 
 
-      // Redirect based on role or previous path if redirect query param exists
       const searchParams = new URLSearchParams(window.location.search);
       const redirectPath = searchParams.get('redirect');
 
@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             router.push('/mentor/dashboard');
             break;
           case 'admin':
-            router.push('/'); // Redirect admin to landing page
+            router.push('/admin/user-management'); // Corrected redirect for admin
             break;
           default:
             router.push('/'); 
@@ -78,7 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       return true;
     }
-    setLoading(false); // Also set loading false if login fails
+    setLoading(false); 
     return false;
   };
 
@@ -89,7 +89,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error("Error removing user from localStorage:", error);
     }
-    setLoading(false); // Ensure loading state is false on logout
+    setLoading(false); 
     router.push('/'); // Redirect to landing page on logout
   };
 
