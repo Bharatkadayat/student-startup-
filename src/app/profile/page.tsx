@@ -1,12 +1,12 @@
 
 "use client";
 
-import React, { useState, useEffect, ChangeEvent, useRef, useMemo } from 'react';
+import React, { useState, useEffect, ChangeEvent, useRef, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import type { User, Idea } from '@/lib/types';
-import { mockIdeas } from '@/lib/mock-data'; // mockUsers won't be directly modified for profile data
+import { mockIdeas, mockUsers } from '@/lib/mock-data'; 
 import { cn } from '@/lib/utils';
 import {
   Rocket,
@@ -15,32 +15,34 @@ import {
   Edit2,
   Save,
   X,
-  Mail,
-  Building,
-  BriefcaseBusiness,
+  Mail, // Not used in this version of profile page
+  Building, // Not used
+  BriefcaseBusiness, // Not used
   ListChecks,
-  Sparkles,
+  Sparkles, // Not used
   Linkedin,
   Github,
   Twitter,
   Globe,
-  UserCircle2,
-  Home,
-  Lightbulb,
-  MessageSquare as MessageSquareIcon, // Renamed to avoid conflict if MessageSquare is used elsewhere
-  CalendarDays,
-  Settings,
-  Users
+  UserCircle2, // For placeholder nav item
+  Home, // For placeholder nav item
+  Lightbulb, // For placeholder nav item
+  MessageSquare as MessageSquareIcon, // For placeholder nav item
+  CalendarDays, // For placeholder nav item
+  Settings, // For placeholder nav item
+  Users // For placeholder nav item
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
-import { Label } from '@/components/ui/label';
+import { useToast } from "@/hooks/use-toast";
+import { Label } from "@/components/ui/label"; 
+import { useRouter } from 'next/navigation';
+
 
 interface FormData {
   name: string;
-  roleSpecificTitle: string;
+  roleSpecificTitle: string; // e.g., "Founder, EduTech Solutions" from your HTML
   bio: string;
   university: string;
   major: string;
@@ -50,24 +52,36 @@ interface FormData {
 
 const ProfilePage = () => {
   const { currentUser } = useAuth();
+  const router = useRouter();
   const { toast } = useToast();
   const [isEditMode, setIsEditMode] = useState(false);
+  
+  const getRoleSpecificTitlePlaceholder = useCallback(() => {
+    if (!currentUser) return 'Nexus Member';
+    switch (currentUser.role) {
+      case 'student': return 'Aspiring Innovator / Student Founder';
+      case 'mentor': return 'Industry Mentor';
+      case 'admin': return 'System Administrator';
+      default: return 'Nexus Member';
+    }
+  }, [currentUser]);
+
   const [formData, setFormData] = useState<FormData>({
-    name: '',
-    roleSpecificTitle: '',
-    bio: '',
-    university: '',
-    major: '',
-    skills: '',
-    interests: '',
+    name: currentUser?.name || '',
+    roleSpecificTitle: getRoleSpecificTitlePlaceholder(),
+    bio: 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.', // Placeholder from HTML
+    university: 'Stanford University', // Placeholder
+    major: 'Computer Science', // Placeholder
+    skills: 'AI/ML, Product Design, Python, JavaScript', // Placeholder
+    interests: 'EdTech, AI Applications, Educational Games, Learning Platforms', // Placeholder
   });
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+
+  const [avatarPreview, setAvatarPreview] = useState<string | null>("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
-    // Removed body class manipulation for theme, relying on global dark theme.
   }, []);
 
   // Load profile from localStorage or set defaults
@@ -78,41 +92,41 @@ const ProfilePage = () => {
         try {
           const savedProfile = JSON.parse(savedProfileRaw) as Partial<FormData & { avatarDataUrl: string | null }>;
           setFormData({
-            name: savedProfile.name || currentUser.name || '',
-            roleSpecificTitle: savedProfile.roleSpecificTitle || '',
-            bio: savedProfile.bio || '',
-            university: savedProfile.university || '',
-            major: savedProfile.major || '',
-            skills: savedProfile.skills || '',
-            interests: savedProfile.interests || '',
+            name: savedProfile.name || currentUser.name || 'Alex Johnson',
+            roleSpecificTitle: savedProfile.roleSpecificTitle || 'Founder, EduTech Solutions',
+            bio: savedProfile.bio || 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.',
+            university: savedProfile.university || 'Stanford University',
+            major: savedProfile.major || 'Computer Science',
+            skills: savedProfile.skills || 'AI/ML, Product Design, Python, JavaScript',
+            interests: savedProfile.interests || 'EdTech, AI Applications, Educational Games, Learning Platforms',
           });
-          setAvatarPreview(savedProfile.avatarDataUrl || null);
+          setAvatarPreview(savedProfile.avatarDataUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80");
         } catch (error) {
           console.error("Failed to parse saved profile data:", error);
-          // Fallback to defaults if parsing fails
+          // Fallback to design's defaults if parsing fails
           setFormData({
-            name: currentUser.name || '',
-            roleSpecificTitle: '',
-            bio: '',
-            university: '',
-            major: '',
-            skills: '',
-            interests: '',
+            name: currentUser.name || 'Alex Johnson',
+            roleSpecificTitle: 'Founder, EduTech Solutions',
+            bio: 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.',
+            university: 'Stanford University',
+            major: 'Computer Science',
+            skills: 'AI/ML, Product Design, Python, JavaScript',
+            interests: 'EdTech, AI Applications, Educational Games, Learning Platforms',
           });
-          setAvatarPreview(null);
+          setAvatarPreview("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80");
         }
       } else {
-        // No saved profile, set empty defaults (except name)
-        setFormData({
-          name: currentUser.name || '',
-          roleSpecificTitle: '',
-          bio: '',
-          university: '',
-          major: '',
-          skills: '',
-          interests: '',
-        });
-        setAvatarPreview(null);
+        // No saved profile, set to design's defaults
+         setFormData({
+            name: currentUser.name || 'Alex Johnson',
+            roleSpecificTitle: 'Founder, EduTech Solutions', // Example based on role
+            bio: 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.',
+            university: 'Stanford University',
+            major: 'Computer Science',
+            skills: 'AI/ML, Product Design, Python, JavaScript',
+            interests: 'EdTech, AI Applications, Educational Games, Learning Platforms',
+          });
+        setAvatarPreview("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80");
       }
     }
   }, [currentUser, hasMounted]);
@@ -137,35 +151,37 @@ const ProfilePage = () => {
     }
   };
 
+  const [saveButtonText, setSaveButtonText] = useState(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
+
+
   const toggleEditMode = () => {
-    if (isEditMode) {
-      // If canceling, reload from localStorage or reset to defaults
-      if (currentUser) {
-        const savedProfileRaw = localStorage.getItem(`profile_${currentUser.id}`);
-        if (savedProfileRaw) {
-          const savedProfile = JSON.parse(savedProfileRaw) as Partial<FormData & { avatarDataUrl: string | null }>;
-          setFormData({
-            name: savedProfile.name || currentUser.name || '',
-            roleSpecificTitle: savedProfile.roleSpecificTitle || '',
-            bio: savedProfile.bio || '',
-            university: savedProfile.university || '',
-            major: savedProfile.major || '',
-            skills: savedProfile.skills || '',
-            interests: savedProfile.interests || '',
+    if (isEditMode && currentUser) { // Revert to saved state on cancel
+      const savedProfileRaw = localStorage.getItem(`profile_${currentUser.id}`);
+      // Reset button text
+      setSaveButtonText(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
+      if (savedProfileRaw) {
+        const savedProfile = JSON.parse(savedProfileRaw) as Partial<FormData & { avatarDataUrl: string | null }>;
+        setFormData({
+          name: savedProfile.name || currentUser.name || 'Alex Johnson',
+          roleSpecificTitle: savedProfile.roleSpecificTitle || 'Founder, EduTech Solutions',
+          bio: savedProfile.bio || 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.',
+          university: savedProfile.university || 'Stanford University',
+          major: savedProfile.major || 'Computer Science',
+          skills: savedProfile.skills || 'AI/ML, Product Design, Python, JavaScript',
+          interests: savedProfile.interests || 'EdTech, AI Applications, Educational Games, Learning Platforms',
+        });
+        setAvatarPreview(savedProfile.avatarDataUrl || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80");
+      } else {
+         setFormData({
+            name: currentUser.name || 'Alex Johnson',
+            roleSpecificTitle: 'Founder, EduTech Solutions',
+            bio: 'Computer Science graduate building innovative edtech solutions. Passionate about making education accessible through technology.',
+            university: 'Stanford University',
+            major: 'Computer Science',
+            skills: 'AI/ML, Product Design, Python, JavaScript',
+            interests: 'EdTech, AI Applications, Educational Games, Learning Platforms',
           });
-          setAvatarPreview(savedProfile.avatarDataUrl || null);
-        } else {
-           setFormData({
-            name: currentUser.name || '',
-            roleSpecificTitle: '',
-            bio: '',
-            university: '',
-            major: '',
-            skills: '',
-            interests: '',
-          });
-          setAvatarPreview(null);
-        }
+        setAvatarPreview("https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80");
       }
     }
     setIsEditMode(!isEditMode);
@@ -179,7 +195,20 @@ const ProfilePage = () => {
       };
       try {
         localStorage.setItem(`profile_${currentUser.id}`, JSON.stringify(profileDataToSave));
+        
+        const userIndex = mockUsers.findIndex(u => u.id === currentUser.id);
+        if (userIndex !== -1) {
+            mockUsers[userIndex] = {
+                ...mockUsers[userIndex],
+                name: formData.name,
+            };
+        }
         toast({ title: "Profile Saved!", description: "Your changes have been saved locally." });
+        setSaveButtonText(<><CheckCircle2 className="mr-2 h-4 w-4" /> Saved!</>);
+        setTimeout(() => {
+          setSaveButtonText(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
+        }, 2000);
+
       } catch (error) {
         toast({ title: "Error Saving Profile", description: "Could not save profile to local storage. It might be full.", variant: "destructive" });
         console.error("Error saving to localStorage:", error);
@@ -188,19 +217,18 @@ const ProfilePage = () => {
     setIsEditMode(false);
   };
 
-  const getDashboardLink = () => {
+  const getDashboardLink = useCallback(() => {
     if (!currentUser) return "/";
     switch (currentUser.role) {
       case 'student': return '/student/dashboard';
       case 'mentor': return '/mentor/dashboard';
-      case 'admin': return '/admin/user-management';
+      case 'admin': return '/'; 
       default: return '/';
     }
-  };
+  }, [currentUser]);
   
-  const studentIdeas = useMemo(() => (currentUser?.role === 'student'
-    ? mockIdeas.filter((idea) => idea.studentId === currentUser.id).slice(0, 3)
-    : []), [currentUser]); // Removed mockIdeas from dependency array as it's not changing
+  const avatarToDisplay = avatarPreview || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&q=80";
+
 
   if (!hasMounted || !currentUser) {
     return (
@@ -210,18 +238,8 @@ const ProfilePage = () => {
     );
   }
   
-  // Placeholder for role-specific titles if not set by user
-  const getRoleSpecificTitlePlaceholder = () => {
-    switch (currentUser.role) {
-      case 'student': return 'Aspiring Innovator';
-      case 'mentor': return 'Industry Mentor';
-      case 'admin': return 'System Administrator';
-      default: return 'Nexus Member';
-    }
-  };
-
   return (
-    <div className="flex flex-col min-h-screen bg-darker text-light">
+    <div className={cn("flex flex-col min-h-screen text-light", isEditMode && "edit-mode")}>
       <header className="header-profile-page">
         <Link href="/" className="logo-profile-page">
           <div className="logo-icon-profile-page">
@@ -241,12 +259,13 @@ const ProfilePage = () => {
           <div className="profile-header-profile-page">
             <div className="profile-avatar-container-profile" onClick={() => isEditMode && fileInputRef.current?.click()}>
               <Image
-                src={avatarPreview || `https://placehold.co/120x120.png?text=${currentUser.name ? currentUser.name.split(' ').map(n=>n[0]).join('').toUpperCase() : 'U'}`}
+                key={avatarToDisplay} 
+                src={avatarToDisplay}
                 alt={formData.name || "User"}
                 width={120}
                 height={120}
                 className="profile-avatar-page"
-                data-ai-hint="profile user"
+                data-ai-hint="person user"
               />
               {isEditMode && (
                 <div className="avatar-edit-profile">
@@ -277,28 +296,29 @@ const ProfilePage = () => {
                   <span>{formData.name}</span>
                 )}
               </div>
-                {isEditMode ? (
-                    <Textarea
-                        name="roleSpecificTitle"
-                        value={formData.roleSpecificTitle}
-                        onChange={handleInputChange}
-                        className="form-input-profile-page form-textarea-profile-page my-2 text-sm"
-                        placeholder="e.g., Founder, AI Enthusiast"
-                    />
-                ) : (
-                    <p className="profile-role-page">{formData.roleSpecificTitle || getRoleSpecificTitlePlaceholder()}</p>
-                )}
-                {isEditMode ? (
-                    <Textarea
-                    name="bio"
-                    value={formData.bio}
-                    onChange={handleInputChange}
-                    className="form-input-profile-page form-textarea-profile-page"
-                    placeholder="Tell us about yourself..."
-                    />
-                ) : (
-                    <p className="profile-bio-page">{formData.bio || 'No bio yet. Click "Edit Profile" to add one!'}</p>
-                )}
+              {isEditMode ? (
+                <Textarea
+                  name="roleSpecificTitle"
+                  value={formData.roleSpecificTitle}
+                  onChange={handleInputChange}
+                  className="form-input-profile-page form-textarea-profile-page my-2 text-sm"
+                  placeholder={getRoleSpecificTitlePlaceholder()}
+                  rows={2}
+                />
+              ) : (
+                <p className="profile-role-page">{formData.roleSpecificTitle || getRoleSpecificTitlePlaceholder()}</p>
+              )}
+              {isEditMode ? (
+                <Textarea
+                  name="bio"
+                  value={formData.bio}
+                  onChange={handleInputChange}
+                  className="form-input-profile-page form-textarea-profile-page profile-bio-input" // Uses .edit-mode .profile-bio-input to show
+                  placeholder="Tell us about yourself..."
+                />
+              ) : (
+                <p className="profile-bio-page">{formData.bio || 'No bio yet. Click "Edit Profile" to add one!'}</p>
+              )}
             </div>
           </div>
 
@@ -341,7 +361,7 @@ const ProfilePage = () => {
                     <X className="mr-2 h-4 w-4" /> Cancel
                   </Button>
                   <Button onClick={handleSaveChanges} className="btn-profile-page-primary" id="saveBtn">
-                    <Save className="mr-2 h-4 w-4" /> Save Changes
+                    {saveButtonText}
                   </Button>
                 </>
               ) : (
@@ -352,22 +372,7 @@ const ProfilePage = () => {
             </div>
           </div>
           
-          {currentUser.role === 'student' && studentIdeas.length > 0 && (
-            <div className="mt-10 pt-6 border-t border-glass-border">
-              <h3 className="text-xl font-semibold mb-4 text-light">My Recent Ideas</h3>
-              <div className="ideas-grid-profile">
-                {studentIdeas.map((idea) => (
-                  <div key={idea.id} className="idea-card-profile">
-                    <h4 className="idea-title-profile">{idea.title}</h4>
-                    <p className="text-sm text-gray line-clamp-2">{idea.description}</p>
-                    <span className={cn("idea-status-profile", idea.status === 'Approved' || idea.status === 'FeedbackProvided' ? 'status-profile-approved' : 'status-profile-pending')}>
-                      {idea.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          {/* No Student Ideas Section in this version, matching the HTML provided */}
         </div>
       </main>
     </div>
@@ -375,3 +380,4 @@ const ProfilePage = () => {
 };
 
 export default ProfilePage;
+

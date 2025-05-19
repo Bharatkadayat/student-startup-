@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { 
@@ -15,15 +15,16 @@ import {
   LineChart, 
   CheckCircle2, 
   GraduationCap,
-  Twitter, // Placeholder for Twitter
-  Linkedin, // Placeholder for LinkedIn
-  Instagram, // Placeholder for Instagram
-  Youtube, // Placeholder for YouTube
+  Twitter,
+  Linkedin, 
+  Instagram,
+  Youtube,
+  Menu as MenuIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// LogoIcon can use Rocket as per the HTML for fas fa-rocket
-const LogoIcon = () => <Rocket className="w-6 h-6" />; 
+// LogoIcon component
+const LogoIcon = () => <Rocket className="w-full h-full" />; 
 
 const LandingPage = () => {
   const [headerScrolled, setHeaderScrolled] = useState(false);
@@ -34,17 +35,18 @@ const LandingPage = () => {
     successRate: 0,
   });
   const [hasMounted, setHasMounted] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const typingRef = useRef<HTMLSpanElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setHasMounted(true); 
+    setHasMounted(true);
   }, []);
 
+  // Header scroll effect
   useEffect(() => {
-    if (!hasMounted) return; 
-
+    if (!hasMounted) return;
     const handleScroll = () => {
       setHeaderScrolled(window.scrollY > 50);
     };
@@ -52,116 +54,115 @@ const LandingPage = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [hasMounted]);
 
+  // Stats animation
   useEffect(() => {
-    if (!hasMounted) return;
+    if (!hasMounted || !statsRef.current) return;
 
-    // Stats animation
     const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
-    const duration = 1500; 
-    const frameDuration = 1000 / 60;
+    const duration = 1500;
+    const frameDuration = 1000 / 60; // 60fps
     let animationFrameId: number;
+    let currentFrame = 0;
+    const totalFrames = Math.round(duration / frameDuration);
+    
+    const initialAnimatedStats = { founders: 0, mentors: 0, raised: 0, successRate: 0 };
 
-    const animateStats = () => {
-      let allDone = true;
-      const newAnimatedStats = { ...animatedStats };
+    const animate = () => {
+      currentFrame++;
+      const progress = currentFrame / totalFrames;
+      const newValues = { ...initialAnimatedStats };
 
       (Object.keys(finalStats) as Array<keyof typeof finalStats>).forEach(key => {
         const targetValue = finalStats[key];
-        const currentValue = newAnimatedStats[key];
-        const increment = targetValue / (duration / frameDuration);
+        const startValue = initialAnimatedStats[key];
+        const animatedValue = startValue + (targetValue - startValue) * progress;
         
-        if (currentValue < targetValue) {
-          allDone = false;
-          newAnimatedStats[key] = Math.min(currentValue + increment, targetValue);
+        if (key === 'raised') {
+          newValues[key] = parseFloat(animatedValue.toFixed(1));
         } else {
-          newAnimatedStats[key] = targetValue;
+          newValues[key] = Math.floor(animatedValue);
         }
       });
-      
-      setAnimatedStats(prev => {
-        const updatedStats = {...prev};
-        (Object.keys(finalStats) as Array<keyof typeof finalStats>).forEach(key => {
-            updatedStats[key] = parseFloat(newAnimatedStats[key].toFixed(key === 'raised' ? 1 : 0));
-        });
-        return updatedStats;
-      });
 
-      if (!allDone) {
-        animationFrameId = requestAnimationFrame(animateStats);
+      setAnimatedStats(newValues);
+
+      if (currentFrame < totalFrames) {
+        animationFrameId = requestAnimationFrame(animate);
+      } else {
+        setAnimatedStats(finalStats); // Ensure final values are exact
       }
     };
-    
-    const statsObserver = new IntersectionObserver(
+
+    const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            requestAnimationFrame(animateStats);
-            statsObserver.unobserve(entry.target);
+        if (entries[0].isIntersecting) {
+          setAnimatedStats(initialAnimatedStats); // Reset before starting
+          currentFrame = 0;
+          animationFrameId = requestAnimationFrame(animate);
+          if (statsRef.current) { 
+            observer.unobserve(statsRef.current);
           }
-        });
+        }
       },
-      { threshold: 0.5 } // Trigger when 50% of the stats section is visible
+      { threshold: 0.5 }
     );
 
-    if (statsRef.current) {
-      statsObserver.observe(statsRef.current);
-    }
-    
-    // Feature cards animation on scroll
+    observer.observe(statsRef.current);
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      if (statsRef.current) { 
+        observer.unobserve(statsRef.current);
+      }
+    };
+  }, [hasMounted]);
+  
+  // Feature cards animation on scroll
+  useEffect(() => {
+    if (!hasMounted) return;
     const featureElements = document.querySelectorAll('.feature-card, .program-card');
-    const featureObserver = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const delay = parseFloat(entry.target.getAttribute('style')?.match(/--i:\s*(\d+(\.\d+)?)/)?.[1] || '0') * 0.1;
             entry.target.classList.add('animate-fadeInScroll');
-            (entry.target as HTMLElement).style.animationDelay = `${delay}s`; 
-            featureObserver.unobserve(entry.target);
+            (entry.target as HTMLElement).style.animationDelay = `${delay}s`;
+            observer.unobserve(entry.target);
           }
         });
       },
       { threshold: 0.1 }
     );
-    featureElements.forEach((card) => featureObserver.observe(card));
+    featureElements.forEach((card) => observer.observe(card));
+    return () => featureElements.forEach((card) => observer.unobserve(card));
+  }, [hasMounted]);
 
-    // Typing animation finalization
-    const typingElement = typingRef.current;
-    if (typingElement) {
-      const typingAnimationDuration = 3500; 
-      const caretBlinkDuration = 750;
-      const totalDuration = typingAnimationDuration + (caretBlinkDuration * 2);
-      
-      const timer = setTimeout(() => {
-        if (typingElement) { // Check again if element still exists
-            typingElement.style.borderRightColor = 'transparent'; 
-        }
-      }, totalDuration); 
-      return () => {
-        clearTimeout(timer);
-        if (animationFrameId) cancelAnimationFrame(animationFrameId);
-        if (statsRef.current) statsObserver.unobserve(statsRef.current);
-        featureElements.forEach((card) => featureObserver.unobserve(card));
+  // Typing animation finalization
+  useEffect(() => {
+    if (!hasMounted || !typingRef.current) return;
+    const typingAnimationDuration = 3500; 
+    const caretBlinkDuration = 750; 
+    const totalDuration = typingAnimationDuration + (caretBlinkDuration * 2);
+    
+    const timer = setTimeout(() => {
+      if (typingRef.current) {
+        typingRef.current.style.borderRightColor = 'transparent';
       }
-    } else {
-        return () => {
-            if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            if (statsRef.current) statsObserver.unobserve(statsRef.current);
-            featureElements.forEach((card) => featureObserver.unobserve(card));
-        }
-    }
-  }, [hasMounted]); 
+    }, totalDuration);
+    return () => clearTimeout(timer);
+  }, [hasMounted]);
 
   // Smooth scroll for anchor links
   useEffect(() => {
     if (!hasMounted) return;
-    
     const smoothScrollHandler = function (this: HTMLAnchorElement, e: MouseEvent) {
       e.preventDefault();
       const targetId = this.getAttribute('href');
       if (targetId && targetId.startsWith('#') && targetId.length > 1) {
         const targetElement = document.querySelector(targetId);
         if (targetElement) {
-          const headerOffset = 80; // Adjust this if your header height changes
+          const headerOffset = headerScrolled ? 64 : 100; 
           const elementPosition = targetElement.getBoundingClientRect().top;
           const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
           
@@ -172,26 +173,15 @@ const LandingPage = () => {
         }
       }
     };
-
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', smoothScrollHandler);
+      anchor.addEventListener('click', smoothScrollHandler as EventListener);
     });
-
     return () => {
       document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.removeEventListener('click', smoothScrollHandler);
+        anchor.removeEventListener('click', smoothScrollHandler as EventListener);
       });
     };
-  }, [hasMounted]);
-
-  if (!hasMounted) {
-    return (
-        <div className="flex flex-col items-center justify-center min-h-screen text-light">
-          <Rocket className="h-12 w-12 animate-ping text-primary mb-4" />
-          <p>Loading Nexus Launchpad...</p>
-        </div>
-    );
-  }
+  }, [hasMounted, headerScrolled]);
 
   const features = [
     { icon: Users, title: "Expert Mentorship", description: "Get 1:1 guidance from successful founders and industry experts who help you navigate challenges and make key decisions." },
@@ -221,12 +211,20 @@ const LandingPage = () => {
   ];
 
   const socialMedia = [
-    { icon: Twitter, href: "#" },
-    { icon: Linkedin, href: "#" },
-    { icon: Instagram, href: "#" },
-    { icon: Youtube, href: "#" },
+    { icon: Twitter, href: "#", name: "Twitter" },
+    { icon: Linkedin, href: "#", name: "LinkedIn" },
+    { icon: Instagram, href: "#", name: "Instagram" },
+    { icon: Youtube, href: "#", name: "YouTube" },
   ];
 
+  if (!hasMounted) {
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen text-light">
+          <Rocket className="h-12 w-12 animate-pulse text-primary mb-4" />
+          <p>Loading Nexus Launchpad...</p>
+        </div>
+    );
+  }
 
   return (
     <>
@@ -234,12 +232,12 @@ const LandingPage = () => {
       <header id="header-landing" className={cn("header-landing", headerScrolled && "scrolled")}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 header-container flex justify-between items-center">
           <Link href="/" className="logo flex items-center gap-3 no-underline">
-            <div className="logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl transition-transform duration-400 ease-in-out-cubic hover:rotate-[15deg] hover:scale-110">
+            <div className="logo-icon w-11 h-11 flex items-center justify-center primary-accent-gradient-landing rounded-xl text-white text-xl transition-transform duration-400 ease-in-out-cubic hover:rotate-[15deg] hover:scale-110">
               <LogoIcon />
             </div>
             <span className="logo-text text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus Launchpad</span>
           </Link>
-          <nav>
+          <nav className="hidden md:block">
             <ul className="nav-links-landing flex items-center gap-6 md:gap-8 list-none">
               <li><a href="#features" className="nav-link-landing">Features</a></li>
               <li><a href="#programs" className="nav-link-landing">Programs</a></li>
@@ -252,7 +250,27 @@ const LandingPage = () => {
               </li>
             </ul>
           </nav>
+          <div className="md:hidden">
+            <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-light">
+              <MenuIcon />
+            </Button>
+          </div>
         </div>
+        {isMobileMenuOpen && (
+          <div className="md:hidden absolute top-full left-0 w-full bg-darker/95 backdrop-blur-md py-4 shadow-lg">
+            <ul className="flex flex-col items-center gap-4">
+              <li><a href="#features" className="nav-link-landing" onClick={() => setIsMobileMenuOpen(false)}>Features</a></li>
+              <li><a href="#programs" className="nav-link-landing" onClick={() => setIsMobileMenuOpen(false)}>Programs</a></li>
+              <li><a href="#testimonials" className="nav-link-landing" onClick={() => setIsMobileMenuOpen(false)}>Success Stories</a></li>
+              <li><a href="#contact" className="nav-link-landing" onClick={() => setIsMobileMenuOpen(false)}>Contact</a></li>
+              <li>
+                <Button asChild className="btn-secondary-landing rounded-full px-6 py-2.5 text-sm font-semibold w-full max-w-xs mx-auto">
+                  <Link href="/login">Apply Now</Link>
+                </Button>
+              </li>
+            </ul>
+          </div>
+        )}
       </header>
 
       {/* Hero Section */}
@@ -266,7 +284,7 @@ const LandingPage = () => {
               <span ref={typingRef} className="typing-text-landing-nexus">Nexus Launchpad provides student entrepreneurs with mentorship, funding, and resources to transform ideas into successful ventures.</span>
             </p>
             <div className="hero-buttons flex flex-col sm:flex-row gap-6">
-              <Button asChild size="lg" className="btn-primary rounded-full px-8 py-4 text-lg font-semibold bg-primary-accent-gradient-landing text-white shadow-lg hover:-translate-y-1 hover:scale-105 hover:shadow-xl">
+              <Button asChild size="lg" className="btn-primary rounded-full px-8 py-4 text-lg font-semibold primary-accent-gradient-landing text-white shadow-lg hover:-translate-y-1 hover:scale-105 hover:shadow-xl">
                 <Link href="/login"><Rocket className="mr-2.5" /> Apply Now</Link>
               </Button>
               <Button variant="outline" size="lg" className="btn-secondary-landing rounded-full px-8 py-4 text-lg font-semibold hover:-translate-y-1">
@@ -278,23 +296,23 @@ const LandingPage = () => {
       </section>
     
       {/* Stats Section */}
-      <div ref={statsRef} className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
-          <div className="glass-card-landing stats p-8 md:p-12">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
+          <div ref={statsRef} className="glass-card-landing stats p-8 md:p-12">
             <div className="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               <div className="stat-item text-center">
-                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.founders}+</div>
+                <div className="stat-number text-5xl font-extrabold mb-2 primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.founders}+</div>
                 <div className="stat-label text-sm text-gray uppercase tracking-wider">Student Founders</div>
               </div>
               <div className="stat-item text-center">
-                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.mentors}+</div>
+                <div className="stat-number text-5xl font-extrabold mb-2 primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.mentors}+</div>
                 <div className="stat-label text-sm text-gray uppercase tracking-wider">Expert Mentors</div>
               </div>
               <div className="stat-item text-center">
-                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">${animatedStats.raised}M+</div>
-                <div className="stat-label text-sm text-gray uppercase tracking-wider">Raised</div>
+                <div className="stat-number text-5xl font-extrabold mb-2 primary-accent-gradient-landing bg-clip-text text-transparent">${animatedStats.raised}M+</div>
+                <div className="stat-label text-sm text-gray uppercase tracking-wider">Million Raised</div>
               </div>
               <div className="stat-item text-center">
-                <div className="stat-number text-5xl font-extrabold mb-2 bg-primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.successRate}%</div>
+                <div className="stat-number text-5xl font-extrabold mb-2 primary-accent-gradient-landing bg-clip-text text-transparent">{animatedStats.successRate}%</div>
                 <div className="stat-label text-sm text-gray uppercase tracking-wider">Success Rate</div>
               </div>
             </div>
@@ -365,7 +383,7 @@ const LandingPage = () => {
               Nexus Launchpad was the catalyst that helped me turn my class project into a funded startup. The mentorship and resources provided were exactly what I needed to take the next step and build a real business.
             </p>
             <div className="testimonial-author flex items-center justify-center gap-6">
-              <div className="author-avatar w-16 h-16 rounded-full bg-primary-accent-gradient-landing flex items-center justify-center text-white text-2xl font-semibold">AC</div>
+              <div className="author-avatar w-16 h-16 rounded-full primary-accent-gradient-landing flex items-center justify-center text-white text-2xl font-semibold">AC</div>
               <div className="author-info text-left">
                 <h4 className="font-semibold text-lg text-white">Alex Chen</h4>
                 <p className="text-gray text-sm">Founder, StudyBuddy AI (Acquired 2022)</p>
@@ -376,8 +394,8 @@ const LandingPage = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="cta py-20 md:py-32 bg-primary-accent-gradient-landing relative overflow-hidden">
-        <div className="absolute inset-0 -z-0 bg-[radial-gradient(circle,hsla(0,0%,100%,.1)_0,transparent_70%)] animate-rotate-cta"></div>
+      <section className="cta py-20 md:py-32 primary-accent-gradient-landing relative overflow-hidden">
+        <div className="cta-background-pseudo"></div>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 cta-container relative z-10 text-center">
           <h2 className="cta-title text-4xl md:text-5xl font-black mb-6 text-white">Ready to Launch Your Startup?</h2>
           <p className="cta-description text-lg md:text-xl text-white/90 max-w-3xl mx-auto mb-10">
@@ -395,7 +413,7 @@ const LandingPage = () => {
           <div className="footer-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
             <div className="footer-col">
               <Link href="/" className="footer-logo flex items-center gap-3 mb-6 no-underline">
-                <div className="footer-logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl">
+                <div className="footer-logo-icon w-11 h-11 flex items-center justify-center primary-accent-gradient-landing rounded-xl text-white text-xl">
                   <LogoIcon />
                 </div>
                 <span className="footer-logo-text text-2xl font-extrabold bg-gradient-to-r from-white via-accent-light bg-clip-text text-transparent">Nexus Launchpad</span>
@@ -404,8 +422,8 @@ const LandingPage = () => {
                 Empowering the next generation of student entrepreneurs with the resources, mentorship, and community to build impactful ventures.
               </p>
               <div className="social-links flex gap-4">
-                {socialMedia.map((social, index) => ( 
-                  <a key={index} href={social.href} className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all">
+                {socialMedia.map((social) => ( 
+                  <a key={social.name} href={social.href} className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all" aria-label={social.name}>
                     <social.icon className="w-5 h-5" />
                   </a>
                 ))}
@@ -439,3 +457,4 @@ const LandingPage = () => {
 };
 
 export default LandingPage;
+
