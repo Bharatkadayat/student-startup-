@@ -79,16 +79,16 @@ type AddUserFormValues = z.infer<typeof addUserFormSchema>;
 // Particle component specific for this page's design
 const Particle = React.memo(({ delay, duration, size, top, left, color }: { delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
   <div
-    className="absolute rounded-full animate-float-particles" // Opacity controlled by rgba in color
+    className="absolute rounded-full animate-float-particles" 
     style={{
       width: `${size}px`,
       height: `${size}px`,
       top,
       left,
-      background: color, // Direct background color
+      background: color, 
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
-      zIndex: -1, // Ensure particles are behind content but above page background
+      zIndex: -1, 
     }}
   />
 ));
@@ -123,9 +123,7 @@ const UserManagementPage = () => {
     }));
     setParticlesData(data);
 
-    // Initial data load for users and activity
     setUsers(mockUsers);
-    // Sort and slice mockActivityLog when setting initial state
     setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
   }, []);
 
@@ -176,7 +174,6 @@ const UserManagementPage = () => {
             targetName: newUser.name,
         };
         mockActivityLog.unshift(newActivity); 
-        // Update local state after modifying mockActivityLog
         setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     }
 
@@ -218,7 +215,7 @@ const UserManagementPage = () => {
       toastTitle = "Idea Submitted";
       toastDescription = `${activity.actorName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
     } else if (activity.type === 'feedback_provided' && activity.relatedId) {
-      const idea = mockIdeas.find(i => i.id === activity.relatedId); // Assuming feedback is related to an idea
+      const idea = mockIdeas.find(i => i.id === activity.relatedId); 
       toastTitle = "Feedback Provided";
       toastDescription = `${activity.actorName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
     } else if (activity.type === 'user_added' && activity.relatedId) {
@@ -239,7 +236,7 @@ const UserManagementPage = () => {
   const stats = useMemo(() => ({
     totalUsers: users.length,
     activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
-    messages: mockFeedback.length, // Using feedback length as a proxy for messages
+    messages: mockFeedback.length,
     pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
   }), [users]);
 
@@ -269,17 +266,17 @@ const UserManagementPage = () => {
     <div className="relative min-h-screen bg-[#0f0c29] text-white flex flex-col overflow-hidden">
       {/* Page-specific Particles */}
       <div className="absolute inset-0 -z-10">
-        {particlesData.map(p => <Particle key={p.id} {...p} />)}
+        {particlesData.map(p => <Particle key={p.id} delay={p.delay} duration={p.duration} size={p.size} top={p.top} left={p.left} color={p.color} />)}
       </div>
 
       <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full z-0">
-        <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
+        <header className="admin-dashboard-header-panel col-span-12">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
               <Shield className="w-7 h-7 text-white" />
             </div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-white via-destructive to-destructive/70 bg-clip-text text-transparent">
-              Nexus Admin
+            <h1 className="text-3xl font-bold">
+              <span className="text-white">Nexus</span> <span className="text-destructive">Admin</span>
             </h1>
           </div>
           <div className="flex items-center gap-3">
@@ -320,7 +317,7 @@ const UserManagementPage = () => {
           { icon: MessageSquare, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-4">
+          <div key={idx} className="admin-dashboard-stat-card col-span-12 sm:col-span-6 lg:col-span-3">
             <stat.icon className={cn("w-7 h-7 mb-2", stat.color)} strokeWidth={1.5} />
             <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
             <div className="text-2xl stat-value metric-value-animated" data-value={stat.value}>
@@ -330,7 +327,7 @@ const UserManagementPage = () => {
           </div>
         ))}
         
-        <div className="glass-panel-mentor col-span-12 lg:col-span-8">
+        <div className="admin-dashboard-main-panel col-span-12 lg:col-span-8">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><UserCog className="mr-3 w-6 h-6 text-primary" />User Management</h2>
           <div className="mb-4 flex flex-col sm:flex-row justify-between items-center gap-2">
             <div className="relative w-full sm:w-auto flex-grow sm:flex-grow-0">
@@ -445,8 +442,7 @@ const UserManagementPage = () => {
                           {user.role}
                         </span>
                       </TableCell>{/*
-                  */}<TableCell>Jan 01, 2024</TableCell>{/* Static date to avoid hydration error */}
-                  {/*
+                  */}<TableCell>Jan 01, 2024</TableCell>{/*
                   */}<TableCell className="text-right">
                         <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                           <Edit3 className="mr-1 h-3 w-3" /> Edit
@@ -486,8 +482,8 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-        <div className="glass-panel-mentor col-span-12 lg:col-span-4">
-          <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
+        <div className="admin-dashboard-main-panel col-span-12 lg:col-span-4">
+          <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent-pink" />System Analytics</h2>
           <div className="h-[300px] w-full relative mt-4">
             <ChartContainer config={chartConfig}>
               <ResponsiveContainer width="100%" height="100%">
@@ -504,7 +500,7 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-        <div className="glass-panel-mentor col-span-12">
+        <div className="admin-dashboard-main-panel col-span-12">
             <h2 className="text-xl font-semibold mb-4 flex items-center"><History className="mr-3 w-6 h-6 text-accent-pink" />Recent Activity</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {activityLogState.length > 0 ? activityLogState.map((activity, index) => {
@@ -555,7 +551,3 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
-    
-
-    
