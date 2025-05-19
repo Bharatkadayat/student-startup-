@@ -122,7 +122,8 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   color?: string;
   cursorClassName?: string; 
   accessibilityLayer?: boolean;
-  allowEscapeViewBox?: boolean; // Added allowEscapeViewBox prop
+  allowEscapeViewBox?: boolean; 
+  animationDuration?: number | string;
 };
 
 
@@ -148,7 +149,8 @@ const ChartTooltipContent = React.forwardRef<
       config, 
       cursorClassName, 
       accessibilityLayer,
-      allowEscapeViewBox, // Destructure allowEscapeViewBox
+      allowEscapeViewBox, 
+      animationDuration,
       ...rest 
     },
     ref
