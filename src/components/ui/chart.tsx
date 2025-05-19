@@ -126,6 +126,7 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   allowEscapeViewBox?: boolean; 
   animationDuration?: number | string;
   animationEasing?: string;
+  contentStyle?: React.CSSProperties;
 };
 
 
@@ -155,6 +156,7 @@ const ChartTooltipContent = React.forwardRef<
       allowEscapeViewBox, 
       animationDuration,
       animationEasing,
+      contentStyle,
       ...rest 
     },
     ref
@@ -281,7 +283,7 @@ const ChartTooltipContent = React.forwardRef<
     )
   }
 )
-ChartTooltipContent.displayName = "ChartTooltipContent" // Corrected display name
+ChartTooltipContent.displayName = "ChartTooltipContent"
 
 const ChartLegend = RechartsPrimitive.Legend
 
