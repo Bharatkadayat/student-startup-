@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,57 +9,45 @@
   }
 
   body {
-    @apply text-light flex flex-col min-h-screen relative; /* bg-darker removed to let AnimatedBackground show */
+    @apply text-light flex flex-col min-h-screen relative;
     font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif; /* Fallback font stack */
   }
 
   :root {
-    /* Main Theme Colors (Dark Mode First) */
-    --background: 222 47% 11%; /* Default ShadCN background - Matches --darker for consistency */
-    --foreground: 210 40% 98%; /* Default ShadCN foreground - Matches --light */
-
-    --primary: 239 82% 67%; /* #6366f1 - Main blue/purple for primary actions, links, highlights */
+    /* Main Theme Colors (Dark Mode First) - Aligned with new Landing Page */
+    --primary: 239 82% 67%; /* #6366f1 */
     --primary-h: 239; --primary-s: 82%; --primary-l: 67%;
-    --primary-light: 238 89% 76%; /* #818cf8 - Lighter shade for gradients or hover states */
-    --primary-dark: 242 78% 61%; /* #4f46e5 - Darker shade for pressed states */
-    --primary-foreground: 210 40% 98%; /* For text on primary backgrounds, ensuring readability */
+    --primary-light: 238 89% 76%; /* #818cf8 */
+    --primary-dark: 242 78% 61%; /* #4f46e5 */
+    --primary-foreground: 210 40% 98%; /* For text on primary backgrounds */
 
-    /* Accent color - Pinkish, used for highlights, CTAs, gradients */
+    /* Accent color - Pinkish */
     --accent: 336 95% 63%;  /* #ec4899 */
     --accent-h: 336; --accent-s: 95%; --accent-l: 63%;
-    --accent-light: 337 87% 64%; /* #f472b6 - Lighter pink for gradients or highlights */
+    --accent-light: 337 87% 64%; /* #f472b6 */
     --accent-foreground: 210 40% 98%; /* Text on accent backgrounds */
 
-    /* Secondary Accent - Teal/Cyan, used for specific dashboard elements or secondary highlights */
-    --accent-teal: 187 100% 45%; /* #00E0F2 - This is the --accent from user's admin dashboard CSS */
-    --accent-teal-h: 187; --accent-teal-s: 100%; --accent-teal-l: 45%;
-    --accent-teal-light: 187 100% 55%; /* Lighter teal for gradients or highlights */
-    
-    /* Alternative Accent Pink - Used for some dashboard elements if a different pink is needed */
-    --accent-pink: 330 80% 65%; /* A slightly different pink from the main --accent */
-    --accent-pink-h: 330; --accent-pink-s: 80%; --accent-pink-l: 65%;
-
-
-    /* General UI Colors */
+    /* Darker background colors */
     --dark: 222 39% 11%;   /* #0f172a - General dark panel backgrounds */
     --darker: 226 90% 5%;  /* #020617 - Used by AnimatedBackground and default body */
+
+    /* Light text colors */
     --light: 210 40% 98%;  /* #f8fafc - General light text */
     --gray: 215 28% 66%;   /* #94a3b8 - Muted text, subtitles */
     --gray-h: 215; --gray-s: 28%; --gray-l: 66%;
 
-    /* Glassmorphism Styles for Panels */
-    --glass-panel-bg: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Light translucent white for Admin/Mentor/Student Dashboards */
-    --glass-panel-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) - Slightly more opaque white border */
-
-    /* Specific glass styles for profile page (dark theme on global dark background) */
-    --glass-profile-page-bg: 0 0% 100% / 0.05; /* Very faint white for profile card on dark theme */
-    --glass-profile-page-border: 0 0% 100% / 0.1; /* Fainter border */
-    --profile-page-header-bg: 226 90% 5% / 0.8; /* hsla(var(--darker) / 0.8) for profile in-page header */
-    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    /* Glassmorphism Styles for Landing Page & Compatible Components */
+    --glass: 0 0% 100% / 0.1; /* hsla(0, 0%, 100%, 0.1) - Default light translucent white */
+    --glass-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
+    --radius-glass-card: 24px; /* For landing page glass cards */
 
 
-    /* ShadCN UI Component Theming - Aligned with the main theme */
+    /* ShadCN UI Component Theming - To align with global dark theme */
+    --background: 222 47% 11%; /* Default ShadCN background - Matches --dark for consistency */
+    --foreground: 210 40% 98%; /* Default ShadCN foreground - Matches --light */
+
     --muted: 220 14% 20%; /* Dark muted background for secondary elements */
+    --muted-h: 220; --muted-s: 14%; --muted-l: 20%;
     --muted-foreground: 210 30% 70%; /* Text on muted backgrounds */
 
     --popover: 222 40% 9%; /* Dark popover background */
@@ -82,29 +69,53 @@
     --ring: 244 80% 68%; /* Focus ring color, often related to primary */
 
     --radius: 0.75rem; /* Default border radius for components */
-    --radius-glass-card: 24px; /* For landing page glass cards */
 
-
-    /* Sidebar specific colors (for the new dashboard sidebar) */
-    --sidebar-background: hsla(var(--glass-panel-bg) / 0.7); /* Semi-transparent glass */
-    --sidebar-border-color: hsla(var(--glass-panel-border));
-    --sidebar-text-color: hsl(var(--light));
-    --sidebar-accent-background: hsla(var(--primary) / 0.1); /* Subtle primary highlight */
-    --sidebar-accent-foreground: hsl(var(--light));
-
-    /* Status Colors (general purpose) */
+    /* Specific HSL components for status colors (used in badges, etc.) */
     --success: 145 63% 42%; /* #10B981 / #16a34a - Green */
     --success-h: 145; --success-s: 63%; --success-l: 42%;
     --warning: 38 92% 50%; /* #f59e0b - Amber/Orange */
     --warning-h: 38; --warning-s: 92%; --warning-l: 50%;
     --info: 200 100% 50%; /* A generic blue/info color */
 
-    /* HSL components for Student Dashboard idea card status borders & badges */
+
+    /* Variables for Dashboards with Dark Glass Panels (Mentor, Admin, Student) */
+    /* Matches landing page glass effect for consistency as a base */
+    --glass-panel-bg: 0 0% 100% / 0.15;       /* hsla(0, 0%, 100%, 0.15) */
+    --glass-panel-border: 0 0% 100% / 0.2;    /* hsla(0, 0%, 100%, 0.2) */
+
+    /* Specific variables for Mentor Dashboard Idea Cards (darker, more opaque) */
+    --mentor-idea-card-bg: 222 25% 9%;        /* #0e131f */
+    --mentor-idea-card-border: 220 10% 20%;   /* #2d313a */
+
+    /* Status HSL for Mentor Dashboard Idea Cards */
+    --status-mentor-card-pending-h: 39;
+    --status-mentor-card-pending-s: 100%;
+    --status-mentor-card-pending-l: 50%;
+
+    --status-mentor-card-under-review-h: 187;
+    --status-mentor-card-under-review-s: 100%;
+    --status-mentor-card-under-review-l: 45%; /* Was 50%, using value from globals.css */
+    
+    --status-mentor-card-feedback-h: 145;
+    --status-mentor-card-feedback-s: 55%; 
+    --status-mentor-card-feedback-l: 55%; 
+
+    /* Variables for Admin Dashboard panels (darker, more solid than typical glass) */
+    --admin-panel-bg: 222 39% 18%;       /* e.g., #1e293b */
+    --admin-panel-border: 215 20% 35%;  /* e.g., #4a5568 */
+
+    /* Alternative Accent Colors for dashboards if needed */
+    --accent-teal: 187 100% 45%; /* #00E0F2 */
+    --accent-teal-h: 187; --accent-teal-s: 100%; --accent-teal-l: 45%;
+    --accent-pink: 330 80% 65%; /* A slightly different pink from the main --accent */
+    --accent-pink-h: 330; --accent-pink-s: 80%; --accent-pink-l: 65%;
+
+    /* HSL components for Student Dashboard Idea Card Status Borders & Glassy Badges */
     --status-student-pending-h: var(--warning-h); 
     --status-student-pending-s: var(--warning-s); 
     --status-student-pending-l: var(--warning-l);
     
-    --status-student-under-review-h: var(--accent-teal-h); /* Using general accent teal */
+    --status-student-under-review-h: var(--accent-teal-h);
     --status-student-under-review-s: var(--accent-teal-s); 
     --status-student-under-review-l: var(--accent-teal-l);
     
@@ -124,30 +135,20 @@
     --status-student-draft-s: var(--gray-s); 
     --status-student-draft-l: var(--gray-l);
 
-    /* HSL components for Mentor Dashboard idea card status badges */
-    --status-mentor-card-pending-h: 39;  /* Orange/Yellow HSL */
-    --status-mentor-card-pending-s: 100%;
-    --status-mentor-card-pending-l: 50%;
 
-    --status-mentor-card-under-review-h: 187; /* Teal HSL */
-    --status-mentor-card-under-review-s: 100%;
-    --status-mentor-card-under-review-l: 45%;
+    /* Sidebar specific colors (for the new dashboard sidebar) */
+    --sidebar-background: hsla(var(--glass-panel-bg) / 0.7); /* Semi-transparent glass */
+    --sidebar-border-color: hsla(var(--glass-panel-border));
+    --sidebar-text-color: hsl(var(--light));
+    --sidebar-accent-background: hsla(var(--primary) / 0.1); /* Subtle primary highlight */
+    --sidebar-accent-foreground: hsl(var(--light));
     
-    --status-mentor-card-feedback-h: 145; /* Green HSL */
-    --status-mentor-card-feedback-s: 55%; 
-    --status-mentor-card-feedback-l: 55%; 
-
-    --status-mentor-card-draft-h: 215; /* Gray HSL */
-    --status-mentor-card-draft-s: 28%;
-    --status-mentor-card-draft-l: 66%;
-
-    /* Mentor Dashboard specific Idea Card background (darker, more opaque) */
-    --mentor-idea-card-bg: 222 25% 9%; /* #0e131f - Darker than general glass */
-    --mentor-idea-card-border: 220 10% 20%; /* #2d313a - Darker border */
-
-    /* Admin Dashboard specific panel styling */
-    --admin-panel-bg: 222 39% 18%; /* Example: #1e293b with opacity */
-    --admin-panel-border: 215 20% 35%; /* Example: #4a5568 with opacity */
+    /* Specific glass styles for profile page (dark theme on global dark background) */
+    /* These allow the profile card and its header to "float" on the global dark animated background */
+    --glass-profile-page-bg: 0 0% 100% / 0.05; /* Very faint white for profile card on dark theme */
+    --glass-profile-page-border: 0 0% 100% / 0.1; /* Fainter border */
+    --profile-page-header-bg: 226, 90%, 5%, 0.8; /* Comma separated for hsla() */
+    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
   }
 }
 
@@ -166,7 +167,7 @@
 
 /* Layer for custom component styles */
 @layer components {
-  /* General Dashboard Glass Panel - Lighter/Whiter Glass Effect by default */
+  /* General Dashboard Glass Panel - Used for Student, Mentor, Admin Dashboards */
   .glass-panel-mentor { 
     background-color: hsla(var(--glass-panel-bg));
     border: 1px solid hsla(var(--glass-panel-border));
@@ -178,11 +179,11 @@
 
   /* Landing Page Specific Styles */
   .glass-card-landing {
-    background: hsla(var(--glass)); /* Using updated --glass: 0 0% 100% / 0.1; */
+    background: hsla(var(--glass));
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-radius: var(--radius-glass-card); /* 24px */
-    border: 1px solid hsla(var(--glass-border)); /* 0 0% 100% / 0.2 */
+    border: 1px solid hsla(var(--glass-border));
     @apply p-10 shadow-lg transition-all duration-300 ease-out;
   }
   .glass-card-landing:hover {
@@ -224,7 +225,7 @@
     left: 0;
     width: 0;
     height: 2px;
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); /* primary-accent-gradient-landing */
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
     @apply transition-all duration-300 ease-in-out;
   }
   .nav-links-landing .nav-link-landing:hover::after {
@@ -238,11 +239,11 @@
     color: hsl(var(--primary));
     transition-property: all;
     transition-duration: 400ms; 
-    transition-timing-function: ease-in-out; 
+    transition-timing-function: cubic-bezier(0.68, -0.6, 0.32, 1.6); /* Matching logo icon hover */
     @apply w-[70px] h-[70px] rounded-2xl flex items-center justify-center mb-6 text-3xl;
   }
   .feature-card:hover .feature-icon-landing {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); /* primary-accent-gradient-landing */
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
     @apply text-white rotate-[10deg] scale-110;
   }
   .footer-link-landing a:hover {
@@ -260,9 +261,7 @@
     @apply rounded-2xl p-5 shadow-lg transition-all duration-300 ease-out relative overflow-hidden;
   }
   .student-card { /* Applied to Link around idea-card-mentor-dashboard */
-      transition-property: all;
-      transition-duration: 300ms;
-      transition-timing-function: ease-in-out;
+      @apply transition-all duration-300 ease-in-out;
   }
   .student-card:hover {
       transform: translateY(-8px) rotateX(5deg); 
@@ -298,8 +297,8 @@
     @apply status-badge-mentor-card;
   }
   .status-badge-mentor-card-draft {
-    background-color: hsla(var(--status-mentor-card-draft-h), var(--status-mentor-card-draft-s), var(--status-mentor-card-draft-l), 0.2);
-    color: hsl(var(--status-mentor-card-draft-h), var(--status-mentor-card-draft-s), var(--status-mentor-card-draft-l));
+    background-color: hsla(var(--gray-h), var(--gray-s), var(--gray-l), 0.2); /* Use gray HSL from root */
+    color: hsl(var(--gray-h), var(--gray-s), var(--gray-l));
     @apply status-badge-mentor-card;
   }
   /* Text-based Status for Mentor Dashboard Cards (alternative for "message preview" card style) */
@@ -336,7 +335,7 @@
   /* Profile Page Specific Styles (Dark Theme on global dark background) */
   .header-profile-page {
     @apply py-6 px-8 flex justify-between items-center sticky top-0 z-20 backdrop-blur-md; 
-    background-color: hsla(var(--profile-page-header-bg)); /* Uses --darker with opacity */
+    background-color: hsla(var(--profile-page-header-bg)); /* Uses --darker HSL values */
   }
   .logo-profile-page { @apply flex items-center gap-3 no-underline; }
   .logo-icon-profile-page {
@@ -440,7 +439,6 @@
 
 
   /* Student Dashboard Specific Styles */
-  /* Student Dashboard Idea Card Status Borders */
   .student-dashboard-idea-card-pending { @apply border-l-4 border-yellow-500 animate-border-pulse-yellow; }
   .student-dashboard-idea-card-under-review { @apply border-l-4 border-sky-500 animate-border-pulse-blue; }
   .student-dashboard-idea-card-feedback-provided { @apply border-l-4 border-primary; }
@@ -692,31 +690,31 @@
     @apply grid grid-cols-12 gap-6;
   }
   
-  .glass-panel-admin-page { /* Lighter translucent panels for general admin dashboard elements */
-    background-color: hsla(var(--glass-panel-bg)); 
-    border: 1px solid hsla(var(--glass-panel-border));
-    @apply rounded-3xl p-6 backdrop-blur-md shadow-2xl flex flex-col col-span-12 transition-all duration-300 ease-out;
+  .glass-panel-admin-page { /* Admin Dashboard Panels - Darker, more solid glass */
+    background-color: hsl(var(--admin-panel-bg)); 
+    border: 1px solid hsl(var(--admin-panel-border));
+    @apply rounded-3xl p-6 backdrop-blur-sm shadow-xl flex flex-col col-span-12 transition-all duration-300 ease-out;
   }
   .glass-panel-admin-page:hover {
-    transform: translateY(-5px); 
-    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    transform: translateY(-2px); 
+    box-shadow: 0 10px 35px rgba(0,0,0,0.25);
   }
   
   .admin-stat-card { 
-    @apply glass-panel-mentor items-center text-center p-3 sm:col-span-6 lg:col-span-3; /* Re-using glass-panel-mentor for consistency */
+    @apply glass-panel-mentor items-center text-center p-3 sm:col-span-6 lg:col-span-3; /* Using the lighter glass-panel-mentor for stat cards */
   }
 
-  .admin-header-panel {
-    @apply glass-panel-mentor sm:flex-row justify-between items-center; /* Re-using glass-panel-mentor for consistency */
+  .admin-header-panel { /* For Admin Header */
+    @apply glass-panel-mentor sm:flex-row justify-between items-center; /* Using the lighter glass-panel-mentor */
   }
 
-  .admin-main-panel { 
-    @apply glass-panel-mentor; /* Re-using glass-panel-mentor for consistency */
+  .admin-main-panel { /* For User Mgt Table and Analytics panels */
+    @apply glass-panel-admin-page; /* Uses the darker panel style */
   }
   
   /* Admin Table */
   .admin-data-table thead th {
-    color: hsl(var(--accent-pink)); /* Changed from --accent to --accent-pink for admin table */
+    color: hsl(var(--accent-pink)); 
     @apply py-3 px-5 text-left font-semibold;
   }
   .admin-data-table tbody tr td {
@@ -732,7 +730,7 @@
     @apply transition-transform duration-300 ease-out;
   }
 
-  /* Role Badges (General, but can be specific to Admin if needed) */
+  /* Role Badges (General for all dashboards, can be overridden if needed) */
   .role-badge {
     @apply inline-block py-1 px-3 rounded-full text-xs font-semibold;
   }
@@ -768,7 +766,7 @@
     color: white;
   }
   .action-btn-admin-danger:hover {
-    background-color: hsla(var(--destructive), 0.8); /* Slightly less dark on hover */
+    background-color: hsla(var(--destructive), 0.8); 
     @apply -translate-y-px shadow-md;
   }
 
