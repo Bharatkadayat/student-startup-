@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockUsers, mockActivityLog } from '@/lib/mock-data';
+import { mockUsers, mockActivityLog, mockIdeas, mockFeedback } from '@/lib/mock-data';
 import type { User, UserRole, ActivityLogEntry } from '@/lib/types';
 import {
   Table,
@@ -80,7 +80,7 @@ const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
-  const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>([]);
+  const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
@@ -98,7 +98,7 @@ const UserManagementPage = () => {
 
   useEffect(() => {
     setUsers(mockUsers);
-    setActivityLog(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
+    setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     setHasMounted(true);
   }, []);
 
@@ -123,9 +123,8 @@ const UserManagementPage = () => {
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
-    mockUsers.push(newUser); // Update the global mock array
+    mockUsers.push(newUser); 
 
-    // Add to activity log
     if (currentUser) {
         const newActivity: ActivityLogEntry = {
             id: `activity-${Date.now()}`,
@@ -136,8 +135,8 @@ const UserManagementPage = () => {
             actorName: currentUser.name,
             targetName: newUser.name,
         };
-        mockActivityLog.unshift(newActivity);
-        setActivityLog(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
+        mockActivityLog.unshift(newActivity); 
+        setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     }
 
     toast({
@@ -153,7 +152,6 @@ const UserManagementPage = () => {
     const updatedUsers = users.filter(user => user.id !== userId);
     setUsers(updatedUsers);
     
-    // Update mockUsers global array
     const userIndex = mockUsers.findIndex(u => u.id === userId);
     if (userIndex !== -1) {
         mockUsers.splice(userIndex, 1);
@@ -227,7 +225,7 @@ const UserManagementPage = () => {
   
   return (
     <div className="relative text-white flex-1 flex flex-col">
-      <div className="max-w-[1800px] mx-auto p-8 grid grid-cols-12 gap-6 w-full">
+      <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -404,8 +402,8 @@ const UserManagementPage = () => {
                   */}<TableCell className="text-right">
                         <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                           <Edit3 className="mr-1 h-3 w-3" /> Edit
-                        </Button>
-                        <AlertDialog>
+                        </Button>{/*
+                        */}<AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button className="action-btn-admin-danger" disabled={(user.role === 'admin' && currentUser?.id !== user.id) || (user.role === 'admin' && users.filter(u => u.role === 'admin').length <=1)}>
                               <Trash2 className="mr-1 h-3 w-3" /> Revoke
@@ -459,7 +457,7 @@ const UserManagementPage = () => {
         <div className="glass-panel-mentor col-span-12">
             <h2 className="text-xl font-semibold mb-4 flex items-center"><History className="mr-3 w-6 h-6 text-accent-pink" />Recent Activity</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-                {activityLog.length > 0 ? activityLog.map((activity, index) => {
+                {activityLogState.length > 0 ? activityLogState.map((activity, index) => {
                     let IconComponent = Lightbulb;
                     let iconColor = "text-accent";
                     let dotColor = "bg-accent";
@@ -474,7 +472,7 @@ const UserManagementPage = () => {
                         dotColor = "bg-destructive";
                     } else if (activity.type === 'user_added') {
                         IconComponent = UsersIcon;
-                        iconColor = "text-green-400"; // Example for user added
+                        iconColor = "text-green-400";
                         dotColor = "bg-green-400";
                     }
 
