@@ -5,7 +5,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import AnimatedBackground from '@/components/layout/AnimatedBackground'; // For the global animated background
+import AnimatedBackground from '@/components/layout/AnimatedBackground';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Nexus Launchpad | Student Startup Incubator', // Updated title from provided HTML
+  title: 'Nexus Launchpad | Student Startup Incubator',
   description: 'A student startup incubation system by Firebase Studio',
 };
 
@@ -36,7 +36,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen relative`}
       >
-        <AnimatedBackground /> {/* Global animated background from new design */}
+        <AnimatedBackground /> {/* Global animated background */}
         <AuthProvider>
           <SidebarProvider>
             {/* AppHeader is intentionally removed from RootLayout based on previous requests */}
