@@ -63,6 +63,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 // Particle component specific for this page's design
 const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: number; delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
@@ -109,7 +110,6 @@ const UserManagementPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
-    // Admin-specific particle colors
     const adminParticleColors = ['rgba(0, 242, 255, 0.3)', 'rgba(255, 0, 170, 0.3)', 'rgba(239, 68, 68, 0.3)'];
     const data = Array.from({ length: 20 }).map((_, i) => ({
       id: i,
@@ -152,13 +152,14 @@ const UserManagementPage = () => {
       name: data.name,
       email: data.email,
       role: data.role as UserRole,
-      password: 'password123',
+      password: 'password123', // Default password for mock user
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
 
-    const userExists = mockUsers.find(u => u.id === newUser.id);
-    if (!userExists) {
+    // Update mockUsers directly (for demo persistence beyond component state)
+    const userExistsInMock = mockUsers.find(u => u.id === newUser.id);
+    if (!userExistsInMock) {
       mockUsers.push(newUser);
     }
 
@@ -167,12 +168,12 @@ const UserManagementPage = () => {
             id: `activity-${Date.now()}`,
             type: 'user_added',
             timestamp: new Date().toISOString(),
-            description: `${currentUser.name || 'Admin'} added new user "${newUser.name}" as ${newUser.role}`,
+            description: `${currentUser.name || 'Admin'} added new user "${newUser.name}" as ${newUser.role}.`,
             relatedId: newUser.id,
             actorName: currentUser.name,
             targetName: newUser.name,
         };
-        mockActivityLog.unshift(newActivity);
+        mockActivityLog.unshift(newActivity); // Add to the beginning
         setActivityLogState([...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     }
 
@@ -234,9 +235,9 @@ const UserManagementPage = () => {
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length,
-    messages: mockFeedback.length,
-    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length
+    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
+    messages: mockFeedback.length, // Using feedback length as a proxy for messages
+    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
   }), [users]);
 
   const chartData = [
@@ -268,7 +269,7 @@ const UserManagementPage = () => {
       </div>
 
       <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full z-0">
-        <header className="admin-dashboard-header-panel col-span-12">
+        <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
               <Shield className="w-7 h-7 text-white" />
@@ -282,9 +283,11 @@ const UserManagementPage = () => {
                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                    <Button variant="ghost" className="relative h-12 w-12 rounded-full p-0">
-                    <div className="w-full h-full rounded-full bg-gradient-to-br from-primary to-destructive flex items-center justify-center text-xl font-semibold shadow-md cursor-pointer">
-                      {getInitials(currentUser.name)}
-                    </div>
+                     <Avatar className="h-12 w-12">
+                       <AvatarFallback className="bg-gradient-to-br from-primary to-destructive text-xl font-semibold shadow-md">
+                         {getInitials(currentUser.name)}
+                       </AvatarFallback>
+                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56 bg-slate-800/90 text-white border-slate-700 backdrop-blur-md" align="end">
@@ -315,17 +318,17 @@ const UserManagementPage = () => {
           { icon: MessageSquare, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-4">
-            <stat.icon className={cn("w-6 h-6 mb-1.5", stat.color)} strokeWidth={1.5} />
+          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-3">
+            <stat.icon className={cn("w-6 h-6 mb-1", stat.color)} strokeWidth={1.5} />
             <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
-            <div className="text-2xl stat-value metric-value-animated my-0.5" data-value={stat.value}>
+            <div className="text-xl stat-value metric-value-animated my-0" data-value={stat.value}>
               {stat.value}
             </div>
             <p className="text-[10px] text-slate-400 mt-0.5">{stat.change}</p>
           </div>
         ))}
 
-        <div className="admin-dashboard-main-panel col-span-12 lg:col-span-8">
+        <div className="glass-panel-mentor col-span-12 lg:col-span-8">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><UserCog className="mr-3 w-6 h-6 text-primary" />User Management</h2>
           <div className="mb-4 flex flex-col sm:flex-row justify-between items-center gap-2">
             <div className="relative w-full sm:w-auto flex-grow sm:flex-grow-0">
@@ -480,12 +483,12 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-        <div className="admin-dashboard-main-panel col-span-12 lg:col-span-4">
+        <div className="glass-panel-mentor col-span-12 lg:col-span-4 flex flex-col min-h-[360px]">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent-pink" />System Analytics</h2>
-          <div className="h-[300px] w-full relative mt-4">
-            <ChartContainer config={chartConfig}>
+          <div className="h-[300px] w-full relative mt-4 flex-grow">
+            <ChartContainer config={chartConfig} className="h-full w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 20, left: 10, bottom: 5 }}>
+                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 10, left: 20, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => value.slice(0, 3)} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} />
@@ -498,7 +501,7 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-        <div className="admin-dashboard-main-panel col-span-12">
+        <div className="glass-panel-mentor col-span-12">
             <h2 className="text-xl font-semibold mb-4 flex items-center"><History className="mr-3 w-6 h-6 text-accent-pink" />Recent Activity</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {activityLogState.length > 0 ? activityLogState.map((activity, index) => {
@@ -550,4 +553,3 @@ const UserManagementPage = () => {
 
 export default UserManagementPage;
 
-    

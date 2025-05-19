@@ -19,47 +19,45 @@
     --background: 222 47% 11%; /* Default ShadCN background, maps to --darker for global body */
     --foreground: 210 40% 98%; /* Default ShadCN foreground, maps to --light for global text */
 
-    --primary: 239 82% 67%; /* #6366f1 */
+    --primary: 239 82% 67%; /* #6366f1 - Main blue/purple */
     --primary-light: 238 89% 76%; /* #818cf8 */
     --primary-dark: 242 78% 61%; /* #4f46e5 */
     --primary-foreground: 210 40% 98%; /* For text on primary bg */
 
-    --accent: 336 95% 63%; /* #ec4899 - Pinkish Accent (Used for Landing Page and general accents) */
-    --accent-light: 337 87% 64%; /* #f472b6 (Pinkish light for gradients on Landing) */
+    --accent: 174 100% 40%;  /* #00f2ff Teal/Cyan - Used by Mentor/Student dashboards */
+    --accent-light: 174 100% 50%; /* Lighter teal */
+    --accent-pink: 336 95% 63%; /* #ec4899 - Pinkish Accent - Used by Landing page & Admin Dashboard */
+    --accent-pink-light: 337 87% 64%; /* #f472b6 (Pinkish light for gradients on Landing) */
     --accent-foreground: 210 40% 98%; /* For text on accent bg */
     
-    --accent-teal: 174 100% 40%;  /* Old --accent, can be used specifically if needed */
-    --accent-pink: 336 95% 63%; /* Explicitly defining the pink accent used in designs */
-
-
     --dark: 222 39% 11%;   /* #0f172a - General dark panel backgrounds */
     --darker: 226 90% 5%;  /* #020617 - Used by AnimatedBackground and default body */
     --light: 210 40% 98%;  /* #f8fafc - General light text */
     --gray: 215 28% 66%;   /* #94a3b8 - Muted text */
 
-    /* Glass Panel Base (light translucent for dashboards) */
-    --glass-panel-bg: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Lighter glass */
-    --glass-panel-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
+    /* General Glass Panel Base (Light translucent for dashboards) */
+    --glass-panel-bg: 0 0% 100% / 0.10; /* hsla(0, 0%, 100%, 0.10) - Default light glass */
+    --glass-panel-border: 0 0% 100% / 0.15; /* hsla(0, 0%, 100%, 0.15) - Default light glass border */
     
     /* Admin Panel Darker Glass (used for current admin page panels) */
-    --admin-panel-bg: 222 39% 18%; /* Darker slate for admin panels */
-    --admin-panel-border: 215 20% 35%; /* Darker border for admin panels */
+    --admin-panel-bg: 222 39% 18%; /* Darker slate for admin panels e.g. #171f32 or rgba(30, 41, 59, 0.85) */
+    --admin-panel-border: 215 20% 35%; /* Darker border for admin panels e.g. #3f4a63 */
 
 
     /* Landing Page Specific Glass & Variables */
     --glass-landing-bg: 0 0% 100% / 0.1; /* hsla(0, 0%, 100%, 0.1) */
     --glass-landing-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
     --radius-glass-card: 24px; /* For .glass-card-landing */
-    --primary-accent-gradient-landing: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    --primary-accent-gradient-landing: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent-pink)) 100%);
 
     /* Login Page Specific Glass */
     --glass-login-bg: 0 0% 100% / 0.1; /* hsla(0, 0%, 100%, 0.1) */
     --glass-login-border: 0 0% 100% / 0.2; /* hsla(0, 0%, 100%, 0.2) */
 
     /* Profile Page Specific Styles (Dark Theme Profile on Global Animated BG) */
-    --glass-profile-page-bg: 222 40% 9% / 0.7; /* Dark, slightly more opaque glass for profile card */
+    --glass-profile-page-bg: 0 0% 100% / 0.05; /* Darker, more solid glass for profile card - very faint white */
     --glass-profile-page-border: 0 0% 100% / 0.15; /* Fainter white border */
-    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    --profile-page-gradient: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent-pink)) 100%);
 
 
     --muted: 220 14% 20%;
@@ -74,7 +72,7 @@
     --border: 220 15% 25%;
     --input: 220 15% 25%;
 
-    --secondary: 174 100% 40%; /* Default secondary color, updated to --accent-teal */
+    --secondary: 174 100% 40%; /* Default secondary color, updated to --accent (teal) */
     --secondary-foreground: 210 40% 98%;
 
     --destructive: 0 84% 60%; /* #EF4444 - red/danger color */
@@ -145,16 +143,15 @@
 
 /* Layer for custom component styles */
 @layer components {
-  /* General Dashboard Glass Panel - Lighter/Whiter Glass Effect */
+  /* General Dashboard Glass Panel - Lighter/Whiter Glass Effect by default */
   .glass-panel-mentor {
     background-color: hsla(var(--glass-panel-bg));
     border: 1px solid hsla(var(--glass-panel-border));
     @apply rounded-3xl p-6 backdrop-blur-md shadow-2xl transition-all duration-300 ease-out;
-    /* Matched box-shadow more closely and ensured hover transform */
   }
   .glass-panel-mentor:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    transform: translateY(-5px); /* Adjusted from -2px */
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3); /* Adjusted shadow */
   }
 
   /* Landing Page Styles */
@@ -208,8 +205,10 @@
   .feature-icon-landing {
     background: rgba(255, 255, 255, 0.1);
     color: hsl(var(--primary));
-    @apply w-[70px] h-[70px] rounded-2xl flex items-center justify-center mb-6 text-3xl transition-all ease-in-out;
-    transition-duration: 400ms;
+    transition-property: all;
+    transition-duration: 400ms; 
+    transition-timing-function: ease-in-out; 
+    @apply w-[70px] h-[70px] rounded-2xl flex items-center justify-center mb-6 text-3xl;
   }
   .glass-card-landing:hover .feature-icon-landing {
     background: var(--primary-accent-gradient-landing);
@@ -230,15 +229,18 @@
     @apply rounded-2xl p-5 shadow-lg transition-all duration-300 ease-out relative overflow-hidden;
   }
   .student-card { /* Applied to Link around idea-card-mentor-dashboard */
-      @apply transition-all duration-300 ease-in-out;
+      transition-property: all;
+      transition-duration: 300ms;
+      transition-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.1); 
   }
   .student-card:hover {
-      @apply transform -translate-y-2 shadow-2xl rotate-[-1deg];
+      transform: translateY(-8px) rotateX(5deg); 
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3); 
   }
   .idea-card-mentor-dashboard.student-card-new-badge::before {
     content: 'NEW';
     background-color: hsl(var(--accent-pink));
-    @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge z-10;
+    @apply absolute top-3 right-3 text-white px-2.5 py-1 rounded-full text-xs font-semibold animate-blink-badge z-10; 
   }
   .issues-badge-mentor-card {
     background-color: hsla(var(--destructive) / 0.8);
@@ -272,11 +274,11 @@
 
   /* Text-based Status for Mentor Dashboard Cards - used in the "message preview" card style */
   .status-mentor-text { @apply text-xs font-semibold; }
-  .status-mentor-text-pending { color: orange; @apply status-mentor-text animate-pulse-subtle; } /* Matching the orange color of the image */
-  .status-mentor-text-reviewed { color: lime; @apply status-mentor-text; } /* Matching the lime color of the image */
+  .status-mentor-text-pending { color: orange; @apply status-badge-mentor-card animate-pulse-subtle; } /* Reused status-badge for consistency */
+  .status-mentor-text-reviewed { color: lime; @apply status-mentor-text; }
 
   .typing-text-effect { /* Used on mentor dashboard student names */
-    border-right-color: hsl(var(--accent)); /* Using main accent (pinkish) for caret */
+    border-right-color: hsl(var(--accent)); /* Using main accent (teal) for caret */
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap animate-typing;
   }
 
@@ -285,7 +287,7 @@
     @apply rounded-xl rounded-bl-none p-4 my-2 max-w-[90%] animate-slideInRight text-sm text-slate-200;
   }
   .message-bubble-mentor.unread {
-    border-left: 4px solid hsl(var(--accent));
+    border-left: 3px solid hsl(var(--accent)); /* Using main accent (teal) */
     @apply animate-wobble;
   }
 
@@ -301,16 +303,23 @@
 
   /* Profile Page Styles (Dark Theme Profile on Global Animated BG) */
   .header-profile-page {
-    @apply py-4 px-6 flex justify-between items-center sticky top-0 z-20 bg-darker/80 backdrop-blur-md;
+    @apply py-6 px-8 flex justify-between items-center sticky top-0 z-20 bg-darker/80 backdrop-blur-md; 
   }
   .logo-profile-page { @apply flex items-center gap-3 no-underline; }
   .logo-icon-profile-page {
-    @apply w-10 h-10 flex items-center justify-center rounded-lg text-white text-xl;
-    background: var(--profile-page-gradient);
+    width: 40px; 
+    height: 40px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--profile-page-gradient); 
+    border-radius: 10px; 
+    color: white;
+    font-size: 1.25rem; 
     animation: shine 3s infinite;
   }
   .logo-text-profile-page {
-    font-size: 1.5rem;
+    font-size: 1.5rem; 
     font-weight: 700;
     background: linear-gradient(to right, hsl(var(--light)), hsl(var(--accent-light)));
     -webkit-background-clip: text;
@@ -318,29 +327,29 @@
     color: transparent;
   }
 
-  .profile-container-page { @apply max-w-3xl mx-auto p-6 w-full flex-grow; }
+  .profile-container-page { @apply max-w-3xl mx-auto p-6 md:p-8 w-full flex-grow; } 
   .profile-card-page {
-    background: hsla(var(--glass-profile-page-bg));
+    background: hsla(var(--glass-profile-page-bg)); 
     backdrop-filter: blur(16px);
-    border-radius: 24px;
+    border-radius: 24px; 
     border: 1px solid hsla(var(--glass-profile-page-border));
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    @apply p-8 transition-all duration-300 ease-in-out text-light;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); 
+    @apply p-8 md:p-12 transition-all duration-300 ease-in-out text-light; 
   }
-  .profile-header-profile-page { @apply flex flex-col sm:flex-row items-center sm:items-start gap-8 mb-8; }
+  .profile-header-profile-page { @apply flex flex-col sm:flex-row items-center sm:items-start gap-6 md:gap-8 mb-8; } 
   .profile-avatar-container-profile { @apply relative cursor-pointer; }
   .profile-avatar-page {
     @apply w-[120px] h-[120px] rounded-full object-cover shadow-lg transition-all duration-300 hover:scale-105 border-[3px];
      border-color: hsl(var(--primary));
   }
   .avatar-edit-profile {
-    background: var(--profile-page-gradient);
+    background: var(--profile-page-gradient); 
     @apply absolute bottom-1 right-1 w-9 h-9 rounded-full flex items-center justify-center text-white border-2;
     border-color: hsl(var(--darker));
   }
   .profile-info-profile-page { @apply flex-1 text-center sm:text-left; }
   .profile-name-page {
-    @apply text-3xl font-bold mb-2 flex items-center gap-4 text-light;
+    @apply text-3xl font-bold mb-2 flex items-center gap-3 md:gap-4 text-light; 
   }
   .profile-name-input-profile {
     @apply text-3xl font-bold bg-transparent border-none focus:ring-0 p-0 text-light w-auto;
@@ -352,7 +361,7 @@
   .form-label-profile-page { @apply block mb-2 text-sm font-medium text-gray; }
   .form-input-profile-page, .form-textarea-profile-page  {
     @apply w-full p-4 rounded-xl border text-light text-base transition-all duration-300;
-    background-color: hsla(var(--dark) / 0.5);
+    background-color: hsla(var(--dark) / 0.5); 
     border-color: hsla(var(--glass-profile-page-border));
   }
   .form-input-profile-page:focus, .form-textarea-profile-page:focus {
@@ -362,24 +371,24 @@
 
   /* Base button style for profile page */
   .btn-base-profile-page {
-    @apply py-3 px-6 rounded-full font-semibold no-underline transition-all duration-300 ease-linear inline-flex items-center gap-2 border-none cursor-pointer;
+    @apply py-3 px-6 rounded-full font-semibold no-underline transition-all duration-300 ease-linear inline-flex items-center justify-center gap-2 border-none cursor-pointer; 
   }
   .form-actions-profile-page { @apply flex gap-4 justify-end mt-8; }
   .btn-profile-page-primary {
-    @apply btn-base-profile-page; /* Apply the base styles */
-    background: var(--profile-page-gradient);
+    @apply btn-base-profile-page; 
+    background: var(--profile-page-gradient); 
     @apply text-white shadow-md hover:shadow-lg hover:-translate-y-0.5;
   }
   .btn-profile-page-secondary {
-    @apply btn-base-profile-page text-light; /* Apply the base styles */
+    @apply btn-base-profile-page text-light; 
     background: hsla(var(--light) / 0.1);
     border: 1px solid hsla(var(--glass-profile-page-border));
   }
   .btn-profile-page-secondary:hover {
     background-color: hsla(var(--light) / 0.2);
   }
-  .btn-profile-page-secondary.cancel {
-     @apply btn-base-profile-page text-light; /* Apply the base styles */
+  .btn-profile-page-secondary.cancel { 
+     @apply btn-base-profile-page text-light;
      background: hsla(var(--light) / 0.1);
      border: 1px solid hsla(var(--glass-profile-page-border));
   }
@@ -388,7 +397,7 @@
   }
 
   .social-link-profile {
-    @apply w-10 h-10 rounded-full flex items-center justify-center bg-slate-700 text-light hover:bg-gradient-to-br hover:from-primary hover:to-accent hover:text-white hover:-translate-y-0.5 transition-all duration-300;
+    @apply w-10 h-10 rounded-full flex items-center justify-center bg-slate-700 text-light hover:bg-gradient-to-br hover:from-primary hover:to-accent-pink hover:text-white hover:-translate-y-0.5 transition-all duration-300;
   }
   .ideas-grid-profile { @apply grid grid-cols-1 md:grid-cols-2 gap-4; }
   .idea-card-profile { @apply bg-slate-800/70 p-4 rounded-lg shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5; }
@@ -397,7 +406,8 @@
   .status-profile-approved { background-color: hsla(var(--success)/0.3); color: hsl(var(--success)); }
   .status-profile-pending { background-color: hsla(var(--warning)/0.3); color: hsl(var(--warning)); }
 
-  /* Student Dashboard - Specific Card Styles (Dark Theme, status-based left border) */
+  /* Student Dashboard Specific Styles */
+  /* Student Dashboard Idea Card Status Borders */
   .student-dashboard-idea-card-pending { @apply border-l-4 border-yellow-500 animate-border-pulse-yellow; }
   .student-dashboard-idea-card-under-review { @apply border-l-4 border-sky-500 animate-border-pulse-blue; }
   .student-dashboard-idea-card-feedback-provided { @apply border-l-4 border-primary; }
@@ -405,51 +415,51 @@
   .student-dashboard-idea-card-rejected { @apply border-l-4 border-red-500; }
   .student-dashboard-idea-card-draft { @apply border-l-4 border-slate-500; }
 
-  /* Specific Status Badges for Student Dashboard Page (Glassy Theme with semi-opaque background and themed text) */
+  /* Student Dashboard Glassy Status Badges */
   .status-badge-student-glassy {
-    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium; /* Adjusted padding */
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium;
   }
-  .status-badge-student-glassy-pending { /* Amber/Orange */
+  .status-badge-student-glassy-pending { 
     background-color: hsla(var(--status-student-pending-bg-h), var(--status-student-pending-bg-s), var(--status-student-pending-bg-l), 0.2); 
     color: hsl(var(--status-student-pending-fg-h), var(--status-student-pending-fg-s), var(--status-student-pending-fg-l));
     @apply status-badge-student-glassy;
   }
-  .status-badge-student-glassy-under-review { /* Accent Teal/Sky */
+  .status-badge-student-glassy-under-review { 
     background-color: hsla(var(--status-student-under-review-bg-h), var(--status-student-under-review-bg-s), var(--status-student-under-review-bg-l), 0.2);
     color: hsl(var(--status-student-under-review-fg-h), var(--status-student-under-review-fg-s), var(--status-student-under-review-fg-l));
     @apply status-badge-student-glassy;
   }
-  .status-badge-student-glassy-feedback { /* Primary blue/purple */
+  .status-badge-student-glassy-feedback { 
     background-color: hsla(var(--status-student-feedback-bg-h), var(--status-student-feedback-bg-s), var(--status-student-feedback-bg-l), 0.2);
     color: hsl(var(--status-student-feedback-fg-h), var(--status-student-feedback-fg-s), var(--status-student-feedback-fg-l));
     @apply status-badge-student-glassy;
   }
-  .status-badge-student-glassy-approved { /* Green */
+  .status-badge-student-glassy-approved { 
     background-color: hsla(var(--status-student-approved-bg-h), var(--status-student-approved-bg-s), var(--status-student-approved-bg-l), 0.2);
     color: hsl(var(--status-student-approved-fg-h), var(--status-student-approved-fg-s), var(--status-student-approved-fg-l));
     @apply status-badge-student-glassy;
   }
-  .status-badge-student-glassy-rejected { /* Red */
+  .status-badge-student-glassy-rejected { 
     background-color: hsla(var(--status-student-rejected-bg-h), var(--status-student-rejected-bg-s), var(--status-student-rejected-bg-l), 0.2);
     color: hsl(var(--status-student-rejected-fg-h), var(--status-student-rejected-fg-s), var(--status-student-rejected-fg-l));
     @apply status-badge-student-glassy;
   }
-  .status-badge-student-glassy-draft { /* Gray */
+  .status-badge-student-glassy-draft { 
     background-color: hsla(var(--status-student-draft-bg-h), var(--status-student-draft-bg-s), var(--status-student-draft-bg-l), 0.2);
     color: hsl(var(--status-student-draft-fg-h), var(--status-student-draft-fg-s), var(--status-student-draft-fg-l));
     @apply status-badge-student-glassy;
   }
 
-
-  .submit-btn-student-dashboard { /* For primary action button like Create New Idea */
+  /* Submit Button for Student Dashboard (Create New Idea) */
+  .submit-btn-student-dashboard {
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink)));
     @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl animate-pulse-subtle;
   }
    .submit-btn-student-dashboard .lucide { @apply transition-transform duration-300; }
    .submit-btn-student-dashboard:hover .lucide { @apply rotate-90; }
 
-
-  .submit-for-review-btn { /* For "Submit for Review" button on draft cards */
+  /* Button for "Submit for Review" on Draft Idea Cards */
+  .submit-for-review-btn { 
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent)));
      @apply inline-flex items-center justify-center py-2 px-4 rounded-lg text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg;
   }
@@ -468,7 +478,7 @@
   .logo-container-login { @apply mb-10 relative; }
   .logo-icon-login {
     @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
-    background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+    background: var(--primary-accent-gradient-landing); 
     animation: shine 3s infinite;
   }
   .logo-container-login:hover .logo-icon-login {
@@ -493,7 +503,7 @@
   }
   .btn-login-primary {
     @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out shadow-lg hover:-translate-y-0.5 hover:shadow-xl;
-    background-image: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+    background-image: var(--primary-accent-gradient-landing);
   }
   .btn-login-google {
     @apply w-full p-4 rounded-xl text-base font-semibold text-white cursor-pointer transition-all duration-300 ease-in-out border;
@@ -539,7 +549,7 @@
   }
   .logo-icon-sidebar {
     @apply w-10 h-10 flex items-center justify-center rounded-xl text-white text-xl flex-shrink-0;
-    background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+    background: var(--primary-accent-gradient-landing);
   }
   .logo-text-sidebar {
     @apply text-xl font-bold whitespace-nowrap;
@@ -555,7 +565,7 @@
   }
   .user-avatar-sidebar {
     @apply w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0;
-    background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+    background: var(--primary-accent-gradient-landing);
   }
   .user-info-sidebar {
     @apply flex-1 min-w-0 overflow-hidden;
@@ -588,7 +598,7 @@
     color: hsl(var(--sidebar-accent-foreground));
   }
   .nav-item-sidebar.active {
-    background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+    background: var(--primary-accent-gradient-landing);
     color: hsl(var(--sidebar-accent-foreground));
     @apply shadow-lg;
   }
@@ -608,7 +618,7 @@
 
   .toggle-btn-sidebar {
     @apply absolute right-[-12px] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-white cursor-pointer shadow-md border-none z-10;
-    background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+    background: var(--primary-accent-gradient-landing);
   }
   .toggle-btn-sidebar .lucide {
     @apply transition-transform duration-300 ease-in-out;
@@ -619,7 +629,7 @@
 
   .mobile-menu-btn-nexus { /* Style for the hamburger button for main dashboard layout */
      @apply md:hidden fixed top-6 left-6 z-[100] w-10 h-10 rounded-full flex items-center justify-center text-white cursor-pointer shadow-lg border-none;
-     background: var(--primary-accent-gradient-landing); /* Uses --primary and --accent (pinkish) */
+     background: var(--primary-accent-gradient-landing);
   }
 
   /* Main Content Area adjacent to NewDashboardSidebar */
@@ -639,25 +649,44 @@
     }
   }
 
-  /* Admin Dashboard Specific Styles from Image */
+  /* Admin Dashboard Specific Styles */
+  /* Admin Panel Styling - Darker, more solid glass */
   .admin-dashboard-header-panel {
-    @apply glass-panel-mentor col-span-12 flex justify-between items-center;
+    background-color: hsl(var(--admin-panel-bg)); /* Use the darker admin panel bg */
+    border: 1px solid hsl(var(--admin-panel-border)); /* Use the darker admin panel border */
+    @apply rounded-3xl p-6 backdrop-blur-sm shadow-2xl flex justify-between items-center col-span-12 transition-all duration-300 ease-out;
+  }
+  .admin-dashboard-header-panel:hover {
+    transform: translateY(-2px); /* Subtle lift */
+    box-shadow: 0 10px 35px rgba(0,0,0,0.35); /* Slightly enhanced shadow */
   }
   .admin-dashboard-stat-card {
-    @apply glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-4; /* Reduced padding */
+    background-color: hsl(var(--admin-panel-bg)); 
+    border: 1px solid hsl(var(--admin-panel-border));
+    @apply col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-3 rounded-3xl backdrop-blur-sm shadow-2xl transition-all duration-300 ease-out;
+  }
+  .admin-dashboard-stat-card:hover {
+    transform: translateY(-2px); 
+    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
   }
   .admin-dashboard-main-panel {
-    @apply glass-panel-mentor col-span-12 p-6;
+    background-color: hsl(var(--admin-panel-bg)); 
+    border: 1px solid hsl(var(--admin-panel-border));
+    @apply col-span-12 p-6 rounded-3xl backdrop-blur-sm shadow-2xl transition-all duration-300 ease-out;
+  }
+   .admin-dashboard-main-panel:hover {
+    transform: translateY(-2px); 
+    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
   }
   
-  /* Admin Table (from image) */
+  /* Admin Table */
   .admin-data-table thead th {
-    color: hsl(var(--accent)); /* Bright cyan/teal */
+    color: hsl(var(--accent)); 
     @apply py-3 px-5 text-left font-semibold;
   }
   .admin-data-table tbody tr td {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05); 
+    border-top: 1px solid rgba(255, 255, 255, 0.1); 
     @apply py-5 px-5 text-sm text-slate-200;
   }
   .admin-data-table tbody tr:hover td {
@@ -672,15 +701,15 @@
   .role-badge {
     @apply inline-block py-1 px-3 rounded-full text-xs font-semibold;
   }
-  .role-student {
+  .role-student { /* For Admin Dashboard */
     background-color: hsla(var(--primary), 0.2);
     color: hsl(var(--primary));
   }
-  .role-mentor {
+  .role-mentor { /* For Admin Dashboard */
     background-color: hsla(var(--success), 0.2);
     color: hsl(var(--success));
   }
-  .role-admin {
+  .role-admin { /* For Admin Dashboard */
     background-color: hsla(var(--destructive), 0.2);
     color: hsl(var(--destructive));
   }
@@ -695,7 +724,8 @@
     color: white;
   }
   .action-btn-admin-primary:hover {
-    @apply bg-primary/80 -translate-y-px shadow-md;
+    background-color: hsl(var(--primary-dark));
+    @apply -translate-y-px shadow-md;
   }
   .action-btn-admin-danger {
     @apply action-btn-admin;
@@ -703,14 +733,26 @@
     color: white;
   }
   .action-btn-admin-danger:hover {
-    @apply bg-destructive/80 -translate-y-px shadow-md;
+    background-color: hsl(var(--destructive) / 0.8);
+    @apply -translate-y-px shadow-md;
   }
 
   .admin-activity-item {
-    background-color: rgba(255,255,255,0.05);
+    background-color:rgba(255,255,255,0.05);
     @apply p-4 rounded-xl;
   }
 
+  /* For stat-value animation on admin page */
+  .stat-value.metric-value-animated::after {
+      content: attr(data-value);
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: white; 
+      width: 0;
+      overflow: hidden;
+      animation: countUp 1.5s forwards;
+  }
 }
 
 /* This is for the AnimatedBackground component */
@@ -720,4 +762,5 @@
       radial-gradient(circle at 20% 30%, hsl(var(--primary)/0.15) 0%, transparent 30%),
       radial-gradient(circle at 80% 70%, hsl(var(--accent)/0.15) 0%, transparent 30%);
   }
-}
+} thiss is the final css code i want to appply , it has every page code, please apply it.
+I want you to apply this code to the global.css file, this has all the css code of landing page, login page, student dashboad, mentor dashboard, admin dashboard, and profile pages, so please check it carefully and apply to the project
