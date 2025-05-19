@@ -130,6 +130,7 @@ type ChartTooltipContentProps = React.ComponentProps<"div"> & {
   cursorStyle?: React.CSSProperties;
   filterNull?: boolean;
   isAnimationActive?: boolean;
+  itemStyle?: React.CSSProperties; 
 };
 
 
@@ -162,7 +163,8 @@ const ChartTooltipContent = React.forwardRef<
       cursor,
       cursorStyle,
       filterNull,
-      isAnimationActive, // Destructure this prop
+      isAnimationActive,
+      itemStyle,
       ...rest
     },
     ref
