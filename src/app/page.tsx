@@ -14,7 +14,11 @@ import {
   Laptop, 
   LineChart, 
   CheckCircle2, 
-  GraduationCap 
+  GraduationCap,
+  Twitter, // Placeholder for Twitter
+  Linkedin, // Placeholder for LinkedIn
+  Instagram, // Placeholder for Instagram
+  Youtube, // Placeholder for YouTube
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -31,12 +35,15 @@ const LandingPage = () => {
   });
   const [hasMounted, setHasMounted] = useState(false);
 
+  const typingRef = useRef<HTMLSpanElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    setHasMounted(true); // Indicate client has mounted
+    setHasMounted(true); 
   }, []);
 
   useEffect(() => {
-    if (!hasMounted) return; // Only run scroll/animation effects on client
+    if (!hasMounted) return; 
 
     const handleScroll = () => {
       setHeaderScrolled(window.scrollY > 50);
@@ -50,82 +57,134 @@ const LandingPage = () => {
 
     // Stats animation
     const finalStats = { founders: 500, mentors: 120, raised: 5.2, successRate: 85 };
-    const duration = 1500; // ms
-    const frameDuration = 1000 / 60; // 60fps
+    const duration = 1500; 
+    const frameDuration = 1000 / 60;
     let animationFrameId: number;
 
-    Object.keys(finalStats).forEach(keyStr => {
-      const key = keyStr as keyof typeof finalStats;
-      const targetValue = finalStats[key];
-      let currentValue = 0;
-      const increment = targetValue / (duration / frameDuration);
-      
-      const animate = () => {
-        currentValue += increment;
-        if (currentValue >= targetValue) {
-          currentValue = targetValue;
-          setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(currentValue.toFixed(key === 'raised' ? 1 : 0)) }));
+    const animateStats = () => {
+      let allDone = true;
+      const newAnimatedStats = { ...animatedStats };
+
+      (Object.keys(finalStats) as Array<keyof typeof finalStats>).forEach(key => {
+        const targetValue = finalStats[key];
+        const currentValue = newAnimatedStats[key];
+        const increment = targetValue / (duration / frameDuration);
+        
+        if (currentValue < targetValue) {
+          allDone = false;
+          newAnimatedStats[key] = Math.min(currentValue + increment, targetValue);
         } else {
-          setAnimatedStats(prev => ({ ...prev, [key]: parseFloat(currentValue.toFixed(key === 'raised' ? 1 : 0)) }));
-          animationFrameId = requestAnimationFrame(animate);
+          newAnimatedStats[key] = targetValue;
         }
-      };
-      requestAnimationFrame(animate);
-    });
+      });
+      
+      setAnimatedStats(prev => {
+        const updatedStats = {...prev};
+        (Object.keys(finalStats) as Array<keyof typeof finalStats>).forEach(key => {
+            updatedStats[key] = parseFloat(newAnimatedStats[key].toFixed(key === 'raised' ? 1 : 0));
+        });
+        return updatedStats;
+      });
+
+      if (!allDone) {
+        animationFrameId = requestAnimationFrame(animateStats);
+      }
+    };
+    
+    const statsObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            requestAnimationFrame(animateStats);
+            statsObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.5 } // Trigger when 50% of the stats section is visible
+    );
+
+    if (statsRef.current) {
+      statsObserver.observe(statsRef.current);
+    }
     
     // Feature cards animation on scroll
     const featureElements = document.querySelectorAll('.feature-card, .program-card');
-    const observer = new IntersectionObserver(
+    const featureObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const delay = parseFloat(entry.target.getAttribute('style')?.match(/--i:\s*(\d+(\.\d+)?)/)?.[1] || '0') * 0.1;
             entry.target.classList.add('animate-fadeInScroll');
-            (entry.target as HTMLElement).style.animationDelay = `${delay}s`; // Apply actual delay
-            observer.unobserve(entry.target);
+            (entry.target as HTMLElement).style.animationDelay = `${delay}s`; 
+            featureObserver.unobserve(entry.target);
           }
         });
       },
       { threshold: 0.1 }
     );
-    featureElements.forEach((card) => observer.observe(card));
+    featureElements.forEach((card) => featureObserver.observe(card));
 
     // Typing animation finalization
-    const typingElement = document.querySelector('.typing-text-landing-nexus');
+    const typingElement = typingRef.current;
     if (typingElement) {
-      const typingAnimationDuration = 3500; // from animation definition in tailwind.config.ts
-      const caretBlinkDuration = 750; // from animation definition
-      setTimeout(() => {
-        (typingElement as HTMLElement).style.borderRightColor = 'transparent'; // Hide caret after animation
-      }, typingAnimationDuration + caretBlinkDuration * 2); // A bit after typing finishes
-    }
-    
-    // Smooth scrolling for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (this: HTMLAnchorElement, e: MouseEvent) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href');
-        if (targetId && targetId !== '#') {
-          const targetElement = document.querySelector(targetId);
-          if (targetElement) {
-            window.scrollTo({
-              top: targetElement.getBoundingClientRect().top + window.scrollY - 80, // Adjust offset for fixed header
-              behavior: 'smooth'
-            });
-          }
+      const typingAnimationDuration = 3500; 
+      const caretBlinkDuration = 750;
+      const totalDuration = typingAnimationDuration + (caretBlinkDuration * 2);
+      
+      const timer = setTimeout(() => {
+        if (typingElement) { // Check again if element still exists
+            typingElement.style.borderRightColor = 'transparent'; 
         }
-      });
+      }, totalDuration); 
+      return () => {
+        clearTimeout(timer);
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        if (statsRef.current) statsObserver.unobserve(statsRef.current);
+        featureElements.forEach((card) => featureObserver.unobserve(card));
+      }
+    } else {
+        return () => {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            if (statsRef.current) statsObserver.unobserve(statsRef.current);
+            featureElements.forEach((card) => featureObserver.unobserve(card));
+        }
+    }
+  }, [hasMounted]); 
+
+  // Smooth scroll for anchor links
+  useEffect(() => {
+    if (!hasMounted) return;
+    
+    const smoothScrollHandler = function (this: HTMLAnchorElement, e: MouseEvent) {
+      e.preventDefault();
+      const targetId = this.getAttribute('href');
+      if (targetId && targetId.startsWith('#') && targetId.length > 1) {
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+          const headerOffset = 80; // Adjust this if your header height changes
+          const elementPosition = targetElement.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+          
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: 'smooth'
+          });
+        }
+      }
+    };
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', smoothScrollHandler);
     });
 
     return () => {
-      featureElements.forEach((card) => observer.unobserve(card));
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.removeEventListener('click', smoothScrollHandler);
+      });
     };
-  }, [hasMounted]); // Rerun if hasMounted changes (runs once after mount)
+  }, [hasMounted]);
 
   if (!hasMounted) {
-    // Render a simple loading state or null on the server and initial client render
-    // to avoid hydration issues with animations.
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-light">
           <Rocket className="h-12 w-12 animate-ping text-primary mb-4" />
@@ -148,13 +207,33 @@ const LandingPage = () => {
     { duration: "12 WEEKS", title: "MVP Accelerator", description: "For teams ready to build and launch their minimum viable product.", features: ["Technical mentorship", "Product development resources", "UX/UI design support"] },
     { duration: "16 WEEKS", title: "Growth Track", description: "For startups with traction looking to scale their operations.", features: ["Investor pitch training", "Growth hacking strategies", "Fundraising support"] },
   ];
+  
+  const footerLinks = [
+    { title: "Program", links: ["How It Works", "Mentors", "Success Stories", "FAQ"] },
+    { title: "Resources", links: ["Blog", "Templates", "Workshops", "Funding Guide"] },
+    { title: "Contact", links: [
+        { text: "kadayatbharat9848@gmail.com", href: "mailto:kadayatbharat9848@gmail.com" },
+        { text: "+91 8660476472", href: "tel:+918660476472" },
+        "Campus Innovation Center",
+        "Join Our Team"
+      ] 
+    }
+  ];
+
+  const socialMedia = [
+    { icon: Twitter, href: "#" },
+    { icon: Linkedin, href: "#" },
+    { icon: Instagram, href: "#" },
+    { icon: Youtube, href: "#" },
+  ];
+
 
   return (
     <>
       {/* Header */}
       <header id="header-landing" className={cn("header-landing", headerScrolled && "scrolled")}>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 header-container flex justify-between items-center">
-          <Link href="/" className="logo flex items-center gap-3 text-decoration-none">
+          <Link href="/" className="logo flex items-center gap-3 no-underline">
             <div className="logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl transition-transform duration-400 ease-in-out-cubic hover:rotate-[15deg] hover:scale-110">
               <LogoIcon />
             </div>
@@ -184,7 +263,7 @@ const LandingPage = () => {
               <span className="text-gradient-landing">Launch</span> Your Startup Journey
             </h1>
             <p className="hero-subtitle text-xl md:text-2xl text-gray mb-10 leading-relaxed">
-              <span className="typing-text-landing-nexus">Nexus Launchpad provides student entrepreneurs with mentorship, funding, and resources to transform ideas into successful ventures.</span>
+              <span ref={typingRef} className="typing-text-landing-nexus">Nexus Launchpad provides student entrepreneurs with mentorship, funding, and resources to transform ideas into successful ventures.</span>
             </p>
             <div className="hero-buttons flex flex-col sm:flex-row gap-6">
               <Button asChild size="lg" className="btn-primary rounded-full px-8 py-4 text-lg font-semibold bg-primary-accent-gradient-landing text-white shadow-lg hover:-translate-y-1 hover:scale-105 hover:shadow-xl">
@@ -199,7 +278,7 @@ const LandingPage = () => {
       </section>
     
       {/* Stats Section */}
-       <div className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
+      <div ref={statsRef} className="container mx-auto px-4 sm:px-6 lg:px-8 -mt-20 mb-20 relative z-10">
           <div className="glass-card-landing stats p-8 md:p-12">
             <div className="stats-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               <div className="stat-item text-center">
@@ -315,7 +394,7 @@ const LandingPage = () => {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="footer-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
             <div className="footer-col">
-              <Link href="/" className="footer-logo flex items-center gap-3 mb-6 text-decoration-none">
+              <Link href="/" className="footer-logo flex items-center gap-3 mb-6 no-underline">
                 <div className="footer-logo-icon w-11 h-11 flex items-center justify-center bg-primary-accent-gradient-landing rounded-xl text-white text-xl">
                   <LogoIcon />
                 </div>
@@ -325,26 +404,25 @@ const LandingPage = () => {
                 Empowering the next generation of student entrepreneurs with the resources, mentorship, and community to build impactful ventures.
               </p>
               <div className="social-links flex gap-4">
-                {/* Replace with actual social icons if needed */}
-                {[1,2,3,4].map(i => ( 
-                  <a key={i} href="#" className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all">
-                    <Users className="w-5 h-5" /> {/* Placeholder */}
+                {socialMedia.map((social, index) => ( 
+                  <a key={index} href={social.href} className="social-link w-11 h-11 rounded-full flex items-center justify-center bg-white/10 text-white hover:bg-primary-accent-gradient-landing hover:-translate-y-0.5 transition-all">
+                    <social.icon className="w-5 h-5" />
                   </a>
                 ))}
               </div>
             </div>
             
-            {[
-              { title: "Program", links: ["How It Works", "Mentors", "Success Stories", "FAQ"] },
-              { title: "Resources", links: ["Blog", "Templates", "Workshops", "Funding Guide"] },
-              { title: "Contact", links: ["hello@nexus.edu", "+1 (555) 123-4567", "Campus Innovation Center", "Join Our Team"] }
-            ].map(col => (
+            {footerLinks.map(col => (
               <div key={col.title} className="footer-col">
                 <h3 className="footer-links-title text-xl font-semibold text-white mb-6">{col.title}</h3>
                 <ul className="footer-links-list list-none space-y-4">
-                  {col.links.map(link => (
-                    <li key={link} className="footer-link-landing"> 
-                      <a href="#" className="text-gray hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">{link}</a>
+                  {col.links.map((link, index) => (
+                    <li key={index} className="footer-link-landing"> 
+                      {typeof link === 'string' ? (
+                        <a href="#contact" className="text-gray hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">{link}</a>
+                      ) : (
+                        <a href={link.href} className="text-gray hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">{link.text}</a>
+                      )}
                     </li>
                   ))}
                 </ul>
