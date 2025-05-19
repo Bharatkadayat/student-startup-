@@ -51,7 +51,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2 } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { BarChart, XAxis, YAxis, CartesianGrid, Bar } from 'recharts';
+import { BarChart, XAxis, YAxis, CartesianGrid, Bar, ResponsiveContainer } from 'recharts';
 import { cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import {
@@ -76,6 +76,25 @@ const addUserFormSchema = z.object({
 
 type AddUserFormValues = z.infer<typeof addUserFormSchema>;
 
+// Particle component specific for this page's design
+const Particle = React.memo(({ delay, duration, size, top, left, color }: { delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
+  <div
+    className="absolute rounded-full animate-float-particles" // Opacity controlled by rgba in color
+    style={{
+      width: `${size}px`,
+      height: `${size}px`,
+      top,
+      left,
+      background: color, // Direct background color
+      animationDelay: `${delay}s`,
+      animationDuration: `${duration}s`,
+      zIndex: -1, // Ensure particles are behind content but above page background
+    }}
+  />
+));
+Particle.displayName = 'Particle';
+
+
 const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
@@ -86,20 +105,27 @@ const UserManagementPage = () => {
   const { toast } = useToast();
   const [hasMounted, setHasMounted] = useState(false);
   const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
+  const [particlesData, setParticlesData] = useState<Array<{ id: number; delay: number; duration: number; size: number; top: string; left: string; color: string }>>([]);
 
-  const addUserForm = useForm<AddUserFormValues>({
-    resolver: zodResolver(addUserFormSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      role: "student",
-    },
-  });
 
   useEffect(() => {
+    setHasMounted(true);
+    // Particle data generation for this page
+    const adminParticleColors = ['rgba(0, 242, 255, 0.3)', 'rgba(255, 0, 170, 0.3)', 'rgba(239, 68, 68, 0.3)'];
+    const data = Array.from({ length: 20 }).map((_, i) => ({
+      id: i,
+      delay: Math.random() * 5,
+      duration: Math.random() * 15 + 10,
+      size: Math.random() * 100 + 50,
+      top: `${Math.random() * 100}%`,
+      left: `${Math.random() * 100}%`,
+      color: adminParticleColors[Math.floor(Math.random() * adminParticleColors.length)]
+    }));
+    setParticlesData(data);
+
+    // Initial data load for users and activity
     setUsers(mockUsers);
     setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
-    setHasMounted(true);
   }, []);
 
 
@@ -113,6 +139,15 @@ const UserManagementPage = () => {
     setFilteredUsers(filtered);
   }, [searchTerm, users]);
 
+  const addUserForm = useForm<AddUserFormValues>({
+    resolver: zodResolver(addUserFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      role: "student",
+    },
+  });
+
   const onSubmitAddUser = (data: AddUserFormValues) => {
     const newUser: User = {
       id: `user-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
@@ -123,7 +158,12 @@ const UserManagementPage = () => {
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
-    mockUsers.push(newUser); 
+    
+    // Update mockUsers array (for persistence in demo across app)
+    const userExists = mockUsers.find(u => u.id === newUser.id);
+    if (!userExists) {
+      mockUsers.push(newUser);
+    }
 
     if (currentUser) {
         const newActivity: ActivityLogEntry = {
@@ -135,6 +175,7 @@ const UserManagementPage = () => {
             actorName: currentUser.name,
             targetName: newUser.name,
         };
+        // Prepend to mockActivityLog and update local state
         mockActivityLog.unshift(newActivity); 
         setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
     }
@@ -152,9 +193,9 @@ const UserManagementPage = () => {
     const updatedUsers = users.filter(user => user.id !== userId);
     setUsers(updatedUsers);
     
-    const userIndex = mockUsers.findIndex(u => u.id === userId);
-    if (userIndex !== -1) {
-        mockUsers.splice(userIndex, 1);
+    const userIndexInMock = mockUsers.findIndex(u => u.id === userId);
+    if (userIndexInMock !== -1) {
+        mockUsers.splice(userIndexInMock, 1);
     }
 
     toast({
@@ -173,11 +214,13 @@ const UserManagementPage = () => {
     let toastDescription = activity.description;
 
     if (activity.type === 'idea_submission' && activity.relatedId) {
+      const idea = mockIdeas.find(i => i.id === activity.relatedId);
       toastTitle = "Idea Submitted";
-      toastDescription = `${activity.actorName} submitted "${activity.targetName}". Idea ID: ${activity.relatedId}`;
+      toastDescription = `${activity.actorName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
     } else if (activity.type === 'feedback_provided' && activity.relatedId) {
+      const idea = mockIdeas.find(i => i.id === activity.relatedId);
       toastTitle = "Feedback Provided";
-      toastDescription = `${activity.actorName} provided feedback for "${activity.targetName}". Idea ID: ${activity.relatedId}`;
+      toastDescription = `${activity.actorName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
     } else if (activity.type === 'user_added' && activity.relatedId) {
         toastTitle = "User Added";
         toastDescription = `User "${activity.targetName}" (ID: ${activity.relatedId}) was added by ${activity.actorName}.`;
@@ -196,7 +239,7 @@ const UserManagementPage = () => {
   const stats = useMemo(() => ({
     totalUsers: users.length,
     activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
-    messages: mockFeedback.length, // Using feedback length as a proxy for messages
+    messages: mockFeedback.length,
     pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
   }), [users]);
 
@@ -213,19 +256,23 @@ const UserManagementPage = () => {
     reviews: { label: "Mentor Reviews", color: "hsl(var(--accent-pink))" },
   } satisfies React.ComponentProps<typeof ChartContainer>["config"];
 
-
-  if (!currentUser && !hasMounted && users.length === 0) { 
+  if (!hasMounted) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0f0c29]">
         <Shield className="h-16 w-16 animate-pulse text-primary mb-4" />
-        <p className="text-xl text-white">Loading Admin Dashboard...</p>
+        <p className="text-xl text-white">Loading Nexus Admin Dashboard...</p>
       </div>
     );
   }
   
   return (
-    <div className="relative text-white flex-1 flex flex-col">
-      <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full">
+    <div className="relative min-h-screen bg-[#0f0c29] text-white flex flex-col overflow-hidden">
+      {/* Page-specific Particles */}
+      <div className="absolute inset-0 -z-10">
+        {particlesData.map(p => <Particle key={p.id} {...p} />)}
+      </div>
+
+      <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full z-0">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -271,7 +318,7 @@ const UserManagementPage = () => {
           { icon: UsersIcon, title: "Total Users", value: stats.totalUsers, change: "↑12 this week", color: "text-accent" },
           { icon: Lightbulb, title: "Active Ideas", value: stats.activeIdeas, change: "↑23% growth", color: "text-accent-pink" },
           { icon: MessageSquare, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
-          { icon: ClipboardCheck, title: "Pending Reviews", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
+          { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
           <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-6">
             <stat.icon className={cn("w-8 h-8 mb-3", stat.color)} strokeWidth={1.5} />
@@ -365,7 +412,7 @@ const UserManagementPage = () => {
                            Cancel
                          </Button>
                       </DialogClose>
-                      <Button type="submit" className="bg-primary hover:bg-primary/90">Add User</Button>
+                      <Button type="submit" className="action-btn-admin-primary">Add User</Button>
                     </DialogFooter>
                   </form>
                 </Form>
@@ -398,14 +445,15 @@ const UserManagementPage = () => {
                           {user.role}
                         </span>
                       </TableCell>{/*
-                  */}<TableCell>Jan 01, 2024</TableCell>{/*
+                  */}<TableCell>Jan 01, 2024</TableCell>{/* Static date to avoid hydration error */}
+                  {/*
                   */}<TableCell className="text-right">
                         <Button onClick={() => handleEditUser(user.id)} className="action-btn-admin-primary">
                           <Edit3 className="mr-1 h-3 w-3" /> Edit
                         </Button>{/*
                         */}<AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button className="action-btn-admin-danger" disabled={(user.role === 'admin' && currentUser?.id !== user.id) || (user.role === 'admin' && users.filter(u => u.role === 'admin').length <=1)}>
+                            <Button className="action-btn-admin-danger" disabled={(currentUser?.id === user.id && user.role === 'admin') || (user.role === 'admin' && users.filter(u => u.role === 'admin').length <=1 && currentUser?.id !== user.id )}>
                               <Trash2 className="mr-1 h-3 w-3" /> Revoke
                             </Button>
                           </AlertDialogTrigger>
@@ -441,7 +489,7 @@ const UserManagementPage = () => {
         <div className="glass-panel-mentor col-span-12 lg:col-span-4">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><LineChartIconLucide className="mr-3 w-6 h-6 text-accent" />System Analytics</h2>
           <div className="h-[300px] w-full relative mt-4">
-             <ChartContainer config={chartConfig} className="h-full w-full">
+            <ResponsiveContainer width="100%" height="100%">
                 <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 0, left: -20, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => value.slice(0, 3)} />
@@ -450,7 +498,7 @@ const UserManagementPage = () => {
                   <Bar dataKey="ideas" fill="var(--color-ideas)" radius={4} />
                   <Bar dataKey="reviews" fill="var(--color-reviews)" radius={4} />
                 </BarChart>
-              </ChartContainer>
+              </ResponsiveContainer>
           </div>
         </div>
 
@@ -505,3 +553,6 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+
+    
