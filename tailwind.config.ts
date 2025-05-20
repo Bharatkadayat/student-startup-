@@ -55,12 +55,6 @@ export default {
         gray: 'hsl(var(--gray))',
         success: 'hsl(var(--success))',
         warning: 'hsl(var(--warning))',
-        // Profile page specific, potentially for its own light theme if activated
-        'profile-page-bg-start': 'hsl(var(--profile-page-bg-start))',
-        'profile-page-bg-end': 'hsl(var(--profile-page-bg-end))',
-        'profile-page-text': 'hsl(var(--profile-page-text))',
-        'glass-profile-page-bg': 'hsla(var(--glass-profile-page-bg))',
-        'glass-profile-page-border': 'hsla(var(--glass-profile-page-border))',
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
@@ -94,22 +88,19 @@ export default {
           '50%': { transform: 'translate(-25%, -25%)' },
           '100%': { transform: 'translate(-50%, -50%)' },
         },
-        'float-shapes': { 
+        'float-shapes': { // For global background & landing page shapes
             '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)' },
             '25%': { transform: 'translate(5vw, 10vh) rotate(10deg)' },
             '50%': { transform: 'translate(10vw, 5vh) rotate(0deg)' },
             '75%': { transform: 'translate(5vw, -5vh) rotate(-10deg)' },
         },
-         'float-particles': { // For admin dashboard & similar
+         'float-particles': { // For specific admin/mentor/student dashboard particles
             '0%, 100%': { transform: 'translateY(0) translateX(0) scale(1)', opacity: '0.3' },
             '50%': { transform: 'translateY(-20px) translateX(10px) scale(1.05)', opacity: '0.5' },
         },
         'pulse-subtle': { 
             '0%, 100%': { transform: 'scale(1)', opacity: '1' },
             '50%': { transform: 'scale(1.05)', opacity: '0.9' },
-        },
-        'countUp': { 
-            to: { width: '100%' }
         },
         'blink-badge': { 
             '0%, 100%': { opacity: '1' },
@@ -125,41 +116,49 @@ export default {
             '75%': { transform: 'translateX(5px)' },
         },
         'border-pulse-yellow': {
-            '0%, 100%': { 'border-left-color': 'hsl(var(--warning))' },
-            '50%': { 'border-left-color': 'hsla(var(--warning) / 0.3)' },
+            '0%, 100%': { 'border-left-color': 'hsl(var(--status-student-page-pending-bg))' },
+            '50%': { 'border-left-color': 'hsla(var(--status-student-page-pending-bg) / 0.3)' },
         },
-        'border-pulse-blue': {
-            '0%, 100%': { 'border-left-color': 'hsl(var(--accent))' },
-            '50%': { 'border-left-color': 'hsla(var(--accent) / 0.3)' },
+        'border-pulse-blue': { // For "Under Review"
+            '0%, 100%': { 'border-left-color': 'hsl(var(--status-student-page-under-review-bg))' },
+            '50%': { 'border-left-color': 'hsla(var(--status-student-page-under-review-bg) / 0.3)' },
         },
         'fadeInRow': {
           '0%': { opacity: '0', transform: 'translateY(10px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'gradientText': { 
+        'gradientText': { // For landing page
             '0%': { 'background-position': '0% 50%' },
             '50%': { 'background-position': '100% 50%' },
             '100%': { 'background-position': '0% 50%' },
         },
-        'typing-landing-nexus': { 
+        'typing-landing-nexus': { // For landing page hero subtitle
             from: { width: '0' },
             to: { width: '100%' }
         },
-        'blink-caret-landing-nexus': { 
+        'blink-caret-landing-nexus': { // For landing page hero subtitle caret
             'from, to': { 'border-color': 'transparent' },
             '50%': { 'border-color': 'hsl(var(--primary))' }
         },
-        'fadeInScroll': { 
+        'fadeInScroll': { // For landing page feature cards
             to: { opacity: '1', transform: 'translateY(0)' }
         },
-        'rotate-cta': { 
+        'rotate-cta': { // For landing page CTA background
             from: { transform: 'rotate(0deg)' },
             to: { transform: 'rotate(360deg)' }
         },
-        'shine': { 
+        'shine': { // For login page logo icon
           '0%': { transform: 'translateX(-100%) rotate(30deg)' },
           '100%': { transform: 'translateX(100%) rotate(30deg)' },
-        }
+        },
+        typing: { // general typing animation
+          from: { width: '0' },
+          to: { width: '100%' },
+        },
+        'blink-caret': { // general blink caret
+          'from, to': { 'border-color': 'transparent' },
+          '50%': { 'border-color': 'hsl(var(--accent))' }, // Using general accent
+        },
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
@@ -170,7 +169,6 @@ export default {
         'float-shapes': 'float-shapes 15s infinite linear', 
         'float-particles': 'float-particles 20s infinite ease-in-out',
         'pulse-subtle': 'pulse-subtle 2s infinite',
-        'countUp': 'countUp 1.5s forwards',
         'blink-badge': 'blink-badge 2s infinite',
         'slideInRight': 'slideInRight 0.3s ease-out',
         'wobble': 'wobble 0.5s ease',
@@ -182,11 +180,11 @@ export default {
         'fadeInScroll': 'fadeInScroll 0.6s forwards',
         'rotate-cta': 'rotate-cta 20s linear infinite',
         'shine': 'shine 3s infinite', 
+        'typing': 'typing 3.5s steps(40, end)', // general typing animation
+        'blink-caret': 'blink-caret 0.75s step-end infinite', // general blink caret
   		},
       backgroundImage: {
         'primary-accent-gradient-landing': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)',
-        'login-btn-gradient': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)',
-        'profile-page-gradient': 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%)', // For profile page elements
       }
   	}
   },
