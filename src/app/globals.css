@@ -10,8 +10,8 @@
   }
 
   body {
-    /* background-color: hsl(var(--darker)); */ /* Controlled by AnimatedBackground now */
     @apply text-light flex flex-col min-h-screen relative; /* Default text is light for dark bg */
+    /* bg-darker is removed to let AnimatedBackground show through */
     font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   }
 
@@ -115,36 +115,32 @@
     --sidebar-nav-item-active-text: hsl(var(--light));
 
     /* Profile Page (Dark Theme Adaptation) */
-    --glass-profile-page-bg: 0 0% 100% / 0.05; /* Very faint white glass on dark theme */
-    --glass-profile-page-border: 0 0% 100% / 0.1;
+    --glass-profile-page-bg: hsla(0, 0%, 100%, 0.05); /* Very faint white glass on dark theme */
+    --glass-profile-page-border: hsla(0, 0%, 100%, 0.1);
     
     /* Admin Dashboard - Panel specific for darker, more solid panels */
-    --admin-panel-bg-h: 222; --admin-panel-bg-s: 39%; --admin-panel-bg-l: 18%; --admin-panel-bg-a: 0.9; /* Dark slate with high opacity */
-    --admin-panel-bg: var(--admin-panel-bg-h) var(--admin-panel-bg-s) var(--admin-panel-bg-l) / var(--admin-panel-bg-a);
-    --admin-panel-border-h: 215; --admin-panel-border-s: 20%; --admin-panel-border-l: 35%; --admin-panel-border-a: 0.7;
-    --admin-panel-border: var(--admin-panel-border-h) var(--admin-panel-border-s) var(--admin-panel-border-l) / var(--admin-panel-border-a);
+    --admin-panel-bg: 222 39% 18%; /* Dark slate, more solid than --glass-panel-bg. e.g., #222b3e */
+    --admin-panel-border: 215 20% 35%; /* Darker border for admin panels. e.g., #4a5568 */
 
     /* Mentor Idea Card Specific Background (darker, more opaque) */
-    --mentor-idea-card-bg-h: 222; --mentor-idea-card-bg-s: 25%; --mentor-idea-card-bg-l: 15%; --mentor-idea-card-bg-a: 0.9;
-    --mentor-idea-card-bg: var(--mentor-idea-card-bg-h) var(--mentor-idea-card-bg-s) var(--mentor-idea-card-bg-l) / var(--mentor-idea-card-bg-a);
-    --mentor-idea-card-border-h: 220; --mentor-idea-card-border-s: 10%; --mentor-idea-card-border-l: 25%; --mentor-idea-card-border-a: 0.5;
-    --mentor-idea-card-border: var(--mentor-idea-card-border-h) var(--mentor-idea-card-border-s) var(--mentor-idea-card-border-l) / var(--mentor-idea-card-border-a);
+    --mentor-idea-card-bg: 222 25% 15%; /* e.g. #1d2333 - Darker than --admin-panel-bg */
+    --mentor-idea-card-border: 220 10% 25%; /* e.g. #363b49 - Subtly lighter than card bg */
 
     /* Mentor Dashboard Specific Status Badges */
-    --status-mentor-card-pending-bg-h: 39; --status-mentor-card-pending-bg-s: 100%; --status-mentor-card-pending-bg-l: 50%; /* Orange/Yellow */
-    --status-mentor-card-pending-fg-h: 39; --status-mentor-card-pending-fg-s: 100%; --status-mentor-card-pending-fg-l: 50%;
+    --status-mentor-card-pending-bg-h: var(--warning-h); --status-mentor-card-pending-bg-s: var(--warning-s); --status-mentor-card-pending-bg-l: var(--warning-l);
+    --status-mentor-card-pending-fg-h: var(--warning-h); --status-mentor-card-pending-fg-s: var(--warning-s); --status-mentor-card-pending-fg-l: calc(var(--warning-l) + 20%);
     
-    --status-mentor-card-under-review-bg-h: 187; --status-mentor-card-under-review-bg-s: 100%; --status-mentor-card-under-review-bg-l: 50%; /* Teal */
-    --status-mentor-card-under-review-fg-h: 187; --status-mentor-card-under-review-fg-s: 100%; --status-mentor-card-under-review-fg-l: 50%;
+    --status-mentor-card-under-review-bg-h: var(--accent-teal-h); --status-mentor-card-under-review-bg-s: var(--accent-teal-s); --status-mentor-card-under-review-bg-l: var(--accent-teal-l);
+    --status-mentor-card-under-review-fg-h: var(--accent-teal-h); --status-mentor-card-under-review-fg-s: var(--accent-teal-s); --status-mentor-card-under-review-fg-l: calc(var(--accent-teal-l) + 20%);
 
-    --status-mentor-card-feedback-bg-h: 145; --status-mentor-card-feedback-bg-s: 63%; --status-mentor-card-feedback-bg-l: 49%; /* Green */
-    --status-mentor-card-feedback-fg-h: 145; --status-mentor-card-feedback-fg-s: 55%; --status-mentor-card-feedback-fg-l: 55%;
+    --status-mentor-card-feedback-bg-h: var(--primary-h); --status-mentor-card-feedback-bg-s: var(--primary-s); --status-mentor-card-feedback-bg-l: var(--primary-l); /* Using primary for "Feedback Provided" */
+    --status-mentor-card-feedback-fg-h: var(--primary-h); --status-mentor-card-feedback-fg-s: var(--primary-s); --status-mentor-card-feedback-fg-l: calc(var(--primary-l) + 20%);
     
     --status-mentor-card-approved-bg-h: var(--success-h); --status-mentor-card-approved-bg-s: var(--success-s); --status-mentor-card-approved-bg-l: var(--success-l);
-    --status-mentor-card-approved-fg-h: var(--success-h); --status-mentor-card-approved-fg-s: var(--success-s); --status-mentor-card-approved-fg-l: var(--success-l);
+    --status-mentor-card-approved-fg-h: var(--success-h); --status-mentor-card-approved-fg-s: var(--success-s); --status-mentor-card-approved-fg-l: calc(var(--success-l) + 20%);
 
     --status-mentor-card-rejected-bg-h: var(--destructive-h); --status-mentor-card-rejected-bg-s: var(--destructive-s); --status-mentor-card-rejected-bg-l: var(--destructive-l);
-    --status-mentor-card-rejected-fg-h: var(--destructive-h); --status-mentor-card-rejected-fg-s: var(--destructive-s); --status-mentor-card-rejected-fg-l: var(--destructive-l);
+    --status-mentor-card-rejected-fg-h: var(--destructive-h); --status-mentor-card-rejected-fg-s: var(--destructive-s); --status-mentor-card-rejected-fg-l: calc(var(--destructive-l) + 10%);
   }
 
   /* Custom scrollbar for dark theme */
@@ -177,18 +173,16 @@
   .glass-panel-mentor {
     background-color: hsla(var(--glass-panel-bg));
     border: 1px solid hsla(var(--glass-panel-border));
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    @apply rounded-3xl p-6 backdrop-blur-md transition-all duration-300 ease-out;
+    @apply rounded-3xl p-6 backdrop-blur-md shadow-lg transition-all duration-300 ease-out;
   }
   .glass-panel-mentor:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-    border-color: hsla(var(--glass-panel-border) / 0.7); /* Slightly more visible border on hover */
+    @apply -translate-y-1 shadow-2xl;
+    border-color: hsla(var(--glass-panel-border-h) var(--glass-panel-border-s) var(--glass-panel-border-l) / calc(var(--glass-panel-border-a) + 0.05) ); /* Slightly more visible border on hover */
   }
 
   /* Landing Page Specific Styles */
   .glass-card-landing {
-    background: hsla(var(--glass-panel-bg-h) var(--glass-panel-bg-s) var(--glass-panel-bg-l) / var(--glass-panel-bg-a)); /* Use HSL for consistency */
+    background: hsla(var(--glass-panel-bg-h) var(--glass-panel-bg-s) var(--glass-panel-bg-l) / var(--glass-panel-bg-a));
     border: 1px solid hsla(var(--glass-panel-border-h) var(--glass-panel-border-s) var(--glass-panel-border-l) / var(--glass-panel-border-a));
     @apply backdrop-blur-lg rounded-[var(--radius-glass-card)] shadow-xl p-10 transition-all duration-300 ease-in-out;
   }
@@ -234,7 +228,7 @@
     left: 0;
     width: 0;
     height: 2px;
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%); /* Uses primary to accent gradient */
     @apply transition-all duration-300 ease-in-out;
   }
   .nav-links-landing .nav-link-landing:hover::after {
@@ -251,13 +245,12 @@
     background: hsla(var(--glass-panel-bg-h) var(--glass-panel-bg-s) var(--glass-panel-bg-l) / calc(var(--glass-panel-bg-a) + 0.1) );
   }
 
-
   .feature-icon-landing {
     background: hsla(var(--light) / 0.1);
     color: hsl(var(--primary));
     transition-property: all;
     transition-timing-function: cubic-bezier(0.68, -0.6, 0.32, 1.6); 
-    transition-duration: 300ms; /* Changed from 400ms to 300ms as duration-300 is standard */
+    transition-duration: 300ms;
     @apply w-[70px] h-[70px] rounded-2xl flex items-center justify-center mb-6 text-3xl;
   }
   .feature-card:hover .feature-icon-landing {
@@ -283,10 +276,10 @@
     border: 1px solid hsl(var(--mentor-idea-card-border));
     @apply rounded-2xl p-5 shadow-xl transition-all duration-300 ease-out relative overflow-hidden;
   }
-   .student-card { /* Applied to Link around idea-card-mentor-dashboard */
-      transition-property: all;
-      transition-duration: 300ms; 
-      transition-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  .student-card { /* Applied to Link around idea-card-mentor-dashboard */
+    transition-property: all;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.1);
   }
   .student-card:hover {
     transform: translateY(-8px) rotateX(5deg);
@@ -315,7 +308,7 @@
   .typing-text-effect { 
     border-right-color: hsl(var(--accent)); 
     @apply inline-block overflow-hidden border-r-2 whitespace-nowrap;
-    animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+    animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
   }
   .message-bubble-mentor {
     background: hsla(var(--light) / 0.1); /* Lighter than card for contrast */
@@ -331,7 +324,7 @@
   /* Profile Page (Dark Theme Adaptation) */
   .header-profile-page { 
     @apply py-4 px-6 flex justify-between items-center sticky top-0 z-20 backdrop-blur-md;
-    background-color: hsl(var(--darker) / 0.8); 
+    background-color: transparent;
   }
   .logo-profile-page { @apply flex items-center gap-3 no-underline; }
   .logo-icon-profile-page {
@@ -347,7 +340,7 @@
   }
 
   .profile-container-page { @apply max-w-3xl mx-auto p-6 md:p-8 w-full flex-grow; }
-  .glass-card-profile-page { 
+  .profile-card-page { 
     background: hsla(var(--glass-profile-page-bg));
     border: 1px solid hsla(var(--glass-profile-page-border));
     @apply rounded-3xl p-8 md:p-12 shadow-xl backdrop-blur-lg text-light;
@@ -368,6 +361,9 @@
   .profile-name-input-profile { @apply text-3xl font-bold bg-transparent border-none focus:ring-0 p-0 text-light w-auto; }
   .profile-role-page { color: hsl(var(--accent-light)); @apply font-medium mb-4; } 
   .profile-bio-page { color: hsl(var(--gray)); @apply leading-relaxed; } 
+  .edit-mode .profile-bio-page { @apply hidden; }
+  .profile-bio-input-profile { @apply hidden; }
+  .edit-mode .profile-bio-input-profile { @apply block form-input-profile-page form-textarea-profile-page; }
   
   .form-group-profile-page { @apply mb-6 text-left; } 
   .form-label-profile-page { @apply block mb-2 text-sm font-medium; color: hsl(var(--gray)); } 
@@ -380,8 +376,7 @@
     @apply outline-none ring-2 ring-primary border-primary shadow-[0_0_0_3px_hsla(var(--primary)/0.2)];
   }
   .form-textarea-profile-page { @apply min-h-[120px] resize-y; }
-  .form-actions-profile-page { @apply flex gap-4 justify-end mt-8; }
-
+  
   .btn-base-profile-page { 
     @apply py-3 px-6 rounded-full font-semibold no-underline transition-all duration-300 ease-linear inline-flex items-center justify-center gap-2 border-none cursor-pointer; 
   }
@@ -394,7 +389,9 @@
     background: hsla(var(--light) / 0.1); 
     border: 1px solid hsla(0, 0%, 100%, 0.1); 
   }
-  .btn-profile-page-secondary:hover { background-color: hsla(var(--light) / 0.2); }
+  .btn-profile-page-secondary:hover { 
+    background-color: hsla(var(--light) / 0.2); 
+  }
   .btn-profile-page-secondary.cancel { 
     @apply btn-base-profile-page; 
     color: hsl(var(--gray));
@@ -419,14 +416,17 @@
   .idea-card-student-dashboard { 
     @apply bg-slate-700/70 backdrop-blur-sm rounded-lg shadow-lg p-4 border-l-4 transition-all duration-300 hover:!shadow-[0_15px_45px_rgba(0,0,0,0.4)] hover:border-accent/70;
   }
-  .student-dashboard-idea-card-pink-border { border-left-color: hsl(var(--accent-pink)); @apply animate-border-pulse-pink; }
-  .student-dashboard-idea-card-yellow-border { border-left-color: hsl(var(--warning)); @apply animate-border-pulse-yellow; }
-  .student-dashboard-idea-card-pending { border-left-color: hsl(var(--warning)); @apply animate-border-pulse-yellow; }
-  .student-dashboard-idea-card-under-review { border-left-color: hsl(var(--accent-teal)); @apply animate-border-pulse-blue; }
-  .student-dashboard-idea-card-feedback-provided { border-left-color: hsl(var(--primary)); }
-  .student-dashboard-idea-card-approved { border-left-color: hsl(var(--success)); }
-  .student-dashboard-idea-card-rejected { border-left-color: hsl(var(--destructive)); }
-  .student-dashboard-idea-card-draft { border-left-color: hsl(var(--gray)); }
+  .student-dashboard-idea-card-pink-border { @apply border-l-pink-500 animate-border-pulse-pink; }
+  .student-dashboard-idea-card-yellow-border { @apply border-l-amber-500 animate-border-pulse-yellow; }
+  .student-dashboard-idea-card-pending { @apply border-l-amber-500 animate-border-pulse-yellow; }
+  .student-dashboard-idea-card-under-review { @apply border-l-sky-500 animate-border-pulse-blue; }
+  .student-dashboard-idea-card-feedback-provided { @apply border-l-primary; }
+  .student-dashboard-idea-card-approved { @apply border-l-green-500; }
+  .student-dashboard-idea-card-rejected { @apply border-l-destructive; }
+  .student-dashboard-idea-card-draft { 
+    @apply border-l-4;
+    border-left-color: hsl(var(--gray));
+  }
   
   /* Status badges for Student Dashboard idea cards (image specific) */
   .status-badge-student-glassy { @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold; }
@@ -448,8 +448,7 @@
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink))); 
     @apply inline-flex items-center justify-center py-3 px-6 rounded-xl text-base font-semibold text-white shadow-lg transition-all duration-300 animate-pulse-subtle hover:-translate-y-0.5 hover:shadow-xl; 
   }
-  /* Removed 'group' from this class as it caused errors if used in @apply */
-  .submit-btn-student-dashboard .lucide { @apply transition-transform duration-300 group-hover:rotate-90; } 
+  .submit-btn-student-dashboard .lucide { @apply transition-transform duration-300 hover:rotate-90; } /* Removed group-hover */
 
   .submit-for-review-btn { 
     background: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent-pink)));
@@ -465,17 +464,18 @@
   .logo-icon-login {
     @apply w-20 h-20 flex items-center justify-center rounded-[20px] text-white text-3xl mb-4 mx-auto relative overflow-hidden;
     background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
-    transition: all 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6);
-    animation: shine 3s infinite; /* Added direct animation */
+    animation: shine 3s infinite;
   }
   .logo-icon-login::before {
     content: '';
     @apply absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-[linear-gradient(to_bottom_right,rgba(255,255,255,0)_0%,rgba(255,255,255,0.1)_50%,rgba(255,255,255,0)_100%)] animate-shine;
     transform: rotate(30deg);
   }
-  .logo:hover .logo-icon-login { transform: rotateY(180deg) scale(1.1); }
+  .logo-icon-login:hover { /* Keep this simple without rotateY for now as it was causing issues */
+    transform: scale(1.1);
+  }
   .logo-text-login {
-    @apply text-4xl font-extrabold tracking-tight; /* Removed letter-spacing-wide if not standard */
+    @apply text-4xl font-extrabold tracking-tight;
     background: linear-gradient(to right, hsl(var(--light)), hsl(var(--accent-light)));
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
@@ -500,16 +500,16 @@
   .role-option-login.active .lucide { color: hsl(var(--primary)); }
 
   .btn-login-primary {
-    @apply w-full py-4 rounded-xl font-semibold text-base text-white shadow-lg transition-all duration-300 ease-in-out mt-6 mb-6 flex items-center justify-center gap-2; /* Removed custom cubic bezier */
+    @apply w-full py-4 rounded-xl font-semibold text-base text-white shadow-lg transition-all duration-300 ease-in-out mt-6 mb-6 flex items-center justify-center gap-2;
     background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
   }
-  .btn-login-primary:hover { @apply -translate-y-1 shadow-2xl scale-105; } /* Added scale */
+  .btn-login-primary:hover { @apply -translate-y-1 shadow-2xl scale-105; } 
   .btn-login-google {
-    @apply w-full py-4 rounded-xl font-semibold text-base text-light bg-white/5 border border-white/10 backdrop-blur-sm transition-all duration-300 ease-in-out mb-6 flex items-center justify-center gap-2; /* Removed custom cubic bezier */
+    @apply w-full py-4 rounded-xl font-semibold text-base text-light bg-white/5 border border-white/10 backdrop-blur-sm transition-all duration-300 ease-in-out mb-6 flex items-center justify-center gap-2;
   }
   .btn-login-google:hover { @apply bg-white/10 -translate-y-0.5; }
   .divider-login { @apply flex items-center my-6 text-xs; color: hsl(var(--gray)); }
-  .divider-login::before, .divider-login::after { content: ''; flex: 1; @apply border-b; border-color: hsla(var(--glass-panel-border-h) var(--glass-panel-border-s) var(--glass-panel-border-l) / var(--glass-panel-border-a)); } /* Consistent glass border */
+  .divider-login::before, .divider-login::after { content: ''; flex: 1; @apply border-b; border-color: hsla(var(--glass-panel-border-h) var(--glass-panel-border-s) var(--glass-panel-border-l) / var(--glass-panel-border-a)); } 
   .divider-login::before { @apply mr-4; } .divider-login::after { @apply ml-4; }
   .signup-link-login { @apply text-center text-sm; color: hsl(var(--gray)); }
   .signup-link-login a { color: hsl(var(--primary-light)); @apply font-semibold hover:text-light hover:underline; }
@@ -589,7 +589,7 @@
   .main-content-area-student.collapsed { @apply md:ml-[80px]; }
 
   /* Admin Page Specifics - Darker Panels for Admin */
-  .admin-panel-solid-dark { /* Renamed from admin-panel-dark */
+  .admin-panel-solid-dark { 
     background-color: hsl(var(--admin-panel-bg)); 
     border: 1px solid hsl(var(--admin-panel-border));
     @apply backdrop-blur-sm rounded-3xl p-6 shadow-xl;
@@ -603,24 +603,23 @@
     @apply py-3 px-5 text-left font-semibold;
   }
   .admin-data-table tbody tr td {
-    background-color: hsl(var(--muted) / 0.4); 
-    border-top: 1px solid hsl(var(--border) / 0.7);
-    @apply py-4 px-5 text-sm; 
+    background-color: rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    @apply py-5 px-5 text-sm; 
     color: hsl(var(--light));
   }
   .admin-data-table tbody tr:hover td {
-    background-color: hsl(var(--muted) / 0.6);
+    background-color: rgba(255, 255, 255, 0.1);
   }
    .admin-data-table tbody tr:hover {
     transform: translateX(5px);
     @apply transition-transform duration-300 ease-out;
   }
 
-
   .role-badge { @apply inline-block py-1 px-3 rounded-full text-xs font-semibold; }
-  .role-student { background-color: hsla(var(--primary), 0.2); color: hsl(var(--primary)); }
-  .role-mentor { background-color: hsla(var(--success), 0.2); color: hsl(var(--success)); }
-  .role-admin { background-color: hsla(var(--destructive), 0.2); color: hsl(var(--destructive)); }
+  .role-student { background-color: hsla(var(--primary) / 0.2); color: hsl(var(--primary)); }
+  .role-mentor { background-color: hsla(var(--success) / 0.2); color: hsl(var(--success)); }
+  .role-admin { background-color: hsla(var(--destructive) / 0.2); color: hsl(var(--destructive)); }
 
   /* Specific Admin Page Action Buttons */
   .action-btn-admin { @apply py-1.5 px-3 rounded-md text-xs font-medium transition-all duration-300 border-none mr-2; }
@@ -640,7 +639,7 @@
     background-color: hsla(var(--destructive-h), var(--destructive-s), calc(var(--destructive-l) * 0.8), 1); 
     @apply -translate-y-px shadow-md; 
   }
-  .admin-activity-item { background-color: hsl(var(--muted) / 0.3); @apply p-3 rounded-xl; color: hsl(var(--light)); }
+  .admin-activity-item { background-color: rgba(255,255,255,0.05); @apply p-4 rounded-xl; color: hsl(var(--light)); }
 }
 
 @layer utilities {
