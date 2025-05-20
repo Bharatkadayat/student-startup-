@@ -1,23 +1,23 @@
 import type { Metadata } from 'next';
-// import { Geist_Sans as GeistSans, Geist_Mono as GeistMono } from 'next/font/google'; // Old import
-import { Open_Sans, Roboto_Mono } from 'next/font/google'; // New import
+import { Open_Sans, Roboto_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
-import AnimatedBackground from '@/components/layout/AnimatedBackground';
+// import AnimatedBackground from '@/components/layout/AnimatedBackground'; // Removed old background
+import ParticlesJsBackground from '@/components/layout/ParticlesJsBackground'; // Import new background
 
 const openSans = Open_Sans({
   variable: '--font-open-sans',
   subsets: ['latin'],
-  display: 'swap', // Added for better font loading
+  display: 'swap',
 });
 
 const robotoMono = Roboto_Mono({
   variable: '--font-roboto-mono',
   subsets: ['latin'],
-  display: 'swap', // Added for better font loading
-  weight: ['400', '700'], // Added common weights
+  display: 'swap',
+  weight: ['400', '700'],
 });
 
 export const metadata: Metadata = {
@@ -36,16 +36,14 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
       </head>
       <body
-        className={`${openSans.variable} ${robotoMono.variable} antialiased`} // Updated font variables
+        className={`${openSans.variable} ${robotoMono.variable} antialiased`}
       >
-        <AnimatedBackground /> {/* Global animated background */}
+        <ParticlesJsBackground /> {/* New global background */}
         <AuthProvider>
           <SidebarProvider>
-            {/* AppHeader is intentionally removed from RootLayout based on previous requests */}
-            <main className="flex-grow z-10"> {/* Ensure main content is above background */}
+            <main className="flex-grow z-10 relative"> {/* Added relative for content stacking */}
               {children}
             </main>
-            {/* AppFooter is intentionally removed from RootLayout based on previous requests */}
             <Toaster />
           </SidebarProvider>
         </AuthProvider>
