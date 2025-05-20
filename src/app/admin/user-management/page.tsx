@@ -65,24 +65,6 @@ import {
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-// Particle component specific to Admin Dashboard
-const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: number; delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
-  <div
-    className="absolute rounded-full animate-float-particles"
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      top,
-      left,
-      background: color,
-      animationDelay: `${delay}s`,
-      animationDuration: `${duration}s`,
-      zIndex: -1, 
-    }}
-  />
-));
-Particle.displayName = 'Particle';
-
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
 
@@ -101,27 +83,22 @@ const UserManagementPage = () => {
   const router = useRouter();
   const { toast } = useToast();
   const [users, setUsers] = useState<User[]>(mockUsers);
-  const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>(mockActivityLog.slice(0,3).sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()));
+  const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>([]);
+
+  useEffect(() => {
+    // Sort and slice mockActivityLog when component mounts or currentUser changes (if needed)
+    const sortedLog = [...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
+    setActivityLogState(sortedLog.slice(0, 3));
+  }, [currentUser]); // Add other dependencies if mockActivityLog can change elsewhere and needs refresh
+
   const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
   const [searchTerm, setSearchTerm] = useState('');
   const [hasMounted, setHasMounted] = useState(false);
   const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
-  const [particlesData, setParticlesData] = useState<Array<{ id: number; delay: number; duration: number; size: number; top: string; left: string; color: string }>>([]);
 
 
   useEffect(() => {
     setHasMounted(true);
-    const adminParticleColors = ['rgba(0, 242, 255, 0.3)', 'rgba(255, 0, 170, 0.3)', 'rgba(239, 68, 68, 0.3)'];
-    const data = Array.from({ length: 20 }).map((_, i) => ({
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10,
-      size: Math.random() * 100 + 50,
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      color: adminParticleColors[Math.floor(Math.random() * adminParticleColors.length)]
-    }));
-    setParticlesData(data);
   }, []);
 
 
@@ -150,7 +127,7 @@ const UserManagementPage = () => {
       name: data.name,
       email: data.email,
       role: data.role as UserRole,
-      password: 'password123',
+      password: 'password123', // Mock password
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
@@ -258,7 +235,7 @@ const UserManagementPage = () => {
 
   if (!hasMounted) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0f0c29]">
+      <div className="flex flex-col items-center justify-center min-h-screen"> {/* Use min-h-screen here if AuthGuard is not full height */}
         <Shield className="h-16 w-16 animate-pulse text-primary mb-4" />
         <p className="text-xl text-white">Loading Nexus Admin Dashboard...</p>
       </div>
@@ -266,12 +243,10 @@ const UserManagementPage = () => {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#0f0c29] text-white flex flex-col overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        {particlesData.map(p => <Particle key={p.id} {...p} />)}
-      </div>
+    <div className="relative text-white flex-1 flex flex-col overflow-hidden"> {/* Removed page-specific bg, relies on global AnimatedBackground */}
+      {/* Removed page-specific particle container, relies on global AnimatedBackground */}
 
-      <div className="dashboard-grid grid grid-cols-12 gap-6 max-w-[1800px] mx-auto p-8 w-full z-0">
+      <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full z-0 flex-1 flex flex-col">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -282,8 +257,8 @@ const UserManagementPage = () => {
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 p-2 rounded-lg" onClick={handleMessagesClick} aria-label="Messages">
-              <MessagesSquare className="h-5 w-5" />
+             <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 p-2 rounded-lg" onClick={handleMessagesClick} aria-label="Messages">
+                <MessagesSquare className="h-5 w-5" />
             </Button>
              {currentUser && (
                <DropdownMenu>
@@ -332,7 +307,7 @@ const UserManagementPage = () => {
           ].map((stat, idx) => (
             <div
               key={idx}
-              className="glass-panel-mentor flex-1 flex flex-col items-center text-center p-3" // flex-1 makes them share space
+              className="glass-panel-mentor flex-1 flex flex-col items-center text-center p-3" 
             >
               <stat.icon className={cn("w-6 h-6 mb-1", stat.color)} strokeWidth={1.5} />
               <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
@@ -568,6 +543,3 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
-
-    
