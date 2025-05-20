@@ -1,20 +1,23 @@
-
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+// import { Geist_Sans as GeistSans, Geist_Mono as GeistMono } from 'next/font/google'; // Old import
+import { Open_Sans, Roboto_Mono } from 'next/font/google'; // New import
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import AnimatedBackground from '@/components/layout/AnimatedBackground';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const openSans = Open_Sans({
+  variable: '--font-open-sans',
   subsets: ['latin'],
+  display: 'swap', // Added for better font loading
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const robotoMono = Roboto_Mono({
+  variable: '--font-roboto-mono',
   subsets: ['latin'],
+  display: 'swap', // Added for better font loading
+  weight: ['400', '700'], // Added common weights
 });
 
 export const metadata: Metadata = {
@@ -30,11 +33,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Updated viewport meta tag as per new landing page HTML */}
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-screen relative`}
+        className={`${openSans.variable} ${robotoMono.variable} antialiased`} // Updated font variables
       >
         <AnimatedBackground /> {/* Global animated background */}
         <AuthProvider>
