@@ -49,7 +49,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2 } from 'lucide-react';
+import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare as MessageSquareIcon, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2, Settings } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { BarChart, XAxis, YAxis, CartesianGrid, Bar, ResponsiveContainer } from 'recharts';
 import { cn } from '@/lib/utils';
@@ -98,11 +98,11 @@ type AddUserFormValues = z.infer<typeof addUserFormSchema>;
 const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
+  const { toast } = useToast(); // Initialize useToast
   const [users, setUsers] = useState<User[]>([]);
   const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const { toast } = useToast();
   const [hasMounted, setHasMounted] = useState(false);
   const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
   const [particlesData, setParticlesData] = useState<Array<{ id: number; delay: number; duration: number; size: number; top: string; left: string; color: string }>>([]);
@@ -233,6 +233,13 @@ const UserManagementPage = () => {
     });
   };
 
+  const handleMessagesClick = () => {
+    toast({
+      title: "Coming Soon!",
+      description: "The messaging feature will be available shortly.",
+    });
+  };
+
   const stats = useMemo(() => ({
     totalUsers: users.length,
     activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
@@ -278,7 +285,10 @@ const UserManagementPage = () => {
               <span className="text-white">Nexus</span> <span className="text-destructive">Admin</span>
             </h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 p-2 rounded-lg" onClick={handleMessagesClick} aria-label="Messages">
+              <MessageSquareIcon className="h-5 w-5" />
+            </Button>
              {currentUser && (
                <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -302,6 +312,10 @@ const UserManagementPage = () => {
                     <UserCircle2 className="mr-2 h-4 w-4" />
                     <span>Profile</span>
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => toast({ title: "Settings", description: "Settings page coming soon!"})} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={logout} className="hover:!bg-slate-700 focus:!bg-slate-700 cursor-pointer">
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
@@ -315,7 +329,7 @@ const UserManagementPage = () => {
         {[
           { icon: UsersIcon, title: "Total Users", value: stats.totalUsers, change: "↑12 this week", color: "text-accent" },
           { icon: Lightbulb, title: "Active Ideas", value: stats.activeIdeas, change: "↑23% growth", color: "text-accent-pink" },
-          { icon: MessageSquare, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
+          { icon: MessageSquareIcon, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
           <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-3">
@@ -488,7 +502,7 @@ const UserManagementPage = () => {
           <div className="h-[300px] w-full relative mt-4 flex-grow">
             <ChartContainer config={chartConfig} className="h-full w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 10, left: 20, bottom: 5 }}>
+                <BarChart accessibilityLayer data={chartData} margin={{ top: 20, right: 10, left: 0, bottom: 5 }}>
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => value.slice(0, 3)} />
                   <YAxis tickLine={false} axisLine={false} tickMargin={8} />
@@ -510,7 +524,7 @@ const UserManagementPage = () => {
                     let dotColor = "bg-accent";
 
                     if (activity.type === 'feedback_provided') {
-                        IconComponent = MessageSquare;
+                        IconComponent = MessageSquareIcon;
                         iconColor = "text-primary"; // Purple/Blue
                         dotColor = "bg-primary";
                     } else if (activity.type === 'user_role_changed') {
@@ -552,4 +566,3 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
