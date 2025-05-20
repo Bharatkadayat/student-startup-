@@ -7,8 +7,8 @@ import LoginForm from '@/components/auth/LoginForm';
 export default function LoginPage() {
   return (
     // This div centers the login form on the page over the global animated background
-    // Added a light background color to this wrapper to match the new design image.
-    <div className="flex flex-col items-center justify-center min-h-screen px-4 py-8 bg-[#FEF9FF]"> {/* Example: Very light pinkish/lavender white */}
+    // Removed explicit background color from here to let global dark background show.
+    <div className="flex flex-col items-center justify-center min-h-screen px-4 py-8">
       <LoginForm />
     </div>
   );
