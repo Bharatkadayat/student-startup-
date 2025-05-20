@@ -65,6 +65,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
+// Particle component specific to Admin Dashboard
 const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: number; delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
   <div
     className="absolute rounded-full animate-float-particles"
@@ -76,11 +77,12 @@ const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: 
       background: color,
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
-      zIndex: -1,
+      zIndex: -1, 
     }}
   />
 ));
 Particle.displayName = 'Particle';
+
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
 
@@ -98,9 +100,9 @@ const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const [users, setUsers] = useState<User[]>([]);
-  const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<User[]>(mockUsers);
+  const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>(mockActivityLog.slice(0,3).sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()));
+  const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
   const [searchTerm, setSearchTerm] = useState('');
   const [hasMounted, setHasMounted] = useState(false);
   const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
@@ -120,10 +122,6 @@ const UserManagementPage = () => {
       color: adminParticleColors[Math.floor(Math.random() * adminParticleColors.length)]
     }));
     setParticlesData(data);
-
-    setUsers(mockUsers);
-    const sortedLog = [...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
-    setActivityLogState(sortedLog.slice(0, 3));
   }, []);
 
 
@@ -156,11 +154,7 @@ const UserManagementPage = () => {
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
-
-    const userExistsInMock = mockUsers.find(u => u.id === newUser.id);
-    if (!userExistsInMock) {
-      mockUsers.push(newUser);
-    }
+    mockUsers.push(newUser); // Update the global mock array too
 
     if (currentUser) {
         const newActivity: ActivityLogEntry = {
@@ -173,7 +167,7 @@ const UserManagementPage = () => {
             targetName: newUser.name,
         };
         const updatedLog = [newActivity, ...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
-        mockActivityLog.length = 0;
+        mockActivityLog.length = 0; 
         mockActivityLog.push(...updatedLog);
         setActivityLogState(updatedLog.slice(0, 3));
     }
@@ -190,7 +184,7 @@ const UserManagementPage = () => {
     const userToDelete = users.find(user => user.id === userId);
     const updatedUsers = users.filter(user => user.id !== userId);
     setUsers(updatedUsers);
-
+    
     const userIndexInMock = mockUsers.findIndex(u => u.id === userId);
     if (userIndexInMock !== -1) {
         mockUsers.splice(userIndexInMock, 1);
@@ -244,9 +238,9 @@ const UserManagementPage = () => {
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length,
-    messages: mockFeedback.length,
-    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length
+    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
+    messages: mockFeedback.length, 
+    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
   }), [users]);
 
   const chartData = [
@@ -277,7 +271,7 @@ const UserManagementPage = () => {
         {particlesData.map(p => <Particle key={p.id} {...p} />)}
       </div>
 
-      <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full z-0">
+      <div className="dashboard-grid grid grid-cols-12 gap-6 max-w-[1800px] mx-auto p-8 w-full z-0">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-gradient-to-r from-primary to-destructive rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
@@ -328,24 +322,27 @@ const UserManagementPage = () => {
           </div>
         </header>
 
-        {[
-          { icon: UsersIcon, title: "Total Users", value: stats.totalUsers, change: "↑12 this week", color: "text-accent" },
-          { icon: Lightbulb, title: "Active Ideas", value: stats.activeIdeas, change: "↑23% growth", color: "text-accent-pink" },
-          { icon: MessageSquareIcon, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
-          { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
-        ].map((stat, idx) => (
-          <div
-            key={idx}
-            className="glass-panel-mentor col-span-12 sm:col-span-3 flex flex-col items-center text-center p-3"
-          >
-            <stat.icon className={cn("w-6 h-6 mb-1", stat.color)} strokeWidth={1.5} />
-            <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
-            <div className="text-xl stat-value metric-value-animated my-0" data-value={stat.value}>
-              {stat.value}
+        {/* Quick Stats - Wrapped in a flex container */}
+        <div className="col-span-12 flex flex-col sm:flex-row gap-6">
+          {[
+            { icon: UsersIcon, title: "Total Users", value: stats.totalUsers, change: "↑12 this week", color: "text-accent" },
+            { icon: Lightbulb, title: "Active Ideas", value: stats.activeIdeas, change: "↑23% growth", color: "text-accent-pink" },
+            { icon: MessageSquareIcon, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
+            { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
+          ].map((stat, idx) => (
+            <div
+              key={idx}
+              className="glass-panel-mentor flex-1 flex flex-col items-center text-center p-3" // flex-1 makes them share space
+            >
+              <stat.icon className={cn("w-6 h-6 mb-1", stat.color)} strokeWidth={1.5} />
+              <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
+              <div className="text-xl stat-value metric-value-animated my-0" data-value={stat.value}>
+                {stat.value}
+              </div>
+              <p className="text-[10px] text-slate-400 mt-0.5">{stat.change}</p>
             </div>
-            <p className="text-[10px] text-slate-400 mt-0.5">{stat.change}</p>
-          </div>
-        ))}
+          ))}
+        </div>
 
         <div className="glass-panel-mentor col-span-12 lg:col-span-8">
           <h2 className="text-xl font-semibold mb-4 flex items-center"><UserCog className="mr-3 w-6 h-6 text-primary" />User Management</h2>
@@ -529,7 +526,7 @@ const UserManagementPage = () => {
                     let dotColor = "bg-accent";
 
                     if (activity.type === 'feedback_provided') {
-                        IconComponent = MessageSquareIcon;
+                        IconComponent = MessagesSquare;
                         iconColor = "text-primary";
                         dotColor = "bg-primary";
                     } else if (activity.type === 'user_role_changed') {
@@ -571,3 +568,6 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+
+    
