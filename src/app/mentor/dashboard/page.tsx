@@ -3,12 +3,11 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockIdeas } from '@/lib/mock-data';
+import { mockIdeas, mockUsers } from '@/lib/mock-data'; // Assuming mockUsers is used for studentName
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
 import { 
   Lightbulb, 
-  User, 
   Inbox, 
   Users as UsersIconLucide, 
   Activity, 
@@ -27,8 +26,8 @@ import {
   ListChecks, 
   Settings, 
   MessagesSquare,
-  ChefHat, // Added for FoodPrint
-  Loader2 // Added Loader2
+  ChefHat,
+  Loader2 
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours, isValid } from 'date-fns';
@@ -44,32 +43,14 @@ import {
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useToast } from "@/hooks/use-toast";
-
-// Particle component for background effect
-const Particle = React.memo(({ delay, duration, size, top, left, colorClass }: { id: number; delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
-  <div
-    className={cn(
-      "absolute rounded-full animate-float-particles opacity-30",
-      colorClass
-    )}
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      top,
-      left,
-      animationDelay: `${delay}s`,
-      animationDuration: `${duration}s`,
-    }}
-  />
-));
-Particle.displayName = 'Particle';
+import { Input } from '@/components/ui/input';
 
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
 const StatusBadge = ({ status }: { status: Idea['status'] }) => {
   let icon;
-  let textClass = "status-badge-mentor-card"; // Base class
+  let textClass = "status-badge-mentor-card"; 
 
   switch (status) {
     case 'Pending Review':
@@ -89,11 +70,11 @@ const StatusBadge = ({ status }: { status: Idea['status'] }) => {
       textClass = cn(textClass, "status-badge-mentor-card-approved");
       break;
     case 'Rejected':
-      icon = <AlertCircle className="h-3 w-3 mr-1.5" />; // Or XCircle
+      icon = <AlertCircle className="h-3 w-3 mr-1.5" />; 
       textClass = cn(textClass, "status-badge-mentor-card-rejected");
       break;
     case 'Draft':
-      icon = <ClipboardList className="h-3 w-3 mr-1.5" />; // Or Edit2
+      icon = <ClipboardList className="h-3 w-3 mr-1.5" />; 
       textClass = cn(textClass, "status-badge-mentor-card-draft");
       break;
     default: 
@@ -103,7 +84,7 @@ const StatusBadge = ({ status }: { status: Idea['status'] }) => {
   return (
     <span className={textClass}>
       {icon}
-      {status}
+      {status === 'FeedbackProvided' ? 'Reviewed' : status}
     </span>
   );
 };
@@ -111,7 +92,7 @@ const StatusBadge = ({ status }: { status: Idea['status'] }) => {
 const IdeaIcon = ({ title }: { title: string }) => {
   const lowerTitle = title.toLowerCase();
   if (lowerTitle.includes("artisanconnect")) return <ShoppingBag className="h-5 w-5 mr-2 text-purple-400" />;
-  if (lowerTitle.includes("studybuddy ai")) return <Brain className="h-5 w-5 mr-2 text-accent" />; // Teal
+  if (lowerTitle.includes("studybuddy ai")) return <Brain className="h-5 w-5 mr-2 text-accent" />; 
   if (lowerTitle.includes("ecosort")) return <Recycle className="h-5 w-5 mr-2 text-green-400" />;
   if (lowerTitle.includes("connectu")) return <UsersIconLucide className="h-5 w-5 mr-2 text-blue-400" />;
   if (lowerTitle.includes("foodprint")) return <ChefHat className="h-5 w-5 mr-2 text-orange-400" />;
@@ -128,28 +109,18 @@ const MentorDashboardPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
-  const [particlesData, setParticlesData] = useState<Array<{ id: number; delay: number; duration: number; size: number; top: string; left: string; colorClass: string }>>([]);
 
   useEffect(() => {
     setHasMounted(true);
-    const particleColors = ['bg-primary/30', 'bg-accent/30', 'bg-accent-pink/30'];
-    const data = Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      delay: Math.random() * 5,
-      duration: Math.random() * 15 + 10,
-      size: Math.random() * 60 + 20,
-      top: `${Math.random() * 100}%`,
-      left: `${Math.random() * 100}%`,
-      colorClass: particleColors[Math.floor(Math.random() * particleColors.length)]
-    }));
-    setParticlesData(data);
   }, []);
 
   useEffect(() => {
     setIsLoading(true);
-    // Simulate fetching data
     setTimeout(() => {
-      const relevantIdeas = mockIdeas.sort((a,b) => {
+      const relevantIdeas = mockIdeas.map(idea => {
+        const student = mockUsers.find(u => u.id === idea.studentId);
+        return { ...idea, studentName: student ? student.name : 'Unknown Student' };
+      }).sort((a,b) => {
         const dateA = parseISO(a.submissionDate);
         const dateB = parseISO(b.submissionDate);
         if (!isValid(dateA)) return 1;
@@ -188,7 +159,7 @@ const MentorDashboardPage = () => {
 
   if (!hasMounted || isLoading || !currentUser) {
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-[#0f0c29] text-white">
+        <div className="flex flex-col items-center justify-center min-h-screen text-white"> {/* Removed page specific bg */}
             <Loader2 className="h-16 w-16 animate-spin text-primary mb-4" />
             <p className="text-xl">Loading Mentor Dashboard...</p>
         </div>
@@ -196,11 +167,8 @@ const MentorDashboardPage = () => {
   }
 
   return (
-    <div className="relative flex-1 flex flex-col text-white bg-[#0f0c29] overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        {particlesData.map(p => <Particle key={p.id} {...p} />)}
-      </div>
-
+    <div className="relative flex-1 flex flex-col text-white overflow-hidden"> {/* Removed page specific bg & particles container */}
+      {/* Global AnimatedBackground from layout.tsx will provide the background */}
       <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-[1400px] mx-auto w-full flex-1 flex flex-col">
         <header className="glass-panel-mentor mb-6 flex justify-between items-center p-6 sticky top-4 z-20">
           <div className="logo flex items-center gap-3">
@@ -272,7 +240,7 @@ const MentorDashboardPage = () => {
 
         <div className="glass-panel-mentor mb-6 p-4 flex items-center rounded-xl">
             <Search className="h-5 w-5 text-slate-400 mr-3"/>
-            <input
+            <Input
                 type="search"
                 placeholder="Search submissions by title or student..."
                 className="w-full bg-transparent text-white placeholder-slate-400 focus:outline-none text-sm"
@@ -289,14 +257,14 @@ const MentorDashboardPage = () => {
             <p className="text-center py-8 text-lg flex-1 flex items-center justify-center">Loading ideas...</p>
           ) : filteredIdeas.length === 0 ? (
             <div className="text-center py-10 flex-1 flex flex-col items-center justify-center">
-              <MessagesSquare className="mx-auto h-16 w-16 text-slate-400 mb-4" />
+              <Inbox className="mx-auto h-16 w-16 text-slate-400 mb-4" /> {/* Changed Icon */}
               <p className="text-xl font-semibold mb-2">All Caught Up!</p>
-              <p className="text-slate-300">No submissions matching your criteria.</p>
+              <p className="text-slate-300">No submissions matching your criteria or needing review.</p>
             </div>
           ) : (
              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredIdeas.map((idea, index) => {
-                const isNew = hasMounted && isValid(parseISO(idea.submissionDate)) && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24 * 3;
+                const isNew = hasMounted && isValid(parseISO(idea.submissionDate)) && differenceInHours(new Date(), parseISO(idea.submissionDate)) < (24 * 3);
                 const hasIssues = idea.title.toLowerCase().includes("connectu"); 
                 const completedMilestones = idea.milestones?.filter(m => m.status === 'Completed').length || 0;
                 const totalMilestones = idea.milestones?.length || 0;
@@ -315,15 +283,15 @@ const MentorDashboardPage = () => {
                           <AlertCircle className="h-3 w-3 mr-1" /> {mockIdeas.filter(i => i.studentId === idea.studentId).length} Issues
                         </div>
                       )}
-                       <div className="flex items-start mb-3"> {/* Changed to items-start */}
+                       <div className="flex items-start mb-3">
                          <div className={cn(
                           "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold mr-3 shrink-0",
-                          "bg-gradient-to-br from-primary to-accent text-white shadow-md"
+                          "bg-gradient-to-br from-primary to-accent-pink text-white shadow-md" // Updated avatar to match student dash
                         )}>
                           {getInitials(idea.studentName)}
                         </div>
-                        <div className="flex-1 min-w-0"> {/* Added flex-1 and min-w-0 for name truncation */}
-                          <div className="text-sm font-semibold text-slate-100 mb-0.5 typing-text-effect">
+                        <div className="flex-1 min-w-0">
+                          <div className={cn("student-name", "text-sm font-semibold text-slate-100 mb-0.5 typing-text-effect")}>
                               {idea.studentName || 'Unknown Student'}
                           </div>
                            <div className="text-xs text-slate-400">
@@ -331,26 +299,34 @@ const MentorDashboardPage = () => {
                             </div>
                         </div>
                       </div>
-                      <div className="mb-4"> {/* Status badge container */}
-                        <StatusBadge status={idea.status} />
+                      
+                      <div className="mb-3"> {/* Idea Title and Icon */}
+                         <h3 className="flex items-center text-lg font-semibold text-slate-100 mb-1 truncate">
+                            <IdeaIcon title={idea.title} />
+                            <span className="truncate" title={idea.title}>{idea.title}</span>
+                         </h3>
                       </div>
-                      <div className="message-bubble-mentor unread"> {/* Removed conditional unread, always show for this style */}
+
+                      <div className={cn("message-bubble-mentor", idea.status === 'Pending Review' && "unread")}>
                         <p className="text-sm text-slate-200 line-clamp-3 leading-relaxed h-[60px]">
                           {idea.description}
                         </p>
                       </div>
-                      
-                      {totalMilestones > 0 && (
-                        <div className="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-700/50 flex items-center">
-                          <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" />
-                          Milestones: {completedMilestones}/{totalMilestones} completed
-                        </div>
-                      )}
-                      <div className="mt-auto pt-4 flex justify-end items-center"> {/* Adjusted padding */}
-                         <span className="text-primary hover:text-accent-pink font-medium group-hover:text-accent-pink transition-colors duration-300 flex items-center text-sm">
-                            View Details
-                            <Eye className="ml-1.5 h-4 w-4" />
+
+                      <div className="mt-auto space-y-2 pt-3">
+                        <StatusBadge status={idea.status} />
+                        {totalMilestones > 0 && (
+                          <div className="text-xs text-slate-300 mt-2 pt-2 border-t border-slate-700/30 flex items-center">
+                            <ListChecks className="w-3.5 h-3.5 mr-1.5 text-primary/80" />
+                            Milestones: {completedMilestones}/{totalMilestones} completed
+                          </div>
+                        )}
+                        <div className="flex justify-end items-center pt-2">
+                          <span className="text-primary hover:text-accent-pink font-medium group-hover:text-accent-pink transition-colors duration-300 flex items-center text-sm">
+                              View Details
+                              <Eye className="ml-1.5 h-4 w-4" />
                           </span>
+                        </div>
                       </div>
                     </a>
                   </Link>
@@ -365,5 +341,3 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
-
-    
