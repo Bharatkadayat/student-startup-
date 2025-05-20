@@ -49,7 +49,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare as MessageSquareIcon, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2, Settings } from 'lucide-react';
+import { BarChart as BarChartIconLucide, LineChart as LineChartIconLucide, Users as UsersIcon, Shield, Lightbulb, MessageSquare as MessageSquareIcon, ClipboardCheck, UserCog, History, LogOut, Search as SearchIcon, Edit3, Trash2, UserCircle2, Settings, MessagesSquare } from 'lucide-react';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { BarChart, XAxis, YAxis, CartesianGrid, Bar, ResponsiveContainer } from 'recharts';
 import { cn } from '@/lib/utils';
@@ -76,7 +76,7 @@ const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: 
       background: color,
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
-      zIndex: -1, 
+      zIndex: -1,
     }}
   />
 ));
@@ -152,7 +152,7 @@ const UserManagementPage = () => {
       name: data.name,
       email: data.email,
       role: data.role as UserRole,
-      password: 'password123', 
+      password: 'password123',
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
@@ -173,7 +173,7 @@ const UserManagementPage = () => {
             targetName: newUser.name,
         };
         const updatedLog = [newActivity, ...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
-        mockActivityLog.length = 0; 
+        mockActivityLog.length = 0;
         mockActivityLog.push(...updatedLog);
         setActivityLogState(updatedLog.slice(0, 3));
     }
@@ -216,7 +216,8 @@ const UserManagementPage = () => {
       toastTitle = "Idea Submitted";
       toastDescription = `${activity.actorName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
     } else if (activity.type === 'feedback_provided' && activity.relatedId) {
-      const idea = mockIdeas.find(i => i.id === activity.relatedId); // Corrected this line
+      const feedback = mockFeedback.find(f => f.id === activity.relatedId);
+      const idea = feedback ? mockIdeas.find(i => i.id === feedback.ideaId) : undefined;
       toastTitle = "Feedback Provided";
       toastDescription = `${activity.actorName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
     } else if (activity.type === 'user_added' && activity.relatedId) {
@@ -243,9 +244,9 @@ const UserManagementPage = () => {
 
   const stats = useMemo(() => ({
     totalUsers: users.length,
-    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
-    messages: mockFeedback.length, 
-    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
+    activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length,
+    messages: mockFeedback.length,
+    pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length
   }), [users]);
 
   const chartData = [
@@ -288,7 +289,7 @@ const UserManagementPage = () => {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 p-2 rounded-lg" onClick={handleMessagesClick} aria-label="Messages">
-              <MessageSquareIcon className="h-5 w-5" />
+              <MessagesSquare className="h-5 w-5" />
             </Button>
              {currentUser && (
                <DropdownMenu>
@@ -333,9 +334,9 @@ const UserManagementPage = () => {
           { icon: MessageSquareIcon, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div 
-            key={idx} 
-            className="glass-panel-mentor col-span-12 sm:col-span-6 md:col-span-3 flex flex-col items-center text-center p-3"
+          <div
+            key={idx}
+            className="glass-panel-mentor col-span-12 sm:col-span-3 flex flex-col items-center text-center p-3"
           >
             <stat.icon className={cn("w-6 h-6 mb-1", stat.color)} strokeWidth={1.5} />
             <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
@@ -524,20 +525,20 @@ const UserManagementPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {activityLogState.length > 0 ? activityLogState.map((activity, index) => {
                     let IconComponent = Lightbulb;
-                    let iconColor = "text-accent"; 
+                    let iconColor = "text-accent";
                     let dotColor = "bg-accent";
 
                     if (activity.type === 'feedback_provided') {
                         IconComponent = MessageSquareIcon;
-                        iconColor = "text-primary"; 
+                        iconColor = "text-primary";
                         dotColor = "bg-primary";
                     } else if (activity.type === 'user_role_changed') {
                         IconComponent = UserCog;
-                        iconColor = "text-destructive"; 
+                        iconColor = "text-destructive";
                         dotColor = "bg-destructive";
                     } else if (activity.type === 'user_added') {
                         IconComponent = UsersIcon;
-                        iconColor = "text-green-400"; 
+                        iconColor = "text-green-400";
                         dotColor = "bg-green-400";
                     }
 
@@ -570,6 +571,3 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
-
-
-    
