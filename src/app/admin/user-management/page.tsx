@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { mockUsers, mockActivityLog, mockIdeas, mockFeedback } from '@/lib/mock-data';
 import type { User, UserRole, ActivityLogEntry, Idea } from '@/lib/types';
@@ -65,7 +65,6 @@ import {
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-// Particle component specific for this page's design
 const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: number; delay: number, duration: number, size: number, top: string, left: string, color: string }) => (
   <div
     className="absolute rounded-full animate-float-particles"
@@ -77,7 +76,7 @@ const Particle = React.memo(({ delay, duration, size, top, left, color }: { id: 
       background: color,
       animationDelay: `${delay}s`,
       animationDuration: `${duration}s`,
-      zIndex: -1, // Ensure particles are behind content
+      zIndex: -1, 
     }}
   />
 ));
@@ -98,7 +97,7 @@ type AddUserFormValues = z.infer<typeof addUserFormSchema>;
 const UserManagementPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
-  const { toast } = useToast(); // Initialize useToast
+  const { toast } = useToast();
   const [users, setUsers] = useState<User[]>([]);
   const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
@@ -123,7 +122,8 @@ const UserManagementPage = () => {
     setParticlesData(data);
 
     setUsers(mockUsers);
-    setActivityLogState(mockActivityLog.sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
+    const sortedLog = [...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
+    setActivityLogState(sortedLog.slice(0, 3));
   }, []);
 
 
@@ -152,12 +152,11 @@ const UserManagementPage = () => {
       name: data.name,
       email: data.email,
       role: data.role as UserRole,
-      password: 'password123', // Default password for mock user
+      password: 'password123', 
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
 
-    // Update mockUsers directly (for demo persistence beyond component state)
     const userExistsInMock = mockUsers.find(u => u.id === newUser.id);
     if (!userExistsInMock) {
       mockUsers.push(newUser);
@@ -173,8 +172,10 @@ const UserManagementPage = () => {
             actorName: currentUser.name,
             targetName: newUser.name,
         };
-        mockActivityLog.unshift(newActivity); // Add to the beginning
-        setActivityLogState([...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime()).slice(0, 3));
+        const updatedLog = [newActivity, ...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
+        mockActivityLog.length = 0; 
+        mockActivityLog.push(...updatedLog);
+        setActivityLogState(updatedLog.slice(0, 3));
     }
 
     toast({
@@ -215,7 +216,7 @@ const UserManagementPage = () => {
       toastTitle = "Idea Submitted";
       toastDescription = `${activity.actorName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
     } else if (activity.type === 'feedback_provided' && activity.relatedId) {
-      const idea = mockIdeas.find(i => i.id === activity.relatedId);
+      const idea = mockIdeas.find(i => i.id === activity.relatedId); // Corrected this line
       toastTitle = "Feedback Provided";
       toastDescription = `${activity.actorName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
     } else if (activity.type === 'user_added' && activity.relatedId) {
@@ -243,7 +244,7 @@ const UserManagementPage = () => {
   const stats = useMemo(() => ({
     totalUsers: users.length,
     activeIdeas: mockIdeas.filter(idea => idea.status !== 'Draft' && idea.status !== 'Rejected').length, 
-    messages: mockFeedback.length, // Using feedback length as a proxy for messages
+    messages: mockFeedback.length, 
     pendingActions: mockIdeas.filter(idea => idea.status === 'Pending Review').length 
   }), [users]);
 
@@ -282,7 +283,7 @@ const UserManagementPage = () => {
               <Shield className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-3xl font-bold">
-              <span className="text-white">Nexus</span> <span className="text-destructive">Admin</span>
+                <span className="text-white">Nexus</span> <span className="text-destructive">Admin</span>
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -332,7 +333,10 @@ const UserManagementPage = () => {
           { icon: MessageSquareIcon, title: "Total Feedback", value: stats.messages, change: "Recent activity", color: "text-white" },
           { icon: ClipboardCheck, title: "Pending Actions", value: stats.pendingActions, change: "Needs attention", color: "text-destructive" },
         ].map((stat, idx) => (
-          <div key={idx} className="glass-panel-mentor col-span-12 sm:col-span-6 lg:col-span-3 flex flex-col items-center text-center p-3">
+          <div 
+            key={idx} 
+            className="glass-panel-mentor col-span-12 sm:col-span-6 md:col-span-3 flex flex-col items-center text-center p-3"
+          >
             <stat.icon className={cn("w-6 h-6 mb-1", stat.color)} strokeWidth={1.5} />
             <h3 className="text-xs font-medium text-slate-300 mb-0.5">{stat.title}</h3>
             <div className="text-xl stat-value metric-value-animated my-0" data-value={stat.value}>
@@ -520,20 +524,20 @@ const UserManagementPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                 {activityLogState.length > 0 ? activityLogState.map((activity, index) => {
                     let IconComponent = Lightbulb;
-                    let iconColor = "text-accent"; // Default to cyan/teal
+                    let iconColor = "text-accent"; 
                     let dotColor = "bg-accent";
 
                     if (activity.type === 'feedback_provided') {
                         IconComponent = MessageSquareIcon;
-                        iconColor = "text-primary"; // Purple/Blue
+                        iconColor = "text-primary"; 
                         dotColor = "bg-primary";
                     } else if (activity.type === 'user_role_changed') {
                         IconComponent = UserCog;
-                        iconColor = "text-destructive"; // Red
+                        iconColor = "text-destructive"; 
                         dotColor = "bg-destructive";
                     } else if (activity.type === 'user_added') {
                         IconComponent = UsersIcon;
-                        iconColor = "text-green-400"; // Green
+                        iconColor = "text-green-400"; 
                         dotColor = "bg-green-400";
                     }
 
@@ -566,3 +570,6 @@ const UserManagementPage = () => {
 };
 
 export default UserManagementPage;
+
+
+    
