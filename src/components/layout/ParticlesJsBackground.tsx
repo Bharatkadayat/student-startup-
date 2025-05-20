@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect } from 'react';
@@ -71,4 +72,9 @@ const ParticlesJsBackground = () => {
       />
       <div id="particles-js" style={{ position: 'fixed', width: '100%', height: '100%', top: 0, left: 0, zIndex: -20 }}></div>
       <div className="nebula" style={{ background: 'radial-gradient(circle, rgba(138,43,226,0.8), transparent 70%)', left: '20%', top: '30%', zIndex: -10 }}></div>
-      <div className="nebula" style={{ background: 'radial-gradient(circle, rgba(0,191,255,0.6), transparent 70%)', left: '70%', top: '60%', animationDelay: '-20s', zIndex
+      <div className="nebula" style={{ background: 'radial-gradient(circle, rgba(0,191,255,0.6), transparent 70%)', left: '70%', top: '60%', animationDelay: '-20s', zIndex: -10 }}></div>
+    </>
+  );
+};
+
+export default ParticlesJsBackground;
