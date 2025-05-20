@@ -3,13 +3,13 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockIdeas, mockFeedback, mockUsers } from '@/lib/mock-data';
+import { mockIdeas, mockFeedback } from '@/lib/mock-data'; // mockUsers removed as not directly used
 import type { Idea, Feedback as FeedbackType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import {
   Plus, Rocket, Brain, Recycle, Users as UsersIconLucide, Utensils, ShoppingBag, ChevronRight,
-  LogOut, UserCircle2, ListChecks, Clock, Loader2, CheckCircle2, MessageSquare as MessageSquareIcon, XCircle, Lightbulb, Edit2, Settings
+  LogOut, UserCircle2, ListChecks, Clock, Loader2, CheckCircle2, MessageSquare as MessageSquareIcon, XCircle, Lightbulb, Settings
 } from 'lucide-react';
 import { format, parseISO, differenceInHours, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -23,27 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useToast } from "@/hooks/use-toast"; // Added for toast
-
-// Particle component (as previously defined for dark dashboards)
-const Particle = React.memo(({ delay, duration, size, top, left, colorClass }: { id: number, delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
-  <div
-    className={cn(
-      "absolute rounded-full animate-float-particles opacity-30",
-      colorClass
-    )}
-    style={{
-      width: `${size}px`,
-      height: `${size}px`,
-      top,
-      left,
-      animationDelay: `${delay}s`,
-      animationDuration: `${duration}s`,
-    }}
-  />
-));
-Particle.displayName = 'Particle';
-
+import { useToast } from "@/hooks/use-toast";
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'U';
 
@@ -83,31 +63,29 @@ const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
   switch (status) {
     case 'Pending Review':
       icon = <Clock className="mr-1.5 h-3 w-3" />;
-      badgeClass = cn(badgeClass, "status-badge-student-pending-img"); // Matched to image style
+      badgeClass = cn(badgeClass, "status-badge-student-glassy-pending");
       break;
     case 'Under Review':
-      icon = <Clock className="mr-1.5 h-3 w-3 animate-spin" />; // Clock icon matches image better
-      badgeClass = cn(badgeClass, "status-badge-student-under-review-img"); // Matched to image style
+      icon = <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />;
+      badgeClass = cn(badgeClass, "status-badge-student-glassy-under-review");
       text = "Under Review";
       break;
     case 'FeedbackProvided':
-      icon = <CheckCircle2 className="mr-1.5 h-3 w-3" />;
+      icon = <MessageSquareIcon className="mr-1.5 h-3 w-3" />;
       badgeClass = cn(badgeClass, "status-badge-student-glassy-feedback");
       text = "Reviewed";
       break;
     case 'Approved':
       icon = <CheckCircle2 className="mr-1.5 h-3 w-3" />;
       badgeClass = cn(badgeClass, "status-badge-student-glassy-approved");
-      text = "Approved";
       break;
     case 'Rejected':
       icon = <XCircle className="mr-1.5 h-3 w-3" />;
       badgeClass = cn(badgeClass, "status-badge-student-glassy-rejected");
       break;
     case 'Draft':
-      icon = <Edit2 className="mr-1.5 h-3 w-3" />;
+      icon = <Lightbulb className="mr-1.5 h-3 w-3" />; // Or Edit2
       badgeClass = cn(badgeClass, "status-badge-student-glassy-draft");
-      text = "Draft";
       break;
     default:
       icon = <Lightbulb className="mr-1.5 h-3 w-3" />;
@@ -126,19 +104,19 @@ const IdeaStatusDisplay = ({ status }: { status: Idea['status'] }) => {
 const StudentDashboardPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
-  const { toast } = useToast(); // Initialize useToast
+  const { toast } = useToast();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
-    // Particle generation removed, global AnimatedBackground will be used
   }, []);
 
   useEffect(() => {
     if (currentUser) {
       setIsLoading(true);
+      // Simulate fetching data
       setTimeout(() => {
         const studentIdeas = mockIdeas.filter(idea => idea.studentId === currentUser.id)
           .sort((a, b) => {
@@ -152,7 +130,7 @@ const StudentDashboardPage = () => {
         setIsLoading(false);
       }, 500);
     } else if (hasMounted) {
-      router.push('/login');
+      // router.push('/login'); // Commented out to prevent issues if AuthGuard is also active
     }
   }, [currentUser, router, hasMounted]);
 
@@ -165,7 +143,7 @@ const StudentDashboardPage = () => {
 
   if (!hasMounted || isLoading || !currentUser) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen text-white bg-[#11142A]">
+      <div className="flex flex-col items-center justify-center min-h-screen text-white"> {/* Removed specific dark bg to let global show */}
         <Loader2 className="h-16 w-16 animate-spin text-primary mb-4" />
         <p className="text-xl">Loading your visionary ideas...</p>
       </div>
@@ -173,15 +151,13 @@ const StudentDashboardPage = () => {
   }
 
   return (
-    // This outermost div ensures page takes full height and specific background color
-    <div className="relative text-white overflow-hidden flex-1 flex flex-col bg-[#11142A]">
-      {/* Global AnimatedBackground will show through if this div is not full height or if parts are transparent */}
-
-      {/* Content Area - This ensures content is on top of particles and has internal scrolling if needed */}
+    <div className="relative text-white overflow-hidden flex-1 flex flex-col"> {/* Removed bg-[#11142A] and page-specific particles */}
+      
+      {/* Content Area */}
       <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full flex flex-col flex-1">
         
         {/* In-Page Header */}
-        <header className="bg-slate-800/80 backdrop-blur-md rounded-xl p-4 mb-8 sticky top-4 z-20 shadow-lg">
+        <header className="bg-slate-800/80 backdrop-blur-md rounded-xl p-4 mb-8 sticky top-4 z-30 shadow-lg">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-br from-primary to-pink-500 rounded-lg flex items-center justify-center shadow-md animate-pulse-subtle">
@@ -193,7 +169,7 @@ const StudentDashboardPage = () => {
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 p-2 rounded-lg" onClick={handleMessagesClick} aria-label="Messages">
-                <MessageSquareIcon className="h-5 w-5" />
+                <MessagesSquare className="h-5 w-5" />
               </Button>
               {currentUser && (
                 <DropdownMenu>
@@ -233,7 +209,7 @@ const StudentDashboardPage = () => {
           </div>
         </header>
 
-        {/* "My Startup Ideas" Section Panel */}
+        {/* "Your Submissions" Section Panel */}
         <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl shadow-lg p-6 mb-8 flex-1 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
             <h2 className="text-xl md:text-2xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-500 flex items-center mb-4 sm:mb-0">
@@ -260,15 +236,15 @@ const StudentDashboardPage = () => {
                 const isNew = hasMounted && isValid(parseISO(idea.submissionDate)) && differenceInHours(new Date(), parseISO(idea.submissionDate)) < 24 * 3;
                 const completedMilestones = idea.milestones?.filter(m => m.status === 'Completed').length || 0;
                 const totalMilestones = idea.milestones?.length || 0;
-                const currentFeedback = mockFeedback.find(fb => idea.feedbackIds?.includes(fb.id)); // Simplified to find first feedback
+                const currentFeedback = mockFeedback.find(fb => idea.feedbackIds?.includes(fb.id));
 
                 return (
                   <Link key={idea.id} href={`/student/idea/${idea.id}`} passHref legacyBehavior>
                     <a className={cn(
-                      "bg-slate-700/70 backdrop-blur-sm rounded-lg shadow-lg flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:-translate-y-1",
+                      "bg-slate-700/70 backdrop-blur-sm rounded-lg shadow-lg flex flex-col justify-between transition-all duration-300 hover:!shadow-[0_15px_45px_rgba(0,0,0,0.4)] hover:border-accent/70",
                       "border-l-4", 
                       getIdeaCardStatusBorderClass(idea.status),
-                      isNew && "student-card-new-badge" // This uses ::before for styling
+                      isNew && "student-card-new-badge"
                     )} style={{ animationDelay: `${index * 0.07}s` }}>
                       <div className="p-4">
                         <div className="flex items-start justify-between mb-2">
