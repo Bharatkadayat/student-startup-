@@ -3,10 +3,33 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockIdeas, mockUsers } from '@/lib/mock-data';
+import { mockIdeas } from '@/lib/mock-data';
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
-import { Lightbulb, User, Inbox, MessageSquare, Users as UsersIconLucide, Activity, GraduationCap, Search, Eye, Brain, Recycle, LogOut, UserCircle2, ShoppingBag, ClipboardList, CheckCircle2, Clock, AlertCircle, ListChecks, Settings, MessageSquare as MessageSquareIcon } from 'lucide-react';
+import { 
+  Lightbulb, 
+  User, 
+  Inbox, 
+  Users as UsersIconLucide, 
+  Activity, 
+  GraduationCap, 
+  Search, 
+  Eye, 
+  Brain, 
+  Recycle, 
+  LogOut, 
+  UserCircle2, 
+  ShoppingBag, 
+  ClipboardList, 
+  CheckCircle2, 
+  Clock, 
+  AlertCircle, 
+  ListChecks, 
+  Settings, 
+  MessagesSquare,
+  ChefHat, // Added for FoodPrint
+  Loader2 // Added Loader2
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, parseISO, differenceInHours, isValid } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -20,8 +43,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useToast } from "@/hooks/use-toast"; // Added for toast
-
+import { useToast } from "@/hooks/use-toast";
 
 // Particle component for background effect
 const Particle = React.memo(({ delay, duration, size, top, left, colorClass }: { id: number; delay: number, duration: number, size: number, top: string, left: string, colorClass: string }) => (
@@ -47,27 +69,39 @@ const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('
 
 const StatusBadge = ({ status }: { status: Idea['status'] }) => {
   let icon;
-  let textClass;
+  let textClass = "status-badge-mentor-card"; // Base class
 
   switch (status) {
     case 'Pending Review':
       icon = <Clock className="h-3 w-3 mr-1.5" />;
-      textClass = 'status-badge-mentor-card-pending';
+      textClass = cn(textClass, "status-badge-mentor-card-pending");
       break;
     case 'Under Review':
       icon = <ClipboardList className="h-3 w-3 mr-1.5" />;
-      textClass = 'status-badge-mentor-card-under-review';
+      textClass = cn(textClass, "status-badge-mentor-card-under-review");
       break;
     case 'FeedbackProvided':
       icon = <CheckCircle2 className="h-3 w-3 mr-1.5" />;
-      textClass = 'status-badge-mentor-card-feedback';
+      textClass = cn(textClass, "status-badge-mentor-card-feedback");
       break;
-    default: // Includes Draft, Approved, Rejected which will get a default look here
+    case 'Approved':
+      icon = <CheckCircle2 className="h-3 w-3 mr-1.5" />;
+      textClass = cn(textClass, "status-badge-mentor-card-approved");
+      break;
+    case 'Rejected':
+      icon = <AlertCircle className="h-3 w-3 mr-1.5" />; // Or XCircle
+      textClass = cn(textClass, "status-badge-mentor-card-rejected");
+      break;
+    case 'Draft':
+      icon = <ClipboardList className="h-3 w-3 mr-1.5" />; // Or Edit2
+      textClass = cn(textClass, "status-badge-mentor-card-draft");
+      break;
+    default: 
       icon = <Clock className="h-3 w-3 mr-1.5" />;
-      textClass = 'status-badge-mentor-card-pending'; // Default to pending style for others
+      textClass = cn(textClass, "status-badge-mentor-card-pending"); 
   }
   return (
-    <span className={cn("status-badge-mentor-card", textClass)}>
+    <span className={textClass}>
       {icon}
       {status}
     </span>
@@ -77,9 +111,10 @@ const StatusBadge = ({ status }: { status: Idea['status'] }) => {
 const IdeaIcon = ({ title }: { title: string }) => {
   const lowerTitle = title.toLowerCase();
   if (lowerTitle.includes("artisanconnect")) return <ShoppingBag className="h-5 w-5 mr-2 text-purple-400" />;
-  if (lowerTitle.includes("studybuddy ai")) return <Brain className="h-5 w-5 mr-2 text-accent" />;
+  if (lowerTitle.includes("studybuddy ai")) return <Brain className="h-5 w-5 mr-2 text-accent" />; // Teal
   if (lowerTitle.includes("ecosort")) return <Recycle className="h-5 w-5 mr-2 text-green-400" />;
   if (lowerTitle.includes("connectu")) return <UsersIconLucide className="h-5 w-5 mr-2 text-blue-400" />;
+  if (lowerTitle.includes("foodprint")) return <ChefHat className="h-5 w-5 mr-2 text-orange-400" />;
   return <Lightbulb className="h-5 w-5 mr-2 text-yellow-400" />;
 };
 
@@ -87,7 +122,7 @@ const IdeaIcon = ({ title }: { title: string }) => {
 const MentorDashboardPage = () => {
   const { currentUser, logout } = useAuth();
   const router = useRouter();
-  const { toast } = useToast(); // Initialize useToast
+  const { toast } = useToast(); 
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [filteredIdeas, setFilteredIdeas] = useState<Idea[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -112,6 +147,7 @@ const MentorDashboardPage = () => {
 
   useEffect(() => {
     setIsLoading(true);
+    // Simulate fetching data
     setTimeout(() => {
       const relevantIdeas = mockIdeas.sort((a,b) => {
         const dateA = parseISO(a.submissionDate);
@@ -171,13 +207,13 @@ const MentorDashboardPage = () => {
             <div className="logo-icon w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-primary to-accent rounded-xl flex items-center justify-center animate-pulse-subtle shadow-lg">
               <Lightbulb className="w-6 h-6 md:w-7 md:h-7 text-white" />
             </div>
-            <h1 className="logo-text text-2xl md:text-3xl font-bold">
+            <h1 className="logo-text text-2xl md:text-3xl font-bold bg-gradient-to-r from-white via-accent to-primary bg-clip-text text-transparent">
               Nexus
             </h1>
           </div>
            <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 p-2 rounded-lg" onClick={handleMessagesClick} aria-label="Messages">
-                <MessageSquareIcon className="h-5 w-5" />
+                <MessagesSquare className="h-5 w-5" />
             </Button>
             {currentUser && (
               <DropdownMenu>
@@ -218,8 +254,8 @@ const MentorDashboardPage = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
-            { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: `${stats.unreadIdeas > 0 ? '↑' : ''}${stats.unreadIdeas} new today`, color: "text-accent" },
-            { icon: MessageSquareIcon, title: "Unread Ideas", value: stats.unreadIdeas, change: "Needs Attention", color: "text-accent-pink" },
+            { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: `${stats.unreadIdeas > 0 ? '↑' : ''}${stats.unreadIdeas} new`, color: "text-accent" },
+            { icon: MessagesSquare, title: "Unread Ideas", value: stats.unreadIdeas, change: "Needs Attention", color: "text-accent-pink" },
             { icon: UsersIconLucide, title: "Active Students", value: stats.activeStudents, change: "Engaged", color: "text-white" },
             { icon: Activity, title: "Response Rate", value: `${stats.responseRate}%`, change: "Consistency", color: "text-accent" },
           ].map((metric, idx) => (
@@ -253,7 +289,7 @@ const MentorDashboardPage = () => {
             <p className="text-center py-8 text-lg flex-1 flex items-center justify-center">Loading ideas...</p>
           ) : filteredIdeas.length === 0 ? (
             <div className="text-center py-10 flex-1 flex flex-col items-center justify-center">
-              <MessageSquareIcon className="mx-auto h-16 w-16 text-slate-400 mb-4" />
+              <MessagesSquare className="mx-auto h-16 w-16 text-slate-400 mb-4" />
               <p className="text-xl font-semibold mb-2">All Caught Up!</p>
               <p className="text-slate-300">No submissions matching your criteria.</p>
             </div>
@@ -279,14 +315,14 @@ const MentorDashboardPage = () => {
                           <AlertCircle className="h-3 w-3 mr-1" /> {mockIdeas.filter(i => i.studentId === idea.studentId).length} Issues
                         </div>
                       )}
-                       <div className="flex items-center mb-3">
+                       <div className="flex items-start mb-3"> {/* Changed to items-start */}
                          <div className={cn(
                           "w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold mr-3 shrink-0",
                           "bg-gradient-to-br from-primary to-accent text-white shadow-md"
                         )}>
                           {getInitials(idea.studentName)}
                         </div>
-                        <div>
+                        <div className="flex-1 min-w-0"> {/* Added flex-1 and min-w-0 for name truncation */}
                           <div className="text-sm font-semibold text-slate-100 mb-0.5 typing-text-effect">
                               {idea.studentName || 'Unknown Student'}
                           </div>
@@ -295,22 +331,22 @@ const MentorDashboardPage = () => {
                             </div>
                         </div>
                       </div>
-                      <div className="mb-4">
+                      <div className="mb-4"> {/* Status badge container */}
                         <StatusBadge status={idea.status} />
                       </div>
-                      <div className={cn("message-bubble-mentor", idea.status === 'Pending Review' && 'unread')}>
+                      <div className="message-bubble-mentor unread"> {/* Removed conditional unread, always show for this style */}
                         <p className="text-sm text-slate-200 line-clamp-3 leading-relaxed h-[60px]">
                           {idea.description}
                         </p>
                       </div>
                       
                       {totalMilestones > 0 && (
-                        <div className="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-700 flex items-center">
+                        <div className="text-xs text-slate-400 mt-3 pt-3 border-t border-slate-700/50 flex items-center">
                           <ListChecks className="w-4 h-4 mr-1.5 text-primary/80" />
                           Milestones: {completedMilestones}/{totalMilestones} completed
                         </div>
                       )}
-                      <div className="mt-auto pt-3 border-t border-slate-700 flex justify-end items-center">
+                      <div className="mt-auto pt-4 flex justify-end items-center"> {/* Adjusted padding */}
                          <span className="text-primary hover:text-accent-pink font-medium group-hover:text-accent-pink transition-colors duration-300 flex items-center text-sm">
                             View Details
                             <Eye className="ml-1.5 h-4 w-4" />
@@ -329,3 +365,5 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
+
+    
