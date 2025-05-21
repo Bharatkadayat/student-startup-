@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import type { Idea, Feedback as FeedbackType, AIAnalysisOutput, User } from '@/lib/types';
+import type { Idea, Feedback as FeedbackType, AIAnalysisOutput, User, Milestone } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,10 +17,8 @@ import { Lightbulb, MessageSquare, User as UserIcon, CalendarDays, Wand2, Send, 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { format, parseISO, isValid } from 'date-fns';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { doc, getDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, Timestamp, collection, query, where, orderBy, addDoc, serverTimestamp, updateDoc, arrayUnion, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-// Removed mock data imports as we are using Firestore
-// import { mockIdeas, mockFeedback, mockUsers, addActivityLogEntry } from '@/lib/mock-data';
 
 const ReviewIdeaPage = () => {
   const params = useParams();
@@ -42,14 +40,38 @@ const ReviewIdeaPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [hasMounted, setHasMounted] = useState(false);
 
-  console.log("[MentorReviewPage_Entry] Component rendering. Raw params:", params);
+  console.log("[MentorReviewPage_Entry] Page rendering. Raw params:", params);
   console.log("[MentorReviewPage_Entry] Extracted ideaId:", ideaId);
   console.log("[MentorReviewPage_Entry] Initial currentUser:", currentUser);
-
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
+
+  const fetchFeedbacks = useCallback(async (currentIdeaId: string) => {
+    if (!currentIdeaId) return;
+    console.log(`[MentorReviewPage_FetchFeedbacks] Attempting to fetch feedback for idea ID: ${currentIdeaId}`);
+    try {
+      const feedbackCollectionRef = collection(db, "feedback");
+      const q = query(feedbackCollectionRef, where("ideaId", "==", currentIdeaId), orderBy("feedbackDate", "desc"));
+      const querySnapshot = await getDocs(q);
+      
+      const fetchedFeedbacks: FeedbackType[] = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        const feedbackDate = data.feedbackDate as Timestamp;
+        return {
+          id: doc.id,
+          ...data,
+          feedbackDate: feedbackDate ? feedbackDate.toDate().toISOString() : new Date().toISOString(),
+        } as FeedbackType;
+      });
+      setExistingFeedback(fetchedFeedbacks);
+      console.log(`[MentorReviewPage_FetchFeedbacks] Successfully fetched ${fetchedFeedbacks.length} feedbacks.`);
+    } catch (err: any) {
+      console.error("[MentorReviewPage_FetchFeedbacks] Error fetching feedback:", err);
+      toast({ title: "Error", description: `Failed to fetch feedback: ${err.message}`, variant: "destructive" });
+    }
+  }, [toast]);
 
   const fetchIdeaAndStudentDetails = useCallback(async (idToFetch: string) => {
     if (!currentUser) {
@@ -61,6 +83,9 @@ const ReviewIdeaPage = () => {
     console.log(`[MentorReviewPage_Fetch] Attempting to fetch idea with ID: ${idToFetch}`);
     setIsLoading(true);
     setError(null);
+    setIdea(null);
+    setStudent(null);
+    setExistingFeedback([]);
 
     try {
       const ideaDocRef = doc(db, "ideas", idToFetch);
@@ -91,7 +116,8 @@ const ReviewIdeaPage = () => {
         setIdea(fetchedIdea);
         console.log("[MentorReviewPage_Fetch] Successfully set idea state:", fetchedIdea);
 
-        // Fetch student details
+        await fetchFeedbacks(fetchedIdea.id);
+
         if (fetchedIdea.studentId) {
           console.log(`[MentorReviewPage_Fetch] Attempting to fetch student profile for studentId: ${fetchedIdea.studentId}`);
           const studentDocRef = doc(db, "users", fetchedIdea.studentId);
@@ -100,25 +126,22 @@ const ReviewIdeaPage = () => {
 
           if (studentDocSnap.exists()) {
             const studentData = studentDocSnap.data();
-             console.log("[MentorReviewPage_Fetch] Raw studentData from Firestore:", studentData);
+            console.log("[MentorReviewPage_Fetch] Raw studentData from Firestore:", studentData);
             setStudent({
               id: studentDocSnap.id,
               name: studentData.name || 'Unknown Student',
               email: studentData.email || 'N/A',
-              role: studentData.role || 'student', // Default role
+              role: studentData.role || 'student',
             } as User);
             console.log("[MentorReviewPage_Fetch] Successfully set student state:", studentData);
           } else {
             console.error(`[MentorReviewPage_Fetch] Student document not found for studentId: ${fetchedIdea.studentId}`);
             setError(`Student profile not found for idea submitter.`);
-            // Not redirecting here, as idea might still be viewable
           }
         } else {
           console.error("[MentorReviewPage_Fetch] Idea data missing studentId.");
           setError("Idea data is incomplete (missing student ID).");
         }
-        // Placeholder for fetching feedback
-        // setExistingFeedback(mockFeedback.filter(f => f.ideaId === idToFetch)...); 
       } else {
         console.error(`[MentorReviewPage_Fetch] Idea document not found for ideaId: ${idToFetch}`);
         setError(`Firestore: Idea with ID ${idToFetch} does not exist.`);
@@ -133,97 +156,135 @@ const ReviewIdeaPage = () => {
       setIsLoading(false);
       console.log("[MentorReviewPage_Fetch] Finished fetching, isLoading set to false.");
     }
-  }, [currentUser, toast]); // Removed router from deps as redirect is handled based on state
+  }, [currentUser, fetchFeedbacks, toast]);
 
   useEffect(() => {
-    console.log("[MentorReviewPage_Effect] Running effect. ideaId:", ideaId, "currentUser:", !!currentUser, "hasMounted:", hasMounted);
+    console.log("[MentorReviewPage_Effect_Mount/ID] Running effect. ideaId:", ideaId, "currentUser:", !!currentUser, "hasMounted:", hasMounted);
     if (hasMounted) {
-      if (typeof ideaId === 'string' && ideaId.trim() !== "" && currentUser) {
-        console.log("[MentorReviewPage_Effect] Conditions met, calling fetchIdeaAndStudentDetails for ideaId:", ideaId);
-        fetchIdeaAndStudentDetails(ideaId);
-      } else if (!currentUser) {
-        console.warn("[MentorReviewPage_Effect] No current user after mount. Redirecting to login.");
-        toast({ title: "Authentication Required", description: "Please log in to view idea details.", variant: "destructive" });
-        router.push('/login');
+      if (typeof ideaId === 'string' && ideaId.trim() !== "") {
+        if (currentUser) {
+          console.log("[MentorReviewPage_Effect_Mount/ID] Conditions met (ideaId, currentUser, mounted), calling fetchIdeaAndStudentDetails for ideaId:", ideaId);
+          fetchIdeaAndStudentDetails(ideaId);
+        } else {
+          console.warn("[MentorReviewPage_Effect_Mount/ID] No current user after mount. Redirecting to login.");
+          toast({ title: "Authentication Required", description: "Please log in to view idea details.", variant: "destructive" });
+          router.push('/login');
+        }
       } else if (!ideaId || typeof ideaId !== 'string' || ideaId.trim() === "") {
-        console.warn("[MentorReviewPage_Effect] Invalid or missing ideaId after mount. Redirecting to dashboard.");
+        console.warn("[MentorReviewPage_Effect_Mount/ID] Invalid or missing ideaId after mount. Redirecting to dashboard.");
         toast({ title: "Error", description: "Invalid idea ID.", variant: "destructive" });
         router.push('/mentor/dashboard');
       }
     }
   }, [ideaId, currentUser, hasMounted, fetchIdeaAndStudentDetails, router, toast]);
 
-
   useEffect(() => {
-    if (error) {
+    if (error && hasMounted) { // Only show toast if component is mounted and there's an error
+      console.log("[MentorReviewPage_ErrorEffect] Displaying error toast:", error);
       toast({
-        title: "Error",
+        title: "Error Loading Idea",
         description: error,
         variant: "destructive",
-        duration: 5000,
+        duration: 7000,
       });
-      // Consider redirecting if error is critical, e.g., idea truly not found
-      if (error.includes("Firestore: Idea with ID") && error.includes("does not exist.")) {
+      if (error.includes("Firestore: Idea with ID") && error.includes("does not exist.") || error.includes("Idea data is incomplete")) {
           console.log("[MentorReviewPage_ErrorEffect] Critical error, redirecting to dashboard due to:", error);
           router.push('/mentor/dashboard');
       }
     }
-  }, [error, router, toast]);
-
+  }, [error, router, toast, hasMounted]);
 
   const handleFeedbackSubmit = async () => {
-    if (!currentUser || !idea) return;
+    if (!currentUser || !idea || typeof ideaId !== 'string') {
+      toast({ title: "Error", description: "Cannot submit feedback. User or Idea not loaded.", variant: "destructive" });
+      return;
+    }
     if (feedbackText.trim().length < 10) {
       toast({ title: "Feedback too short", description: "Please provide more detailed feedback.", variant: "destructive" });
       return;
     }
     setIsSubmittingFeedback(true);
-    // TODO: Replace with actual Firestore save logic for feedback
-    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
 
-    const newFeedbackEntry: FeedbackType = {
-      id: `feedback-${Date.now()}-${Math.random().toString(36).substring(2,7)}`,
+    const newFeedbackData = {
       ideaId: idea.id,
       mentorId: currentUser.id,
-      mentorName: currentUser.name,
+      mentorName: currentUser.name || 'Mentor',
       comments: feedbackText,
-      feedbackDate: new Date().toISOString(),
-      aiAnalysisCache: aiAnalysis || undefined,
+      feedbackDate: serverTimestamp(),
+      aiAnalysisCache: aiAnalysis || null, // Store null if no AI analysis
     };
-    // addActivityLogEntry({ type: 'feedback_provided', description: `${currentUser.name || 'Mentor'} provided feedback for "${idea.title}"`, relatedId: idea.id, userName: currentUser.name, targetName: idea.title });
-    // mockFeedback.unshift(newFeedbackEntry);
 
-    // Update idea status in Firestore (example)
-    // const ideaDocRef = doc(db, "ideas", idea.id);
-    // await updateDoc(ideaDocRef, { status: 'FeedbackProvided', feedbackIds: arrayUnion(newFeedbackEntry.id) });
-    
-    // setIdea(prevIdea => prevIdea ? {...prevIdea, status: 'FeedbackProvided', feedbackIds: [...(prevIdea.feedbackIds || []), newFeedbackEntry.id]} : null);
-    console.log("Feedback submitted (mock):", newFeedbackEntry);
+    try {
+      const feedbackCollectionRef = collection(db, "feedback");
+      const feedbackDocRef = await addDoc(feedbackCollectionRef, newFeedbackData);
+      console.log("[MentorReviewPage_FeedbackSubmit] Feedback saved to Firestore with ID:", feedbackDocRef.id);
 
+      // Update the idea document with the new feedback ID
+      const ideaDocRef = doc(db, "ideas", idea.id);
+      await updateDoc(ideaDocRef, {
+        feedbackIds: arrayUnion(feedbackDocRef.id),
+        status: 'FeedbackProvided' // Update idea status
+      });
+      console.log("[MentorReviewPage_FeedbackSubmit] Idea document updated with new feedback ID and status.");
+      
+      setIdea(prevIdea => prevIdea ? {...prevIdea, status: 'FeedbackProvided', feedbackIds: [...(prevIdea.feedbackIds || []), feedbackDocRef.id]} : null);
+      
+      // Re-fetch feedbacks to include the new one, or prepend locally
+      await fetchFeedbacks(idea.id); 
+      
+      setFeedbackText('');
+      setAiAnalysis(null); // Clear AI analysis after submitting
+      toast({ title: "Feedback Submitted", description: "Your feedback has been saved to Firestore." });
 
-    setIsSubmittingFeedback(false);
-    setFeedbackText('');
-    // setAiAnalysis(null); // Clear AI analysis after submitting
-    // setExistingFeedback(prev => [newFeedbackEntry, ...prev]);
-    toast({ title: "Feedback Submitted (Mock)", description: "Your feedback has been noted (locally for now)." });
+    } catch (err: any) {
+      console.error("[MentorReviewPage_FeedbackSubmit] Error submitting feedback to Firestore:", err);
+      toast({ title: "Feedback Submission Failed", description: `Error: ${err.message}`, variant: "destructive" });
+    } finally {
+      setIsSubmittingFeedback(false);
+    }
   };
 
   const handleRunAIAnalysis = async () => {
-    if (!idea?.description) return;
+    if (!idea?.description) {
+        toast({ title: "Cannot Analyze", description: "Idea description is missing.", variant: "destructive" });
+        return;
+    }
     setIsAnalyzingAI(true);
-    setAiAnalysis(null);
+    setAiAnalysis(null); // Clear previous analysis
+
+    // Truncate if description is too long (rough estimate)
+    const MAX_DESC_LENGTH = 500000; // Adjust as needed, character limit
+    let descriptionToSend = idea.description;
+    if (idea.description.length > MAX_DESC_LENGTH) {
+        descriptionToSend = idea.description.substring(0, MAX_DESC_LENGTH);
+        console.warn(`[MentorReviewPage_AIAnalysis] Description truncated from ${idea.description.length} to ${descriptionToSend.length} characters.`);
+        toast({
+            title: "Description Truncated for AI",
+            description: `The idea description was very long and has been shortened for AI analysis.`,
+            variant: "default",
+            duration: 7000,
+        });
+    }
+
     try {
-      const result = await analyzeStartupIdea({ ideaDescription: idea.description });
+      console.log("[MentorReviewPage_AIAnalysis] Sending to analyzeStartupIdea:", { ideaDescription: descriptionToSend });
+      const result = await analyzeStartupIdea({ ideaDescription: descriptionToSend });
       setAiAnalysis(result);
-      toast({ title: "AI Analysis Complete", description: "AI insights are now available." });
-    } catch (error) {
-      console.error("AI Analysis Error:", error);
-      toast({ title: "AI Analysis Failed", description: "Could not generate AI insights at this time.", variant: "destructive" });
+      toast({ title: "AI Analysis Complete", description: "AI insights are now available below." });
+    } catch (error: any) {
+      console.error("[MentorReviewPage_AIAnalysis] AI Analysis Error:", error);
+      let errorMessage = "Could not generate AI insights at this time.";
+      if (error.message && (error.message.includes("token") || error.message.includes("exceeds"))) {
+        errorMessage = "The idea description might be too long for the AI model, even after internal truncation. Please ask the student to shorten it.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      toast({ title: "AI Analysis Failed", description: errorMessage, variant: "destructive", duration: 7000 });
     }
     setIsAnalyzingAI(false);
   };
   
-  if (isLoading && !error) {
+  if (isLoading && !error && hasMounted) { // Show loader only if mounted and no error yet
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
         <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
@@ -233,14 +294,13 @@ const ReviewIdeaPage = () => {
   }
 
   if (!idea && !isLoading && hasMounted) {
-    // This specific UI should be triggered if fetch completed, no critical error during fetch, but idea is still null
     console.log("[MentorReviewPage_Render] Condition for 'Idea not found' UI met: isLoading=", isLoading, "idea=", !!idea, "hasMounted=", hasMounted, "error=", error);
     return (
       <div className="flex flex-col items-center justify-center text-center py-12">
         <AlertTriangle className="w-16 h-16 text-destructive mb-4" />
         <h1 className="text-3xl font-bold text-destructive mb-2">Idea not found</h1>
         <p className="text-muted-foreground max-w-md mb-6">
-          The requested idea could not be found. This might be due to an invalid ID or if the idea was removed.
+          The requested idea could not be found or you may not have permission to view it.
           {error && <span className="block mt-2 text-sm">Details: {error}</span>}
         </p>
         <Button onClick={() => router.push('/mentor/dashboard')} className="mt-6">
@@ -250,15 +310,15 @@ const ReviewIdeaPage = () => {
     );
   }
   
-  if (!idea) { // Fallback if still no idea after loading
-    return <div className="text-center py-10 text-muted-foreground">Preparing idea details...</div>;
+  if (!idea) { 
+    return <div className="text-center py-10 text-muted-foreground">Preparing idea details... (or error occurred before mount)</div>;
   }
 
 
   return (
     <>
       <Button variant="outline" onClick={() => router.back()} className="mb-6 shadow-sm hover:shadow-md transition-shadow">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
+        <ArrowLeft className="mr-2 h-4 w-4" /> Back
       </Button>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -361,7 +421,7 @@ const ReviewIdeaPage = () => {
             <CardFooter>
               <Button onClick={handleFeedbackSubmit} disabled={isSubmittingFeedback || feedbackText.trim().length < 10} className="w-full bg-accent text-accent-foreground hover:bg-accent/90 py-3 text-base shadow-md">
                 {isSubmittingFeedback ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Send className="mr-2 h-5 w-5" />}
-                Submit Feedback (Mock)
+                Submit Feedback
               </Button>
             </CardFooter>
           </Card>
@@ -375,15 +435,15 @@ const ReviewIdeaPage = () => {
         {existingFeedback.length > 0 ? (
           <div className="space-y-6">
             {existingFeedback.map(fb => (
-              <Card key={fb.id} className="shadow-md bg-card/90 border-border/70">
+              <Card key={fb.id} className="shadow-md bg-card/90 border-border/70 overflow-hidden">
                 <CardHeader className="bg-muted/20">
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
                     <div className="flex items-center">
                        <UserIcon className="mr-2 h-5 w-5 text-primary/80" />
-                       <CardTitle className="text-lg font-medium">{fb.mentorName}</CardTitle>
+                       <CardTitle className="text-lg font-semibold">{fb.mentorName}</CardTitle>
                     </div>
-                    <CardDescription className="text-xs flex items-center text-muted-foreground">
-                        <CalendarDays className="inline mr-1.5 h-4 w-4" />
+                    <CardDescription className="text-xs flex items-center text-muted-foreground pt-0.5 sm:pt-0">
+                        <CalendarDays className="inline mr-1.5 h-3.5 w-3.5" />
                         {fb.feedbackDate && isValid(parseISO(fb.feedbackDate)) ? format(parseISO(fb.feedbackDate), "MMM dd, yyyy, HH:mm") : 'Date Invalid'}
                     </CardDescription>
                   </div>
@@ -394,7 +454,7 @@ const ReviewIdeaPage = () => {
                      <Accordion type="single" collapsible className="w-full mt-4 border-t pt-3 border-border/50">
                        <AccordionItem value={`ai-cache-${fb.id}`}>
                          <AccordionTrigger className="text-sm text-muted-foreground hover:text-primary hover:no-underline">
-                           <Brain className="mr-2 h-4 w-4 text-purple-400" /> View AI Insights from this Feedback
+                           <Brain className="mr-2 h-4 w-4 text-purple-500" /> View AI Insights from this Feedback
                          </AccordionTrigger>
                          <AccordionContent className="text-xs p-3 bg-muted/30 rounded-md space-y-1 shadow-inner text-foreground/70">
                           <div className="space-y-1">
@@ -404,7 +464,7 @@ const ReviewIdeaPage = () => {
                             <p className="mt-1 flex items-start"><ListChecks className="mr-2 h-4 w-4 text-yellow-500 shrink-0 mt-0.5"/><strong>Suggestions:</strong> <span className="ml-1">{fb.aiAnalysisCache.suggestions}</span></p>
                           </div>
                           <div className="mt-3 pt-3 border-t border-border/40">
-                            <p className="flex items-start font-medium text-foreground/80"><MessageCircle className="mr-2 h-4 w-4 text-blue-400 shrink-0 mt-0.5"/><strong>AI Suggested Feedback for Student:</strong></p> 
+                            <p className="flex items-start font-medium text-foreground/80"><MessageCircle className="mr-2 h-4 w-4 text-blue-500 shrink-0 mt-0.5"/><strong>AI Suggested Feedback for Student:</strong></p> 
                             <p className="ml-6 whitespace-pre-wrap">{fb.aiAnalysisCache.formattedFeedback}</p>
                           </div>
                          </AccordionContent>
@@ -430,6 +490,6 @@ const ReviewIdeaPage = () => {
 };
 
 export default ReviewIdeaPage;
-
+    
 
     
