@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { mockIdeas, mockActivityLog } from '@/lib/mock-data'; 
+import { mockIdeas, mockActivityLog, addActivityLogEntry } from '@/lib/mock-data'; 
 import type { Idea, ActivityLogEntry } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
@@ -62,16 +62,13 @@ const SubmitIdeaPage = () => {
     mockIdeas.unshift(newIdea); 
 
     // Add to activity log
-    const newActivity: ActivityLogEntry = {
-      id: `activity-${Date.now()}`,
+    addActivityLogEntry({
       type: 'idea_submission',
-      timestamp: new Date().toISOString(),
       description: `${currentUser.name || 'Student'} submitted a new idea: "${newIdea.title}"`,
       relatedId: newIdea.id,
-      actorName: currentUser.name,
+      userName: currentUser.name, // Changed from actorName
       targetName: newIdea.title,
-    };
-    mockActivityLog.unshift(newActivity);
+    });
     
     setIsSubmitting(false);
     toast({

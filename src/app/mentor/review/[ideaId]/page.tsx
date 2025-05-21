@@ -4,7 +4,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { mockIdeas, mockFeedback, mockUsers, mockActivityLog } from '@/lib/mock-data';
+import { mockIdeas, mockFeedback, mockUsers, mockActivityLog, addActivityLogEntry } from '@/lib/mock-data';
 import type { Idea, Feedback as FeedbackType, AIAnalysisOutput, ActivityLogEntry } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -92,16 +92,13 @@ const ReviewIdeaPage = () => {
     setIdea(prevIdea => prevIdea ? {...prevIdea, status: 'FeedbackProvided', feedbackIds: [...(prevIdea.feedbackIds || []), newFeedback.id]} : null);
 
     // Add to activity log
-    const newActivity: ActivityLogEntry = {
-      id: `activity-${Date.now()}`,
+    addActivityLogEntry({
       type: 'feedback_provided',
-      timestamp: new Date().toISOString(),
       description: `${currentUser.name || 'Mentor'} provided feedback for "${idea.title}"`,
       relatedId: idea.id,
-      actorName: currentUser.name,
+      userName: currentUser.name, // Changed from actorName
       targetName: idea.title,
-    };
-    mockActivityLog.unshift(newActivity);
+    });
 
     setIsSubmittingFeedback(false);
     setFeedbackText('');
@@ -282,12 +279,17 @@ const ReviewIdeaPage = () => {
                          <AccordionTrigger className="text-sm text-muted-foreground hover:text-primary hover:no-underline">
                            <Brain className="mr-2 h-4 w-4 text-purple-400" /> View AI Insights from this Feedback
                          </AccordionTrigger>
-                         <AccordionContent className="text-xs p-3 bg-muted/30 rounded-md space-y-1 shadow-inner">
-                          <p><strong>Summary:</strong> {fb.aiAnalysisCache.summary}</p>
-                          <p className="mt-1"><strong>Strengths:</strong> {fb.aiAnalysisCache.strengths}</p>
-                          <p className="mt-1"><strong>Weaknesses:</strong> {fb.aiAnalysisCache.weaknesses}</p>
-                          <p className="mt-1"><strong>Suggestions:</strong> {fb.aiAnalysisCache.suggestions}</p>
-                          <p className="mt-2 pt-2 border-t border-border/30"><strong>Formatted Feedback for Student:</strong> {fb.aiAnalysisCache.formattedFeedback}</p>
+                         <AccordionContent className="text-xs p-3 bg-muted/30 rounded-md space-y-1 shadow-inner text-foreground/70">
+                          <div className="space-y-1">
+                            <p className="flex items-start"><Sparkles className="mr-2 h-4 w-4 text-purple-400 shrink-0 mt-0.5"/><strong>Summary:</strong> <span className="ml-1">{fb.aiAnalysisCache.summary}</span></p>
+                            <p className="mt-1 flex items-start"><ThumbsUp className="mr-2 h-4 w-4 text-green-500 shrink-0 mt-0.5"/><strong>Strengths:</strong> <span className="ml-1">{fb.aiAnalysisCache.strengths}</span></p>
+                            <p className="mt-1 flex items-start"><ThumbsDown className="mr-2 h-4 w-4 text-red-500 shrink-0 mt-0.5"/><strong>Weaknesses:</strong> <span className="ml-1">{fb.aiAnalysisCache.weaknesses}</span></p>
+                            <p className="mt-1 flex items-start"><ListChecks className="mr-2 h-4 w-4 text-yellow-500 shrink-0 mt-0.5"/><strong>Suggestions:</strong> <span className="ml-1">{fb.aiAnalysisCache.suggestions}</span></p>
+                          </div>
+                          <div className="mt-3 pt-3 border-t border-border/40">
+                            <p className="flex items-start font-medium text-foreground/80"><MessageCircle className="mr-2 h-4 w-4 text-blue-500 shrink-0 mt-0.5"/><strong>AI Suggested Feedback for You:</strong></p> 
+                            <p className="ml-6 whitespace-pre-wrap">{fb.aiAnalysisCache.formattedFeedback}</p>
+                          </div>
                          </AccordionContent>
                        </AccordionItem>
                      </Accordion>

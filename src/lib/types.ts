@@ -66,6 +66,6 @@ export interface ActivityLogEntry {
   timestamp: string; // ISO date string
   description: string; // e.g., "Alice Wonderland submitted 'EcoSort AI'"
   relatedId?: string; // ID of the related entity (e.g., ideaId, userId)
-  actorName?: string; // Name of the user who performed the action
+  userName?: string; // Name of the user who performed the action (formerly actorName)
   targetName?: string; // Name of the target (e.g., idea title, user name being acted upon)
 }

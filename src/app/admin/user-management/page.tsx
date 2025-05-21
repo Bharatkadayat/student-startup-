@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { mockUsers, mockActivityLog, mockIdeas, mockFeedback } from '@/lib/mock-data';
+import { mockUsers, mockActivityLog, mockIdeas, mockFeedback, addActivityLogEntry } from '@/lib/mock-data';
 import type { User, UserRole, ActivityLogEntry, Idea } from '@/lib/types';
 import {
   Table,
@@ -65,6 +65,34 @@ import {
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
+interface ParticleProps {
+  id: number;
+  delay: number;
+  duration: number;
+  size: number;
+  top: string;
+  left: string;
+  colorClass: string;
+}
+
+const Particle = React.memo(({ delay, duration, size, top, left, colorClass }: ParticleProps) => (
+  <div
+    className={cn(
+      "absolute rounded-full animate-float-particles opacity-30",
+      colorClass
+    )}
+    style={{
+      width: `${size}px`,
+      height: `${size}px`,
+      top,
+      left,
+      animationDelay: `${delay}s`,
+      animationDuration: `${duration}s`,
+    }}
+  />
+));
+Particle.displayName = 'Particle';
+
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'AD';
 
@@ -84,12 +112,12 @@ const UserManagementPage = () => {
   const { toast } = useToast();
   const [users, setUsers] = useState<User[]>(mockUsers);
   const [activityLogState, setActivityLogState] = useState<ActivityLogEntry[]>([]);
+  const [particlesData, setParticlesData] = useState<ParticleProps[]>([]);
 
   useEffect(() => {
-    // Sort and slice mockActivityLog when component mounts or currentUser changes (if needed)
     const sortedLog = [...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
     setActivityLogState(sortedLog.slice(0, 3));
-  }, [currentUser]); // Add other dependencies if mockActivityLog can change elsewhere and needs refresh
+  }, [mockActivityLog]); // Re-run if mockActivityLog reference changes (it does when items are unshifted)
 
   const [filteredUsers, setFilteredUsers] = useState<User[]>(users);
   const [searchTerm, setSearchTerm] = useState('');
@@ -99,6 +127,19 @@ const UserManagementPage = () => {
 
   useEffect(() => {
     setHasMounted(true);
+    const data = Array.from({ length: 20 }).map((_, i) => { // Admin page specific particles
+      const particleColors = ['bg-accent/30', 'bg-accent-pink/30', 'bg-destructive/30'];
+      return {
+        id: i,
+        delay: Math.random() * 5,
+        duration: Math.random() * 15 + 10,
+        size: Math.random() * 100 + 50,
+        top: `${Math.random() * 100}%`,
+        left: `${Math.random() * 100}%`,
+        colorClass: particleColors[Math.floor(Math.random() * particleColors.length)]
+      };
+    });
+    setParticlesData(data);
   }, []);
 
 
@@ -127,26 +168,30 @@ const UserManagementPage = () => {
       name: data.name,
       email: data.email,
       role: data.role as UserRole,
-      password: 'password123', // Mock password
+      password: 'password123', 
     };
     const updatedUsers = [...users, newUser];
     setUsers(updatedUsers);
-    mockUsers.push(newUser); // Update the global mock array too
+    
+    // Update the global mock array - this is not ideal but works for mock data
+    const userIndex = mockUsers.findIndex(u => u.id === newUser.id);
+    if (userIndex === -1) {
+        mockUsers.push(newUser);
+    } else {
+        mockUsers[userIndex] = newUser;
+    }
+
 
     if (currentUser) {
-        const newActivity: ActivityLogEntry = {
-            id: `activity-${Date.now()}`,
+        addActivityLogEntry({
             type: 'user_added',
-            timestamp: new Date().toISOString(),
             description: `${currentUser.name || 'Admin'} added new user "${newUser.name}" as ${newUser.role}.`,
             relatedId: newUser.id,
-            actorName: currentUser.name,
+            userName: currentUser.name,
             targetName: newUser.name,
-        };
-        const updatedLog = [newActivity, ...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
-        mockActivityLog.length = 0; 
-        mockActivityLog.push(...updatedLog);
-        setActivityLogState(updatedLog.slice(0, 3));
+        });
+        const sortedLog = [...mockActivityLog].sort((a, b) => parseISO(b.timestamp).getTime() - parseISO(a.timestamp).getTime());
+        setActivityLogState(sortedLog.slice(0, 3));
     }
 
     toast({
@@ -185,18 +230,18 @@ const UserManagementPage = () => {
     if (activity.type === 'idea_submission' && activity.relatedId) {
       const idea = mockIdeas.find(i => i.id === activity.relatedId);
       toastTitle = "Idea Submitted";
-      toastDescription = `${activity.actorName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
+      toastDescription = `${activity.userName} submitted "${idea?.title || activity.targetName}". Idea ID: ${activity.relatedId}`;
     } else if (activity.type === 'feedback_provided' && activity.relatedId) {
       const feedback = mockFeedback.find(f => f.id === activity.relatedId);
       const idea = feedback ? mockIdeas.find(i => i.id === feedback.ideaId) : undefined;
       toastTitle = "Feedback Provided";
-      toastDescription = `${activity.actorName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
+      toastDescription = `${activity.userName} provided feedback for "${idea?.title || activity.targetName}". Feedback ID: ${activity.relatedId}`;
     } else if (activity.type === 'user_added' && activity.relatedId) {
         toastTitle = "User Added";
-        toastDescription = `User "${activity.targetName}" (ID: ${activity.relatedId}) was added by ${activity.actorName}.`;
+        toastDescription = `User "${activity.targetName}" (ID: ${activity.relatedId}) was added by ${activity.userName}.`;
     } else if (activity.type === 'user_role_changed') {
         toastTitle = "User Role Changed";
-        toastDescription = `${activity.description}`;
+        toastDescription = `${activity.description}`; // Uses userName from description
     }
 
     toast({
@@ -229,13 +274,13 @@ const UserManagementPage = () => {
   ];
 
   const chartConfig = {
-    ideas: { label: "Ideas Submitted", color: "hsl(var(--accent))" },
-    reviews: { label: "Mentor Reviews", color: "hsl(var(--accent-pink))" },
+    ideas: { label: "Ideas Submitted", color: "hsl(var(--accent))" }, // Using main accent (cyan/teal)
+    reviews: { label: "Mentor Reviews", color: "hsl(var(--accent-pink))" }, // Using pink accent
   } satisfies React.ComponentProps<typeof ChartContainer>["config"];
 
   if (!hasMounted) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen"> {/* Use min-h-screen here if AuthGuard is not full height */}
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[#0f0c29]"> 
         <Shield className="h-16 w-16 animate-pulse text-primary mb-4" />
         <p className="text-xl text-white">Loading Nexus Admin Dashboard...</p>
       </div>
@@ -243,9 +288,10 @@ const UserManagementPage = () => {
   }
 
   return (
-    <div className="relative text-white flex-1 flex flex-col overflow-hidden"> {/* Removed page-specific bg, relies on global AnimatedBackground */}
-      {/* Removed page-specific particle container, relies on global AnimatedBackground */}
-
+    <div className="relative min-h-screen bg-[#0f0c29] text-white flex flex-col overflow-hidden">
+        <div className="absolute inset-0 -z-10">
+            {particlesData.map(p => <Particle key={p.id} {...p} />)}
+        </div>
       <div className="dashboard-grid max-w-[1800px] mx-auto p-8 w-full z-0 flex-1 flex flex-col">
         <header className="glass-panel-mentor col-span-12 flex justify-between items-center">
           <div className="flex items-center gap-4">
@@ -297,7 +343,6 @@ const UserManagementPage = () => {
           </div>
         </header>
 
-        {/* Quick Stats - Wrapped in a flex container */}
         <div className="col-span-12 flex flex-col sm:flex-row gap-6">
           {[
             { icon: UsersIcon, title: "Total Users", value: stats.totalUsers, change: "↑12 this week", color: "text-accent" },
