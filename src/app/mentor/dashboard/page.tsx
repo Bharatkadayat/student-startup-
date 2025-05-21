@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
-// Removed: import { mockIdeas, mockUsers } from '@/lib/mock-data'; 
+// Removed mockIdeas, mockUsers. Data will come from Firestore.
 import type { Idea } from '@/lib/types';
 import Link from 'next/link';
 import { 
@@ -25,7 +25,7 @@ import {
   AlertCircle, 
   ListChecks, 
   Settings, 
-  MessagesSquare as MessagesSquareIcon, // Renamed to avoid conflict
+  MessagesSquare,
   ChefHat,
   Loader2 
 } from 'lucide-react';
@@ -48,7 +48,8 @@ import { Input } from '@/components/ui/input';
 
 const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) || 'U';
 
-const StatusBadge = ({ status }: { status: Idea['status'] }) => {
+const StatusBadge = ({ status }: { status?: Idea['status'] }) => {
+  if (!status) return <span className="status-badge-mentor-card">Unknown</span>;
   let icon;
   let textClass = "status-badge-mentor-card"; 
   let currentStatusText = status;
@@ -120,12 +121,12 @@ const MentorDashboardPage = () => {
     setIsLoading(true);
     // Simulate fetching data - will be replaced with Firestore fetch
     setTimeout(() => {
-      // No mock data used here anymore
+      // Data will be fetched from Firestore in a real app
       setIdeas([]); // Start with no ideas
       setFilteredIdeas([]);
       setIsLoading(false);
     }, 500);
-  }, []); // Empty dependency array means this runs once on mount
+  }, []);
 
   const stats = useMemo(() => ({
     pendingReviews: 0, // Placeholder until Firestore integration
@@ -137,7 +138,8 @@ const MentorDashboardPage = () => {
 
   useEffect(() => {
     const lowerSearchTerm = searchTerm.toLowerCase();
-    const filtered = ideas.filter(idea =>
+    const currentIdeas = ideas || []; // Ensure ideas is not undefined
+    const filtered = currentIdeas.filter(idea =>
       idea.title.toLowerCase().includes(lowerSearchTerm) ||
       (idea.studentName && idea.studentName.toLowerCase().includes(lowerSearchTerm))
     );
@@ -151,7 +153,7 @@ const MentorDashboardPage = () => {
     });
   };
 
-  if (!hasMounted || !currentUser) { // isLoading is now handled differently
+  if (!hasMounted || !currentUser) {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-white">
             <Loader2 className="h-16 w-16 animate-spin text-primary mb-4" />
@@ -162,6 +164,7 @@ const MentorDashboardPage = () => {
 
   return (
     <div className="relative flex-1 flex flex-col text-white overflow-hidden">
+      {/* Removed page-specific background and particles, rely on global AnimatedBackground */}
       <div className="relative z-0 px-6 pb-6 pt-2 md:px-10 md:pb-10 md:pt-4 max-w-screen-2xl mx-auto w-full flex-1 flex flex-col">
         <header className="glass-panel-mentor mb-8 sticky top-4 z-30 flex flex-col sm:flex-row justify-between items-center p-6">
           <div className="flex items-center gap-3 mb-4 sm:mb-0">
@@ -174,7 +177,7 @@ const MentorDashboardPage = () => {
           </div>
            <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 p-2 rounded-lg" onClick={handleMessagesClick} aria-label="Messages">
-                <MessagesSquareIcon className="h-5 w-5" />
+                <MessagesSquare className="h-5 w-5" />
             </Button>
             {currentUser && (
               <DropdownMenu>
@@ -216,7 +219,7 @@ const MentorDashboardPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {[
             { icon: Inbox, title: "Pending Reviews", value: stats.pendingReviews, change: `${stats.unreadIdeas > 0 ? '↑' : ''}${stats.unreadIdeas} new`, color: "text-accent" },
-            { icon: MessagesSquareIcon, title: "Unread Ideas", value: stats.unreadIdeas, change: "Needs Attention", color: "text-accent-pink" },
+            { icon: MessagesSquare, title: "Unread Ideas", value: stats.unreadIdeas, change: "Needs Attention", color: "text-accent-pink" },
             { icon: UsersIconLucide, title: "Active Students", value: stats.activeStudents, change: "Engaged", color: "text-white" },
             { icon: Activity, title: "Response Rate", value: `${stats.responseRate}%`, change: "Consistency", color: "text-accent" },
           ].map((metric, idx) => (
@@ -262,7 +265,7 @@ const MentorDashboardPage = () => {
               {filteredIdeas.map((idea, index) => {
                 const ideaSubmissionDate = parseISO(idea.submissionDate);
                 const isNew = hasMounted && isValid(ideaSubmissionDate) && differenceInHours(new Date(), ideaSubmissionDate) < (24 * 3);
-                const hasIssues = false; // Placeholder, original logic used mockIdeas.length
+                const hasIssues = false; // Placeholder, adjust if needed based on actual data
                 const completedMilestones = idea.milestones?.filter(m => m.status === 'Completed').length || 0;
                 const totalMilestones = idea.milestones?.length || 0;
 
@@ -270,7 +273,7 @@ const MentorDashboardPage = () => {
                   <Link key={idea.id} href={`/mentor/review/${idea.id}`} passHref legacyBehavior>
                     <a
                        className={cn(
-                        "idea-card-mentor-dashboard student-card flex flex-col justify-between", 
+                        "glass-panel-mentor student-card flex flex-col justify-between", 
                         isNew && "student-card-new-badge"
                        )}
                        style={{animationDelay: `${index * 0.07}s`}}
@@ -278,7 +281,7 @@ const MentorDashboardPage = () => {
                       <div> {/* Content wrapper */}
                         {hasIssues && (
                           <div className="issues-badge-mentor-card">
-                            <AlertCircle className="h-3 w-3 mr-1" /> Issues 
+                            <AlertCircle className="h-3 w-3 mr-1" /> { /* Placeholder count */} Issues 
                           </div>
                         )}
                         <div className="flex items-center mb-3">
@@ -340,5 +343,3 @@ const MentorDashboardPage = () => {
 };
 
 export default MentorDashboardPage;
-
-    
