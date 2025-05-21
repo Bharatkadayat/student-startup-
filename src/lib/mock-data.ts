@@ -1,10 +1,11 @@
+
 import type { User, Idea, Feedback, IdeaStatus, UserRole, Milestone, ActivityLogEntry } from './types';
 
 export const mockUsers: User[] = [
-  { id: 'user-admin-01', name: 'Admin User', email: 'admin@nexus.com', role: 'admin', password: 'password' },
-  { id: 'user-mentor-01', name: 'Dr. Elara Vance', email: 'elara.vance@nexus.com', role: 'mentor', password: 'password' },
+  { id: 'user-admin-01', name: 'Bharat Kadayat', email: 'admin@nexus.com', role: 'admin', password: 'password' },
+  { id: 'user-mentor-01', name: 'Rupesh', email: 'mentor@nexus.com', role: 'mentor', password: 'password' },
   { id: 'user-mentor-02', name: 'Prof. Kenji Tanaka', email: 'kenji.tanaka@nexus.com', role: 'mentor', password: 'password' },
-  { id: 'user-student-01', name: 'Alice Wonderland', email: 'alice@nexus.com', role: 'student', password: 'password' },
+  { id: 'user-student-01', name: 'Sujit', email: 'student@nexus.com', role: 'student', password: 'password' },
   { id: 'user-student-02', name: 'Bob The Builder', email: 'bob@nexus.com', role: 'student', password: 'password' },
   { id: 'user-student-03', name: 'Charlie Brown', email: 'charlie@nexus.com', role: 'student', password: 'password' },
 ];
@@ -17,12 +18,12 @@ const sampleMilestones: Milestone[] = [
 
 export const mockIdeas: Idea[] = [
   {
-    id: 'idea-studybuddy', // Changed ID for clarity
+    id: 'idea-studybuddy',
     title: 'StudyBuddy AI', 
     description: 'An AI tutor that creates personalized learning paths for students based on their learning style, pace, and performance metrics. Uses machine learning to adapt in real-time.',
-    studentId: 'user-student-01', // Alice
-    studentName: 'Alice Wonderland',
-    status: 'Under Review', // As per student dashboard image
+    studentId: 'user-student-01', // Sujit
+    studentName: 'Sujit',
+    status: 'Under Review',
     submissionDate: new Date('2025-05-17T11:00:00.000Z').toISOString(),
     feedbackIds: ['feedback-studybuddy'],
     milestones: [
@@ -32,12 +33,12 @@ export const mockIdeas: Idea[] = [
     ]
   },
   {
-    id: 'idea-ecosort', // Changed ID
+    id: 'idea-ecosort',
     title: 'EcoSort AI', 
     description: 'A smart bin that uses computer vision to automatically sort household waste into recyclables, compost, and landfill categories with 95% accuracy.',
-    studentId: 'user-student-01', // Alice
-    studentName: 'Alice Wonderland',
-    status: 'Pending Review', // As per student dashboard image
+    studentId: 'user-student-01', // Sujit
+    studentName: 'Sujit',
+    status: 'Pending Review',
     submissionDate: new Date('2025-05-16T10:00:00.000Z').toISOString(), 
     feedbackIds: ['feedback-ecosort'],
     milestones: [
@@ -46,12 +47,12 @@ export const mockIdeas: Idea[] = [
     ]
   },
   {
-    id: 'idea-foodprint', // Changed ID
+    id: 'idea-foodprint',
     title: 'FoodPrint',
     description: 'An app that tracks food waste in restaurants and suggests optimized inventory ordering to reduce costs and environmental impact.',
     studentId: 'user-student-02', // Bob
     studentName: 'Bob The Builder',
-    status: 'Draft', // As per student dashboard image
+    status: 'Draft',
     submissionDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
     feedbackIds: [],
   },
@@ -84,26 +85,26 @@ export const mockIdeas: Idea[] = [
 
 export const mockFeedback: Feedback[] = [
   {
-    id: 'feedback-studybuddy', // Matches new idea ID
+    id: 'feedback-studybuddy',
     ideaId: 'idea-studybuddy', 
-    mentorId: 'user-mentor-01', // Dr. Vance
-    mentorName: 'Dr. Elara Vance',
-    comments: 'Alice, StudyBuddy AI is a strong concept. The personalization aspect is key. Ensure you address data privacy concerns thoroughly. The technical feasibility of real-time adaptation will be challenging but rewarding if achieved.',
+    mentorId: 'user-mentor-01', // Rupesh
+    mentorName: 'Rupesh',
+    comments: 'Sujit, StudyBuddy AI is a strong concept. The personalization aspect is key. Ensure you address data privacy concerns thoroughly. The technical feasibility of real-time adaptation will be challenging but rewarding if achieved.',
     feedbackDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: 'feedback-ecosort', // Matches new idea ID
+    id: 'feedback-ecosort',
     ideaId: 'idea-ecosort',
     mentorId: 'user-mentor-02', // Prof. Tanaka
     mentorName: 'Prof. Kenji Tanaka',
-    comments: 'Alice, the EcoSort AI idea is innovative. Accuracy of AI sorting will be paramount. Consider the cost of the smart bin and the target consumer market carefully. Pilot testing in a controlled environment would be beneficial.',
+    comments: 'Sujit, the EcoSort AI idea is innovative. Accuracy of AI sorting will be paramount. Consider the cost of the smart bin and the target consumer market carefully. Pilot testing in a controlled environment would be beneficial.',
     feedbackDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'feedback-connectu',
     ideaId: 'idea-connectu', 
-    mentorId: 'user-mentor-01',
-    mentorName: 'Dr. Elara Vance',
+    mentorId: 'user-mentor-01', // Rupesh
+    mentorName: 'Rupesh',
     comments: 'Interesting concept, Bob! The community aspect is strong. Consider the challenges of user acquisition and ensuring trust/safety on the platform. The monetization strategy needs further clarification.',
     feedbackDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
     aiAnalysisCache: {
@@ -117,39 +118,53 @@ export const mockFeedback: Feedback[] = [
   {
     id: 'feedback-artisanconnect',
     ideaId: 'idea-artisanconnect', 
-    mentorId: 'user-mentor-02',
+    mentorId: 'user-mentor-02', // Prof. Kenji Tanaka
     mentorName: 'Prof. Kenji Tanaka',
     comments: 'Charlie, the ArtisanConnect idea has potential. The "storytelling" aspect is a good differentiator. You should focus on a specific niche of handmade goods initially to gain traction. Also, detail your marketing plan.',
     feedbackDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
   },
 ];
 
-// Mock activity log - this will be populated dynamically
 export let mockActivityLog: ActivityLogEntry[] = [
   { 
     id: 'activity-1', 
     type: 'user_role_changed', 
     timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(), 
-    description: "User 'Jane Doe' role changed to Mentor by Admin User", 
-    actorName: 'Admin User', 
+    description: "User 'Jane Doe' role changed to Mentor by Bharat Kadayat", 
+    actorName: 'Bharat Kadayat', 
     targetName: 'Jane Doe' 
   },
   { 
     id: 'activity-2', 
     type: 'feedback_provided', 
     timestamp: new Date(Date.now() - 60 * 60 * 1000).toISOString(), 
-    description: "Dr. Elara Vance provided feedback for 'ConnectU - Hyperlocal Skill Share'", 
+    description: "Rupesh provided feedback for 'ConnectU - Hyperlocal Skill Share'", 
     relatedId: 'idea-connectu', 
-    actorName: 'Dr. Elara Vance', 
+    actorName: 'Rupesh', 
     targetName: 'ConnectU - Hyperlocal Skill Share' 
   },
   { 
     id: 'activity-3', 
     type: 'idea_submission', 
     timestamp: new Date(Date.now() - 2 * 60 * 1000).toISOString(), 
-    description: "Alice Wonderland submitted 'StudyBuddy AI'", 
+    description: "Sujit submitted 'StudyBuddy AI'", 
     relatedId: 'idea-studybuddy', 
-    actorName: 'Alice Wonderland', 
+    actorName: 'Sujit', 
     targetName: 'StudyBuddy AI' 
   },
 ];
+
+// Function to add new activity and keep the log trimmed (example)
+export function addActivityLogEntry(entry: Omit<ActivityLogEntry, 'id' | 'timestamp'>) {
+  const newEntry: ActivityLogEntry = {
+    id: `activity-${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    ...entry,
+  };
+  mockActivityLog.unshift(newEntry); // Add to the beginning
+  if (mockActivityLog.length > 20) { // Keep only the latest 20 activities
+    mockActivityLog.pop();
+  }
+}
+
+    
