@@ -12,11 +12,12 @@ import type { UserRole } from '@/lib/types';
 import { AlertCircle, Loader2, Mail, Shield, User as UserIconLucide, Users as UsersIconLucide, Rocket, LogIn, Chrome, Lock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from '@/lib/utils';
+import { useToast } from "@/hooks/use-toast"; // Added this import
 
 // Updated schema to include password
 const loginSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }), // Added password validation
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   role: z.enum(['student', 'mentor', 'admin'], { required_error: "Please select a role." }),
 });
 
@@ -32,12 +33,13 @@ const LoginForm = () => {
   const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast(); // This will now work
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
-      password: '', // Added password default
+      password: '',
       role: 'student',
     },
   });
@@ -45,16 +47,15 @@ const LoginForm = () => {
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     setError(null);
-    // Pass email, password, and role to the login function
     const success = await login(data.email, data.password, data.role as UserRole);
     setIsLoading(false);
     if (!success) {
-      setError("Login failed. Please check your email, password, and role combination, or ensure your account exists in Firebase.");
+      setError("Login failed. Please check your email, password, and role combination. Ensure your account exists in Firebase and your selected role matches the one in the database.");
     }
   };
 
   const handleGoogleSignIn = () => {
-    setError(null); // Clear previous errors
+    setError(null); 
     toast({
         title: "Coming Soon!",
         description: "Google Sign-In will be available in a future update.",
@@ -65,7 +66,7 @@ const LoginForm = () => {
     setError(null);
     toast({
         title: "Account Creation",
-        description: "Please contact an administrator to create an account.",
+        description: "Please contact an administrator to create an account. New user registration is not self-serve yet.",
     });
   };
   
@@ -78,13 +79,9 @@ const LoginForm = () => {
   };
 
 
-  // Use ShadCN's useToast hook
-  const { toast } = useToast();
-
-
   return (
     <div className="login-container w-full max-w-md">
-      <div className="login-card-nexus animate-fade-in-up">
+      <div className="login-card-nexus animate-fade-in-up"> {/* Use class from globals.css for light translucent glass */}
         <div className="logo-container-login">
           <a href="#" className="logo" onClick={(e) => e.preventDefault()}>
             <div className="logo-icon-login">
@@ -124,7 +121,6 @@ const LoginForm = () => {
             )}
           </div>
 
-          {/* Password Field Added */}
           <div className="form-group-login">
             <label htmlFor="password" className="form-label-login">Password</label>
             <div className="relative">
@@ -143,7 +139,7 @@ const LoginForm = () => {
             {form.formState.errors.password && (
               <p className="mt-1 text-xs text-destructive">{form.formState.errors.password.message}</p>
             )}
-             <a href="#" onClick={(e) => { e.preventDefault(); handleForgotPassword(); }} className="forgot-password">Forgot password?</a>
+             <a href="#" onClick={(e) => { e.preventDefault(); handleForgotPassword(); }} className="forgot-password text-gray hover:text-primary-light">Forgot password?</a>
           </div>
 
 
@@ -178,7 +174,7 @@ const LoginForm = () => {
           
           <Button 
             type="submit" 
-            className="btn btn-login-primary" // Updated class for consistency
+            className="btn btn-login-primary"
             disabled={isLoading}
           >
             {isLoading ? (
@@ -194,7 +190,7 @@ const LoginForm = () => {
 
           <Button 
             type="button" 
-            className="btn btn-login-google" // Updated class for consistency
+            className="btn btn-login-google" 
             onClick={handleGoogleSignIn}
           >
             <Chrome className="h-5 w-5" /> Google
@@ -210,5 +206,3 @@ const LoginForm = () => {
 };
 
 export default LoginForm;
-
-    
