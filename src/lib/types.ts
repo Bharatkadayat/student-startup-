@@ -1,4 +1,4 @@
-
+// src/lib/types.ts
 export type UserRole = 'student' | 'mentor' | 'admin';
 
 export interface User {
@@ -7,11 +7,12 @@ export interface User {
   email: string;
   role: UserRole;
   password?: string;
-  // Extended profile fields for localStorage persistence
   avatarDataUrl?: string | null;
   roleSpecificTitle?: string;
   bio?: string;
   university?: string;
+  createdAt?: Date | null;
+  updatedAt?: Date | null;
   major?: string;
   skills?: string;
   interests?: string;
@@ -24,19 +25,19 @@ export interface Milestone {
   title: string;
   description?: string;
   status: 'To Do' | 'In Progress' | 'Completed';
-  dueDate?: string; // ISO date string
+  dueDate?: string;
 }
 
 export interface Idea {
-  id:string;
+  id: string;
   title: string;
   description: string;
-  studentId: string; // User ID of the student who submitted
-  studentName?: string; // Denormalized for easier display
+  studentId: string;
+  studentName?: string;
   status: IdeaStatus;
-  submissionDate: string; // ISO date string
-  supportingDocuments?: File[]; // Optional: for files, not fully implemented in UI
-  feedbackIds?: string[]; // IDs of feedback entries
+  submissionDate: string;
+  supportingDocuments?: File[];
+  feedbackIds?: string[];
   milestones?: Milestone[];
 }
 
@@ -48,14 +49,15 @@ export interface AIAnalysisOutput {
   suggestions: string;
   formattedFeedback: string;
 }
+
 export interface Feedback {
   id: string;
   ideaId: string;
-  mentorId: string; // User ID of the mentor
-  mentorName?: string; // Denormalized for easier display
+  mentorId: string;
+  mentorName?: string;
   comments: string;
-  feedbackDate: string; // ISO date string
-  aiAnalysisCache?: AIAnalysisOutput; // Optional: to store AI analysis if used
+  feedbackDate: string;
+  aiAnalysisCache?: AIAnalysisOutput;
 }
 
 export type ActivityLogType = 'idea_submission' | 'feedback_provided' | 'user_role_changed' | 'user_added';
@@ -63,9 +65,9 @@ export type ActivityLogType = 'idea_submission' | 'feedback_provided' | 'user_ro
 export interface ActivityLogEntry {
   id: string;
   type: ActivityLogType;
-  timestamp: string; // ISO date string
-  description: string; // e.g., "Alice Wonderland submitted 'EcoSort AI'"
-  relatedId?: string; // ID of the related entity (e.g., ideaId, userId)
-  userName?: string; // Name of the user who performed the action (formerly actorName)
-  targetName?: string; // Name of the target (e.g., idea title, user name being acted upon)
+  timestamp: string;
+  description: string;
+  relatedId?: string;
+  userName?: string;
+  targetName?: string;
 }

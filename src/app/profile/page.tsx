@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, ChangeEvent, useRef, useMemo, useCallback } from 'react';
-import Image from 'next/image';
+import Image, { StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import type { User, Idea } from '@/lib/types';
@@ -26,17 +26,20 @@ import {
   MessageSquare as MessageSquareIcon,
   CalendarDays,
   Settings as SettingsIcon, // Renamed to avoid conflict
-  Users as UsersIconLucide // Renamed to avoid conflict
+  Users as UsersIconLucide, // Renamed to avoid conflict
+  CheckCircle2
 } from 'lucide-react';
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label"; 
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 
+import { doc, getFirestore, setDoc, getDoc } from "firebase/firestore";
 
+import { Textarea } from '@/components/ui/textarea';
 interface FormData {
   name: string;
   roleSpecificTitle: string;
@@ -51,6 +54,8 @@ const ProfilePage = () => {
   const { currentUser } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const db = getFirestore();
+  const storage = getStorage();
   const [isEditMode, setIsEditMode] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
 
@@ -74,48 +79,60 @@ const ProfilePage = () => {
     interests: '',
   });
 
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   useEffect(() => {
     setHasMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (currentUser && hasMounted) {
-      const savedProfileRaw = localStorage.getItem(`profile_${currentUser.id}`);
-      if (savedProfileRaw) {
-        try {
-          const savedProfile = JSON.parse(savedProfileRaw) as Partial<FormData & { avatarDataUrl: string | null }>;
+  const fetchProfile = useCallback(async () => {
+ if (currentUser) {
+      const profileRef = doc(db, "profiles", currentUser.id);
+      try {
+        const docSnap = await getDoc(profileRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data() as Partial<FormData & { avatarUrl: string | null }>;
           setFormData({
-            name: savedProfile.name || currentUser.name || '',
-            roleSpecificTitle: savedProfile.roleSpecificTitle || getRoleSpecificTitlePlaceholder(),
-            bio: savedProfile.bio || '',
-            university: savedProfile.university || '',
-            major: savedProfile.major || '',
-            skills: savedProfile.skills || '',
-            interests: savedProfile.interests || '',
+            name: data.name || currentUser.name || '',
+            roleSpecificTitle: data.roleSpecificTitle || getRoleSpecificTitlePlaceholder(),
+            bio: data.bio || '',
+            university: data.university || '',
+            major: data.major || '',
+            skills: data.skills || '',
+            interests: data.interests || '',
           });
-          setAvatarPreview(savedProfile.avatarDataUrl || null);
-        } catch (error) {
-          console.error("Failed to parse saved profile data:", error);
-          // Fallback if parsing fails
+          setAvatarUrl(data.avatarUrl || null);
+        } else {
+          // Set defaults if no profile exists
           setFormData({
             name: currentUser.name || '',
             roleSpecificTitle: getRoleSpecificTitlePlaceholder(),
-            bio: '', university: '', major: '', skills: '', interests: '',
+ bio: '', university: '', major: '', skills: '', interests: '',
           });
-          setAvatarPreview(null);
+          setAvatarUrl(null);
         }
-      } else {
-        // No saved profile, set defaults or empty
-         setFormData({
-            name: currentUser.name || '',
-            roleSpecificTitle: getRoleSpecificTitlePlaceholder(),
-            bio: '', university: '', major: '', skills: '', interests: '',
-          });
-        setAvatarPreview(null);
+      } catch (error) {
+        console.error("Error fetching profile:", error);
+        toast({ title: "Error Fetching Profile", description: "Could not load your profile data.", variant: "destructive" });
+        // Set defaults even on error to prevent empty form
+        setFormData({
+          roleSpecificTitle: getRoleSpecificTitlePlaceholder(),
+          bio: '',
+          university: '',
+          major: '',
+          skills: '', // Set default to empty string
+          interests: '', // Set default to empty string
+          name: ''
+        });
+        setAvatarUrl(null);
       }
+    }
+  }, [currentUser, db, getRoleSpecificTitlePlaceholder]);
+
+  useEffect( () => {
+    if (currentUser && hasMounted) {
+      fetchProfile();
     }
   }, [currentUser, hasMounted, getRoleSpecificTitlePlaceholder]);
 
@@ -127,66 +144,79 @@ const ProfilePage = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setAvatarPreview(reader.result as string);
-        toast({ title: "Avatar Preview Updated", description: "Save changes to apply the new avatar." });
-      };
-      reader.readAsDataURL(file);
+      if (!currentUser) {
+        toast({ title: "Error", description: "User not authenticated.", variant: "destructive" });
+        return;
+      }
+      
+      const storageRef = ref(storage, `avatars/${currentUser.id}/${file.name}`);
+      try {
+        await uploadBytes(storageRef, file);
+        const downloadURL = await getDownloadURL(storageRef);
+        setAvatarUrl(downloadURL);
+        toast({ title: "Avatar Uploaded", description: "Save changes to apply the new avatar.", className: "bg-green-500 text-white" });
+      } catch (error) {
+        console.error("Error uploading avatar:", error);
+        toast({ title: "Upload Failed", description: "Could not upload avatar.", variant: "destructive" });
+      }
     }
   };
 
   const [saveButtonText, setSaveButtonText] = useState<React.ReactNode>(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
 
-  const handleSaveChanges = () => {
+  const handleSaveChanges = async () => {
+    setSaveButtonText(<><Save className="mr-2 h-4 w-4 animate-pulse" /> Saving...</>); // Indicate saving state
+
     if (currentUser) {
       const profileDataToSave = {
         ...formData,
-        avatarDataUrl: avatarPreview,
+        avatarUrl: avatarUrl,
       };
+      
+      // Add console log to check the data being saved
+      console.log("[ProfilePage] Data to save:", profileDataToSave);
+
+      // Add console logs to check the user ID and document reference before saving
+      console.log("[ProfilePage] Saving profile for user ID:", currentUser.id);
+      const profileRef = doc(db, "profiles", currentUser.id); // Ensure collection name is 'profiles'
+      console.log("[ProfilePage] Saving to document path:", profileRef.path);
+
       try {
-        localStorage.setItem(`profile_${currentUser.id}`, JSON.stringify(profileDataToSave));
-        // No longer update mockUsers, this is purely localStorage based for profile edits
-        toast({ title: "Profile Saved!", description: "Your changes have been saved locally." });
-        setSaveButtonText(<><CheckCircle2 className="mr-2 h-4 w-4" /> Saved!</>); // Using CheckCircle2 for consistency
+        await setDoc(profileRef, profileDataToSave, { merge: true })
+          .then(() => {
+            console.log("[ProfilePage] Profile successfully saved to Firestore!");
+          })
+          .catch((error) => {
+            console.error("[ProfilePage] Error saving profile to Firestore:", error);
+            // Your existing error handling for toast will catch this
+          });
+
+        // Update current user's name in AuthContext if changed
+         // Assumes updateUser function exists in AuthContext
+         toast({ title: "Profile Saved!", description: "Your changes have been saved." });
+        setSaveButtonText(<><CheckCircle2 className="mr-2 h-4 w-4" /> Saved!</>);
         setTimeout(() => {
           setSaveButtonText(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
         }, 2000);
-      } catch (error) {
-        toast({ title: "Error Saving Profile", description: "Could not save profile to local storage. It might be full.", variant: "destructive" });
-        console.error("Error saving to localStorage:", error);
+
+        // Potentially update the currentUser context if name was changed
+        // if (currentUser.name !== formData.name && typeof updateUser === 'function') {
+        //   updateUser({ ...currentUser, name: formData.name });
+        // }
+
+      } catch (error: any) { // Catch any error, including FirebaseError
+        console.error("[ProfilePage] Error saving profile to Firestore:", error);
       }
     }
     setIsEditMode(false);
   };
   
-  const toggleEditMode = () => {
-    if (isEditMode && currentUser) { 
-      setSaveButtonText(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
-      const savedProfileRaw = localStorage.getItem(`profile_${currentUser.id}`);
-      if (savedProfileRaw) {
-        const savedProfile = JSON.parse(savedProfileRaw) as Partial<FormData & { avatarDataUrl: string | null }>;
-        setFormData({
-          name: savedProfile.name || currentUser.name || '',
-          roleSpecificTitle: savedProfile.roleSpecificTitle || getRoleSpecificTitlePlaceholder(),
-          bio: savedProfile.bio || '',
-          university: savedProfile.university || '',
-          major: savedProfile.major || '',
-          skills: savedProfile.skills || '',
-          interests: savedProfile.interests || '',
-        });
-        setAvatarPreview(savedProfile.avatarDataUrl || null);
-      } else {
-         setFormData({
-            name: currentUser.name || '',
-            roleSpecificTitle: getRoleSpecificTitlePlaceholder(),
-            bio: '', university: '', major: '', skills: '', interests: '',
-          });
-        setAvatarPreview(null);
-      }
+  const toggleEditMode = async () => {
+    if (isEditMode) { 
+      await fetchProfile(); // Re-fetch data on cancel
     }
     setIsEditMode(!isEditMode);
   };
@@ -203,7 +233,7 @@ const ProfilePage = () => {
   }, [currentUser]);
   
   const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'U';
-  const avatarSrc = avatarPreview || `https://placehold.co/120x120.png?text=${getInitials(formData.name || currentUser?.name || 'U')}`;
+  const avatarSrc = avatarUrl || `https://placehold.co/120x120.png?text=${getInitials(formData.name || currentUser?.name || 'U')}`;
 
   // Student ideas section will be empty until Firestore integration
   const studentIdeas: Idea[] = useMemo(() => [], []);

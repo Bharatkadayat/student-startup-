@@ -17,6 +17,9 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
+// Add console log for firebaseConfig
+console.log("Firebase Config:", firebaseConfig);
+
 // Initialize Firebase
 let app;
 if (!getApps().length) {

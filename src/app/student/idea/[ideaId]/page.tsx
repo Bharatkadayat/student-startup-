@@ -123,7 +123,10 @@ const StudentIdeaDetailPage = () => {
     setIsLoading(true);
     setError(null);
     setIdea(null);
-    setFeedbackList([]);
+
+    // Add console log to print the db object
+    console.log("[StudentIdeaDetail_Fetch] Firestore DB instance:", db);
+    console.log(`[StudentIdeaDetail_Fetch] Inside fetchIdeaDetails. currentUser: ${!!currentUser}, idToFetch: ${idToFetch}`);
 
     try {
       const ideaDocRef = doc(db, "ideas", idToFetch);
@@ -194,16 +197,12 @@ const StudentIdeaDetailPage = () => {
   }, [currentUser, toast]);
 
   useEffect(() => {
-    console.log(`[StudentIdeaDetail_Effect_Mount/ID] Running effect. ideaId: ${ideaId}, currentUser: ${!!currentUser}, hasMounted: ${hasMounted}`);
+    console.log(`[StudentIdeaDetail_Effect] Running effect. ideaId: ${ideaId}, currentUser:`, currentUser, `, hasMounted: ${hasMounted}`);
     if (hasMounted) {
       if (typeof ideaId === 'string' && ideaId.trim() !== "") {
         if (currentUser) {
           console.log("[StudentIdeaDetail_Effect_Mount/ID] Conditions met (ideaId, currentUser, mounted), calling fetchIdeaDetails for ideaId:", ideaId);
           fetchIdeaDetails(ideaId);
-        } else {
-          console.warn("[StudentIdeaDetail_Effect_Mount/ID] No current user after mount. Redirecting to login.");
-          setError("Authentication required. Redirecting to login...");
-          setTimeout(() => router.push('/login'), 2000);
         }
       } else if (!ideaId || typeof ideaId !== 'string' || ideaId.trim() === "") {
         console.warn("[StudentIdeaDetail_Effect_Mount/ID] Invalid or missing ideaId after mount. Redirecting to dashboard.");
@@ -387,7 +386,7 @@ const StudentIdeaDetailPage = () => {
                                 date={field.value}
                                 onDateChange={field.onChange}
                                 triggerClassName="mt-1 w-full bg-input border-border"
-                                placeholderText="Pick a due date"
+                                placeholder="Pick a due date"
                             />
                         )}
                     />

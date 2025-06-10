@@ -121,7 +121,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!password) { // Handle case where password might not be provided if only email/role used before
         console.error('[AuthContext] login: Password not provided.');
         setError("Password is required."); // Assuming setError is a local state in LoginForm
-        setIsLoading(false); // Assuming setIsLoading is local state in LoginForm
+        setLoading(false); // Assuming setIsLoading is local state in LoginForm
         return false;
     }
     if (!selectedRole) {
@@ -218,6 +218,10 @@ export const useAuth = (): AuthContextType => {
   return context;
 };
 
+
+function setError(arg0: string) {
+  throw new Error('Function not implemented.');
+}
 // Helper to map Firebase error codes to user-friendly messages (optional)
 // function mapAuthCodeToMessage(code: string): string {
 //   switch (code) {
