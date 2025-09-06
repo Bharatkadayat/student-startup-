@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter, usePathname } from 'next/navigation';
 import React, { useEffect, ReactNode } from 'react';
 import type { UserRole } from '@/lib/types';
-import { Briefcase, Loader2 } from 'lucide-react'; // Added Loader2
+import { Briefcase, Loader2 } from 'lucide-react';
 
 interface AuthGuardProps {
   children: ReactNode;
@@ -20,19 +20,16 @@ const AuthGuard = ({ children, allowedRoles }: AuthGuardProps) => {
   useEffect(() => {
     if (!loading) {
       if (!currentUser) {
-        // If not logged in and trying to access a protected page (AuthGuard implies protection)
-        // `allowedRoles` existing confirms it's a protected context.
         if (allowedRoles && allowedRoles.length > 0) {
           router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
         }
       } else if (allowedRoles && !allowedRoles.includes(currentUser.role)) {
-        // Logged in, but role not allowed
-        // Redirect to their default dashboard or an "access denied" page
+        // Logged in, but role not allowed, redirect to their default dashboard
         switch (currentUser.role) {
             case 'student': router.replace('/student/dashboard'); break;
             case 'mentor': router.replace('/mentor/dashboard'); break;
-            case 'admin': router.replace('/admin/user-management'); break;
-            default: router.replace('/login'); // Fallback to login for unknown roles
+            case 'admin': router.replace('/admin/dashboard'); break;
+            default: router.replace('/login');
         }
       }
     }
@@ -47,8 +44,6 @@ const AuthGuard = ({ children, allowedRoles }: AuthGuardProps) => {
     );
   }
 
-  // If not logged in and this content is protected, show a redirecting message.
-  // This state is usually brief before the useEffect kicks in.
   if (!currentUser && allowedRoles && allowedRoles.length > 0 && !loading) {
     return (
       <div className="flex flex-col justify-center items-center h-screen">
@@ -58,7 +53,6 @@ const AuthGuard = ({ children, allowedRoles }: AuthGuardProps) => {
     );
   }
   
-  // If logged in but role is not allowed for this protected content.
   if (currentUser && allowedRoles && !allowedRoles.includes(currentUser.role) && !loading) {
      return (
       <div className="flex flex-col justify-center items-center h-screen">
@@ -69,8 +63,6 @@ const AuthGuard = ({ children, allowedRoles }: AuthGuardProps) => {
      );
   }
 
-  // If currentUser exists and role is allowed (or if allowedRoles is not defined, implying public content if mistakenly wrapped)
-  // Or if it's public content not meant to be wrapped by AuthGuard but somehow is (though it shouldn't)
   return <>{children}</>;
 };
 

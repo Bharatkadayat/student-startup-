@@ -504,6 +504,3 @@ const ReviewIdeaPage = () => {
 };
 
 export default ReviewIdeaPage;
-    
-
-    

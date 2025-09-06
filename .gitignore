@@ -1,69 +1,38 @@
+
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Dependencies
+# dependencies
 /node_modules
 /.pnp
 .pnp.js
 .yarn/install-state.gz
 
-# Testing
+# testing
 /coverage
 
-# Next.js build output
+# next.js
 /.next/
 /out/
 
-# Production build
+# production
 /build
 
-# Next.js Image Optimization
-*.ipmeta
+# misc
+.DS_Store
+*.pem
 
-# Static exports
-/export
-
-# Turborepo
-.turbo
-
-# Environment variables
-.env
-.env*.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Log files
+# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
 
-# Editor directories and files
-.vscode/ # It's generally good practice to ignore unless you have project-specific settings for all collaborators
-.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+# local env files
+.env*.local
+.env
 
-# Firebase (if you had local emulators or firebase-debug.log)
-.firebase
-firebase-debug.log
+# vercel
+.vercel
 
-# Mac files
-.DS_Store
-.AppleDouble
-.LSOverride
-
-# Windows thumbnail cache
-Thumbs.db
-ehthumbs.db
-ehthumbs_vista.db
-
-# Optional: Uncomment if you want to exclude all lockfiles,
-# but it's usually recommended to commit the one your project uses.
-# package-lock.json
-# yarn.lock
-# pnpm-lock.yaml
+# typescript
+*.tsbuildinfo
+next-env.d.ts

@@ -9,12 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/context/AuthContext';
 import type { UserRole } from '@/lib/types';
-import { AlertCircle, Loader2, Mail, Shield, User as UserIconLucide, Users as UsersIconLucide, Rocket, LogIn, Chrome, Lock } from 'lucide-react';
+import { AlertCircle, Loader2, Mail, User as UserIconLucide, Users as UsersIconLucide, Rocket, LogIn, Chrome, Lock, Shield } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from '@/lib/utils';
-import { useToast } from "@/hooks/use-toast"; // Added this import
+import { useToast } from "@/hooks/use-toast";
 
-// Updated schema to include password
 const loginSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
@@ -33,7 +32,7 @@ const LoginForm = () => {
   const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast(); // This will now work
+  const { toast } = useToast();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -50,7 +49,7 @@ const LoginForm = () => {
     const success = await login(data.email, data.password, data.role as UserRole);
     setIsLoading(false);
     if (!success) {
-      setError("Login failed. Please check your email, password, and role combination. Ensure your account exists in Firebase and your selected role matches the one in the database.");
+      setError("Login failed. Please check your email, password, and role combination. Ensure your account exists and your selected role is correct.");
     }
   };
 
@@ -81,7 +80,7 @@ const LoginForm = () => {
 
   return (
     <div className="login-container w-full max-w-md">
-      <div className="login-card-nexus animate-fade-in-up"> {/* Use class from globals.css for light translucent glass */}
+      <div className="login-card-nexus animate-fade-in-up">
         <div className="logo-container-login">
           <a href="#" className="logo" onClick={(e) => e.preventDefault()}>
             <div className="logo-icon-login">
@@ -139,7 +138,7 @@ const LoginForm = () => {
             {form.formState.errors.password && (
               <p className="mt-1 text-xs text-destructive">{form.formState.errors.password.message}</p>
             )}
-             <a href="#" onClick={(e) => { e.preventDefault(); handleForgotPassword(); }} className="forgot-password text-gray hover:text-primary-light">Forgot password?</a>
+             <a href="#" onClick={(e) => { e.preventDefault(); handleForgotPassword(); }} className="text-xs text-gray hover:text-primary-light text-right block mt-1">Forgot password?</a>
           </div>
 
 

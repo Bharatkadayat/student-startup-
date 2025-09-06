@@ -1,0 +1,30 @@
+[debug] [2025-05-23T10:51:22.751Z] ----------------------------------------------------------------------
+[debug] [2025-05-23T10:51:22.757Z] Command:       /nix/store/rbdrkcs5kkwpalxcd7c6bnm33lk2955n-nodejs-20.19.0/bin/node /home/user/.global_modules/bin/firebase login
+[debug] [2025-05-23T10:51:22.758Z] CLI Version:   14.4.0
+[debug] [2025-05-23T10:51:22.759Z] Platform:      linux
+[debug] [2025-05-23T10:51:22.759Z] Node Version:  v20.19.0
+[debug] [2025-05-23T10:51:22.760Z] Time:          Fri May 23 2025 10:51:22 GMT+0000 (Coordinated Universal Time)
+[debug] [2025-05-23T10:51:22.760Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2025-05-23T10:51:22.765Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[info] i  Firebase optionally collects CLI and Emulator Suite usage and error reporting information to help improve our products. Data is collected in accordance with Google's privacy policy (https://policies.google.com/privacy) and is not used to identify you.
+ 
+[debug] [2025-05-23T10:51:23.250Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2025-05-23T10:51:23.254Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[debug] [2025-05-23T10:53:03.382Z] >>> [apiv2][query] POST https://auth.firebase.tools/attest [none]
+[debug] [2025-05-23T10:53:03.383Z] >>> [apiv2][body] POST https://auth.firebase.tools/attest {"session_id":"11cee616-1d3c-4f22-acbc-99b6b45081ee"}
+[debug] [2025-05-23T10:53:03.715Z] <<< [apiv2][status] POST https://auth.firebase.tools/attest 200
+[debug] [2025-05-23T10:53:03.715Z] <<< [apiv2][body] POST https://auth.firebase.tools/attest {"token":"LFgdGYot5lARxnSQixhTNHDvS2-vXNL2ayNinI9Jyd0"}
+[info] 
+[info] To sign in to the Firebase CLI:
+[info] 
+[info] 1. Take note of your session ID:
+[info] 
+[info]    11CEE
+[info] 
+[info] 2. Visit the URL below on any device and follow the instructions to get your code:
+[info] 
+[info]    https://auth.firebase.tools/login?code_challenge=-UrHlmMwt2KszpIAbjJvcewlLFB2JZNtUBbOllCwoXA&session=11cee616-1d3c-4f22-acbc-99b6b45081ee&attest=LFgdGYot5lARxnSQixhTNHDvS2-vXNL2ayNinI9Jyd0
+[info] 
+[info] 3. Paste or enter the authorization code below once you have it:
+[info] 

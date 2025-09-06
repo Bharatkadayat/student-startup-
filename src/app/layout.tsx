@@ -1,11 +1,10 @@
+
 import type { Metadata } from 'next';
 import { Open_Sans, Roboto_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/context/AuthContext';
 import { SidebarProvider } from '@/components/ui/sidebar';
-// import AnimatedBackground from '@/components/layout/AnimatedBackground'; // Removed old background
-// import ParticlesJsBackground from '@/components/layout/ParticlesJsBackground'; // Temporarily commented out for debugging
 
 const openSans = Open_Sans({
   variable: '--font-open-sans',
@@ -38,10 +37,9 @@ export default function RootLayout({
       <body
         className={`${openSans.variable} ${robotoMono.variable} antialiased`}
       >
-        {/* <ParticlesJsBackground /> */} {/* Temporarily commented out for debugging */}
         <AuthProvider>
           <SidebarProvider>
-            <main className="flex-grow z-10 relative"> {/* Added relative for content stacking */}
+            <main className="flex-grow z-10 relative">
               {children}
             </main>
             <Toaster />

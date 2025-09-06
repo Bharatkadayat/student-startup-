@@ -515,5 +515,3 @@ const StudentIdeaDetailPage = () => {
 };
 
 export default StudentIdeaDetailPage;
-
-    

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { ReactNode } from 'react';
@@ -22,7 +23,6 @@ interface NavItem {
   badgeCount?: number;
 }
 
-// Admin links removed
 const primaryNavItems: NavItem[] = [
   // Student
   { href: '/student/dashboard', label: 'My Ideas', icon: Lightbulb, roles: ['student'] },

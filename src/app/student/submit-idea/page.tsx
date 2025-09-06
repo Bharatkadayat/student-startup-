@@ -194,5 +194,3 @@ const SubmitIdeaPage = () => {
 };
 
 export default SubmitIdeaPage;
-
-    

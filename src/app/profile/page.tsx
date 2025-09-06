@@ -2,11 +2,10 @@
 "use client";
 
 import React, { useState, useEffect, ChangeEvent, useRef, useMemo, useCallback } from 'react';
-import Image, { StaticImageData } from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import type { User, Idea } from '@/lib/types';
-// Removed mockIdeas. Student ideas will be fetched from Firestore in future.
 import { cn } from '@/lib/utils';
 import {
   Rocket,
@@ -16,17 +15,6 @@ import {
   Save,
   X,
   ListChecks,
-  Linkedin,
-  Github,
-  Twitter,
-  Globe,
-  UserCircle2 as UserIcon, // Renamed to avoid conflict
-  Home,
-  Lightbulb as LightbulbIcon, // Renamed to avoid conflict
-  MessageSquare as MessageSquareIcon,
-  CalendarDays,
-  Settings as SettingsIcon, // Renamed to avoid conflict
-  Users as UsersIconLucide, // Renamed to avoid conflict
   CheckCircle2
 } from 'lucide-react';
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
@@ -36,10 +24,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label"; 
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
-
 import { doc, getFirestore, setDoc, getDoc } from "firebase/firestore";
-
 import { Textarea } from '@/components/ui/textarea';
+
 interface FormData {
   name: string;
   roleSpecificTitle: string;
@@ -64,7 +51,7 @@ const ProfilePage = () => {
     switch (currentUser.role) {
       case 'student': return 'Aspiring Innovator / Student Founder';
       case 'mentor': return 'Industry Mentor';
-      // Removed admin case as admin dashboard is deleted
+      case 'admin': return 'System Administrator';
       default: return 'Nexus Member';
     }
   }, [currentUser]);
@@ -108,7 +95,7 @@ const ProfilePage = () => {
           setFormData({
             name: currentUser.name || '',
             roleSpecificTitle: getRoleSpecificTitlePlaceholder(),
- bio: '', university: '', major: '', skills: '', interests: '',
+            bio: '', university: '', major: '', skills: '', interests: '',
           });
           setAvatarUrl(null);
         }
@@ -121,20 +108,20 @@ const ProfilePage = () => {
           bio: '',
           university: '',
           major: '',
-          skills: '', // Set default to empty string
-          interests: '', // Set default to empty string
+          skills: '',
+          interests: '',
           name: ''
         });
         setAvatarUrl(null);
       }
     }
-  }, [currentUser, db, getRoleSpecificTitlePlaceholder]);
+  }, [currentUser, db, getRoleSpecificTitlePlaceholder, toast]);
 
   useEffect( () => {
     if (currentUser && hasMounted) {
       fetchProfile();
     }
-  }, [currentUser, hasMounted, getRoleSpecificTitlePlaceholder]);
+  }, [currentUser, hasMounted, fetchProfile]);
 
 
   const handleInputChange = (
@@ -168,7 +155,7 @@ const ProfilePage = () => {
   const [saveButtonText, setSaveButtonText] = useState<React.ReactNode>(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
 
   const handleSaveChanges = async () => {
-    setSaveButtonText(<><Save className="mr-2 h-4 w-4 animate-pulse" /> Saving...</>); // Indicate saving state
+    setSaveButtonText(<><Save className="mr-2 h-4 w-4 animate-pulse" /> Saving...</>);
 
     if (currentUser) {
       const profileDataToSave = {
@@ -176,39 +163,20 @@ const ProfilePage = () => {
         avatarUrl: avatarUrl,
       };
       
-      // Add console log to check the data being saved
-      console.log("[ProfilePage] Data to save:", profileDataToSave);
-
-      // Add console logs to check the user ID and document reference before saving
-      console.log("[ProfilePage] Saving profile for user ID:", currentUser.id);
-      const profileRef = doc(db, "profiles", currentUser.id); // Ensure collection name is 'profiles'
-      console.log("[ProfilePage] Saving to document path:", profileRef.path);
+      const profileRef = doc(db, "profiles", currentUser.id);
 
       try {
-        await setDoc(profileRef, profileDataToSave, { merge: true })
-          .then(() => {
-            console.log("[ProfilePage] Profile successfully saved to Firestore!");
-          })
-          .catch((error) => {
-            console.error("[ProfilePage] Error saving profile to Firestore:", error);
-            // Your existing error handling for toast will catch this
-          });
-
-        // Update current user's name in AuthContext if changed
-         // Assumes updateUser function exists in AuthContext
-         toast({ title: "Profile Saved!", description: "Your changes have been saved." });
+        await setDoc(profileRef, profileDataToSave, { merge: true });
+        toast({ title: "Profile Saved!", description: "Your changes have been saved." });
         setSaveButtonText(<><CheckCircle2 className="mr-2 h-4 w-4" /> Saved!</>);
         setTimeout(() => {
           setSaveButtonText(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
         }, 2000);
 
-        // Potentially update the currentUser context if name was changed
-        // if (currentUser.name !== formData.name && typeof updateUser === 'function') {
-        //   updateUser({ ...currentUser, name: formData.name });
-        // }
-
-      } catch (error: any) { // Catch any error, including FirebaseError
+      } catch (error: any) {
         console.error("[ProfilePage] Error saving profile to Firestore:", error);
+        toast({ title: "Save Failed", description: "Could not save your profile.", variant: "destructive" });
+        setSaveButtonText(<><Save className="mr-2 h-4 w-4" /> Save Changes</>);
       }
     }
     setIsEditMode(false);
@@ -216,32 +184,31 @@ const ProfilePage = () => {
   
   const toggleEditMode = async () => {
     if (isEditMode) { 
-      await fetchProfile(); // Re-fetch data on cancel
+      await fetchProfile();
     }
     setIsEditMode(!isEditMode);
   };
 
 
   const getDashboardLink = useCallback(() => {
-    if (!currentUser) return "/"; // Should ideally not happen due to AuthGuard
+    if (!currentUser) return "/";
     switch (currentUser.role) {
       case 'student': return '/student/dashboard';
       case 'mentor': return '/mentor/dashboard';
-      // Removed admin case
-      default: return '/'; // Fallback to landing page
+      case 'admin': return '/admin/dashboard';
+      default: return '/';
     }
   }, [currentUser]);
   
   const getInitials = (name: string = "") => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'U';
   const avatarSrc = avatarUrl || `https://placehold.co/120x120.png?text=${getInitials(formData.name || currentUser?.name || 'U')}`;
 
-  // Student ideas section will be empty until Firestore integration
   const studentIdeas: Idea[] = useMemo(() => [], []);
 
 
   if (!hasMounted || !currentUser) {
     return (
-      <div className="flex justify-center items-center min-h-screen"> {/* Uses global dark background */}
+      <div className="flex justify-center items-center min-h-screen">
         <Rocket className="h-12 w-12 animate-bounce text-primary" />
       </div>
     );
@@ -249,7 +216,6 @@ const ProfilePage = () => {
   
   return (
     <div className={cn("flex flex-col min-h-screen text-light", isEditMode && "edit-mode")}>
-      {/* Custom Header for Profile Page */}
       <header className="header-profile-page">
         <Link href="/" className="logo-profile-page">
           <div className="logo-icon-profile-page">
@@ -394,7 +360,7 @@ const ProfilePage = () => {
                         "idea-status-profile",
                         idea.status === 'Approved' && 'status-profile-approved',
                         (idea.status === 'Pending Review' || idea.status === 'Under Review') && 'status-profile-pending',
-                        idea.status === 'FeedbackProvided' && 'status-profile-feedback', // Assuming a feedback style
+                        idea.status === 'FeedbackProvided' && 'status-profile-feedback',
                         idea.status === 'Rejected' && 'status-profile-rejected'
                       )}
                     >
